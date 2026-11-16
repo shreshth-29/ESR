@@ -1,0 +1,6 @@
+# Kaggle and Colab already ship a CUDA build of torch; this line only installs it if missing.
+torch>=2.1
+transformers>=4.45
+accelerate>=0.33
+huggingface_hub>=0.24
+tqdm

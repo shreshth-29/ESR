@@ -1,0 +1,9 @@
+# Model outputs include responses to harmful prompts. Keep them out of git.
+results/
+results_smoke/
+data_cache/
+*.pt
+__pycache__/
+*.pyc
+.env
+.ipynb_checkpoints/
