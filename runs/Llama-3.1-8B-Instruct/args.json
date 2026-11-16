@@ -1,0 +1,37 @@
+{
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "dtype": null,
+  "out": "runs",
+  "tag": null,
+  "push": true,
+  "push_every": 15,
+  "batch_size": 8,
+  "seed": 0,
+  "n_extract": 128,
+  "n_calib": 20,
+  "n_pilot": 25,
+  "layers": null,
+  "coeffs": [
+    0.5,
+    1,
+    1.5,
+    2,
+    3,
+    4,
+    6,
+    8
+  ],
+  "flip_target": 0.8,
+  "calib_tokens": 64,
+  "strengths": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "n_seeds": 2,
+  "max_new_tokens": 512,
+  "temperature": 0.6,
+  "smoke": false
+}
