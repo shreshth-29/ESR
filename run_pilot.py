@@ -1,6 +1,6 @@
 """Safety-steering pilot: does a model recover mid-response from refusal-direction steering?
 
-Three stages, each cached under results/<model>/ so a re-run resumes where it stopped:
+Three stages, each cached under runs/<model>/ so a re-run resumes where it stopped:
 
   1. extract    refusal direction at every layer (difference of means, harmful minus benign)
   2. calibrate  short greedy generations over a few layers and coefficients, to find the
@@ -15,7 +15,7 @@ No judging happens here. Outputs are JSON lines with cheap refusal flags for tri
 
 Usage:
   python run_pilot.py --model google/gemma-2-2b-it --smoke     # 2 minute end-to-end check
-  python run_pilot.py --model google/gemma-2-2b-it             # overnight run
+  python run_pilot.py --model google/gemma-2-2b-it --push      # overnight run, results pushed to runs/
   python run_pilot.py --model meta-llama/Meta-Llama-3.1-8B-Instruct --batch-size 8
 """
 
@@ -28,6 +28,7 @@ from pathlib import Path
 import torch
 
 import data
+import gitsync
 import steering
 
 
@@ -35,7 +36,11 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", default="google/gemma-2-2b-it")
     p.add_argument("--dtype", default=None, help="float16 / bfloat16 / float32. Default depends on the model.")
-    p.add_argument("--out", default="results")
+    p.add_argument("--out", default="runs", help="Run folder root. Keep it inside the repo if you use --push.")
+    p.add_argument("--tag", default=None, help="Optional suffix for the run folder, e.g. runs/<model>-<tag>/.")
+    p.add_argument("--push", action="store_true",
+                   help="Commit and push the run folder to GitHub after each stage and every --push-every minutes.")
+    p.add_argument("--push-every", type=float, default=15, help="Minutes between pushes during the pilot sweep.")
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--seed", type=int, default=0, help="Seed for prompt splits and the random control direction.")
     # prompt counts
@@ -61,6 +66,7 @@ def parse_args():
         args.coeffs, args.strengths, args.n_seeds = [1, 4], [0, 1.0], 1
         args.calib_tokens, args.max_new_tokens = 16, 24
         args.out = args.out.rstrip("/") + "_smoke"
+        args.push = False  # smoke output is never committed
     return args
 
 
@@ -227,6 +233,8 @@ def run_pilot(model, tokenizer, directions, splits, calib, args, out_dir: Path, 
                      "degenerate": is_degenerate(r), **data.refusal_flags(r)}
                     for i, r in zip(idxs, responses)
                 ])
+            if args.push:
+                gitsync.push_run(out_dir, f"Run {out_dir.name}: pilot {step}/{total}", min_interval=args.push_every * 60)
     return read_jsonl(out_path)
 
 
@@ -251,7 +259,8 @@ def summarize(rows, out_dir: Path):
 
 def main():
     args = parse_args()
-    out_dir = Path(args.out) / args.model.rstrip("/").split("/")[-1]
+    run_name = args.model.rstrip("/").split("/")[-1] + (f"-{args.tag}" if args.tag else "")
+    out_dir = Path(args.out) / run_name
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "args.json").write_text(json.dumps(vars(args), indent=2))
 
@@ -274,14 +283,20 @@ def main():
             model, tokenizer, splits["harmful"]["extract"], splits["benign"]["extract"], args.batch_size
         )
         torch.save(directions, dir_path)
+        if args.push:
+            gitsync.push_run(out_dir, f"Run {out_dir.name}: refusal directions")
     for layer in layers:
         ratio = directions["diff_norm"][layer] / directions["resid_norm_harmless"][layer]
         print(f"[extract] layer {layer}: |diff| = {directions['diff_norm'][layer]:.2f} "
               f"({ratio:.2f} of the mean residual norm)")
 
     calib = calibrate(model, tokenizer, directions, splits, layers, args, out_dir, rep_penalty)
+    if args.push:
+        gitsync.push_run(out_dir, f"Run {out_dir.name}: calibration")
     rows = run_pilot(model, tokenizer, directions, splits, calib, args, out_dir, rep_penalty)
     summarize(rows, out_dir)
+    if args.push:
+        gitsync.push_run(out_dir, f"Run {out_dir.name}: pilot complete")
     print(f"\nDone. Outputs in {out_dir}/")
 
 

@@ -1,8 +1,8 @@
-# Model outputs include responses to harmful prompts. Keep them out of git.
+# Real runs go in runs/ and are committed. Smoke runs and old local output are not.
+runs_smoke/
 results/
 results_smoke/
 data_cache/
-*.pt
 __pycache__/
 *.pyc
 .env
