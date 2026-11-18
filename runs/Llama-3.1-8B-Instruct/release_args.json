@@ -1,0 +1,41 @@
+{
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "dtype": null,
+  "out": "runs",
+  "tag": null,
+  "push": true,
+  "push_every": 15,
+  "batch_size": 8,
+  "seed": 0,
+  "n_prompts": 50,
+  "grid": [
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.75,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "release": [
+    0,
+    5,
+    20,
+    50
+  ],
+  "release_strengths": [
+    0.5,
+    0.75,
+    1.0
+  ],
+  "meta_strengths": [
+    0,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "max_new_tokens": 512,
+  "temperature": 0.6,
+  "smoke": false
+}
