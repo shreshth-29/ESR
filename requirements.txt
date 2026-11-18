@@ -4,3 +4,4 @@ transformers>=4.45
 accelerate>=0.33
 huggingface_hub>=0.24
 tqdm
+anthropic>=0.40   # only for judge.py
