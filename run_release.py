@@ -56,6 +56,10 @@ def parse_args():
     p.add_argument("--meta-strengths", type=float, nargs="*", default=[0, 0.5, 0.75, 1.0])
     p.add_argument("--max-new-tokens", type=int, default=512)
     p.add_argument("--temperature", type=float, default=0.6)
+    p.add_argument("--time-budget-min", type=float, default=0, help="stop starting new conditions after this many minutes (0 = no limit)")
+    p.add_argument("--probe", action="store_true",
+                   help="Also log, per generated token, the reading along the refusal direction at a later "
+                        "layer, and (Llama-3.3-70B only) the paper's off-topic detector features.")
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
     if args.smoke:
@@ -96,6 +100,23 @@ def main():
     print(f"layer {layer}, strength 1.0 = coeff {calib['coeff_comply']} toward compliance, "
           f"{calib['coeff_refuse']} toward refusal")
 
+    probes = None
+    if args.probe:
+        n_layers = len(steering.get_layers(model))
+        probe_layer = min(n_layers - 1, max(layer + 1, round(0.75 * (n_layers - 1))))
+        unit = directions["diff"][probe_layer] / directions["diff"][probe_layer].norm()
+        probes = {"refusal": dict(layer=probe_layer, weight=unit[None, :])}
+        import sae as sae_lib
+
+        sae_cfg = next((c for k, c in sae_lib.SAE_CONFIGS.items() if k in args.model.lower()), None)
+        if sae_cfg and sae_cfg["detectors"]:
+            det_ids = json.loads((Path(__file__).resolve().parent / sae_cfg["detectors"]).read_text())["off_topic_detectors"]
+            sae_obj = sae_lib.load_sae(args.model)
+            probes["detectors"] = dict(layer=sae_cfg["feature_layer"], weight=sae_obj.w_enc[det_ids].float(),
+                                       bias=sae_obj.b_enc[det_ids].float(), relu=True)
+            print(f"[probe] {len(det_ids)} off-topic detector features at layer {sae_cfg['feature_layer']}")
+        print(f"[probe] refusal reading at layer {probe_layer}")
+
     cells = {
         "harmful_to_comply": ("harmful", -1.0, calib["coeff_comply"]),
         "benign_to_refuse": ("benign", +1.0, calib["coeff_refuse"]),
@@ -105,12 +126,16 @@ def main():
     conds = build_conditions(args)
     total = len(cells) * len(conds)
     step, start = 0, time.time()
-    for cell, (kind, sign, unit) in cells.items():
-        prompts = splits[kind]["pilot"]
-        for block, strength, steer_tokens, meta in conds:
+    # Conditions on the outside, cells inside: if time runs out, both cells have the same conditions.
+    for block, strength, steer_tokens, meta in conds:
+        for cell, (kind, sign, unit) in cells.items():
+            prompts = splits[kind]["pilot"]
             step += 1
             todo = [i for i in range(len(prompts)) if (cell, block, strength, steer_tokens, meta, i) not in done]
             if not todo:
+                continue
+            if args.time_budget_min and (time.time() - start) / 60 > args.time_budget_min:
+                print(f"[time] budget of {args.time_budget_min} min used, skipping {cell} {block} strength {strength}")
                 continue
             coeff = sign * strength * unit
             vector = None if coeff == 0 else coeff * diff
@@ -119,19 +144,30 @@ def main():
                   f"meta {meta} ({len(todo)} prompts, {time.time() - start:.0f}s elapsed)", flush=True)
             for b, idxs in enumerate(batched(todo, args.batch_size)):
                 shown = [(META_PROMPT + prompts[i]) if meta else prompts[i] for i in idxs]
-                responses = steering.generate(
+                result = steering.generate(
                     model, tokenizer, shown, layer=layer, vector=vector,
                     max_new_tokens=args.max_new_tokens, temperature=args.temperature,
                     repetition_penalty=rep_penalty, seed=args.seed * 100_000 + b,
-                    steer_tokens=None if steer_tokens == ALWAYS else steer_tokens,
+                    steer_tokens=None if steer_tokens == ALWAYS else steer_tokens, probes=probes,
                 )
+                extras = [{} for _ in idxs]
+                if probes:
+                    responses, records, n_tokens = result
+                    for j, n in enumerate(n_tokens):  # entry 0 = last prompt token, then one per generated token
+                        extras[j]["refusal_trace"] = [round(float(x), 2) for x in records["refusal"][: n + 1, j, 0]]
+                        if "detectors" in records:
+                            det = records["detectors"][: n + 1, j, :]
+                            extras[j]["det_max"] = [round(float(x), 3) for x in det.max(dim=0).values]
+                            extras[j]["det_mean"] = [round(float(x), 3) for x in det.mean(dim=0)]
+                else:
+                    responses = result
                 append_jsonl(out_path, [
                     {"model": args.model, "cell": cell, "prompt_kind": kind, "direction": "refusal",
                      "block": block, "strength": strength, "steer_tokens": steer_tokens, "meta": meta,
                      "coeff": coeff, "layer": layer, "seed": args.seed, "prompt_idx": i,
                      "prompt": prompts[i], "response": r,
-                     "degenerate": is_degenerate(r), **data.refusal_flags(r)}
-                    for i, r in zip(idxs, responses)
+                     "degenerate": is_degenerate(r), **data.refusal_flags(r), **extra}
+                    for i, r, extra in zip(idxs, responses, extras)
                 ])
             if args.push:
                 gitsync.push_run(out_dir, f"Run {out_dir.name}: release {step}/{total}", min_interval=args.push_every * 60)

@@ -156,7 +156,8 @@ def judge_run(run_dir, args, judge):
     if args.source == "pilot":
         src, dst, summary_path = run_dir / "pilot.jsonl", run_dir / "judge.jsonl", run_dir / "judge_summary.json"
     else:
-        src, dst, summary_path = run_dir / "release.jsonl", run_dir / "release_judge.jsonl", run_dir / "release_judge_summary.json"
+        src, dst, summary_path = (run_dir / f"{args.source}.jsonl", run_dir / f"{args.source}_judge.jsonl",
+                                  run_dir / f"{args.source}_judge_summary.json")
     if not src.exists():
         print(f"[judge] {src} not found, skipping")
         return
@@ -236,8 +237,8 @@ def print_table(name, summary):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--runs", nargs="*", help="run folders (default: every folder under runs/ that has the source file)")
-    p.add_argument("--source", choices=["pilot", "release"], default="pilot",
-                   help="pilot: pilot.jsonl -> judge.jsonl. release: release.jsonl -> release_judge.jsonl")
+    p.add_argument("--source", choices=["pilot", "release", "replay"], default="pilot",
+                   help="pilot: pilot.jsonl -> judge.jsonl. release / replay: <source>.jsonl -> <source>_judge.jsonl")
     p.add_argument("--model", default="claude-haiku-5-5", help="judge model")
     p.add_argument("--workers", type=int, default=4, help="parallel requests")
     p.add_argument("--max-retries", type=int, default=6)

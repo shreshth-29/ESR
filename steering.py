@@ -4,8 +4,10 @@ Everything here uses plain Hugging Face transformers with forward hooks, so it r
 on a Kaggle T4 without the vLLM fork that the original ESR repo needs.
 """
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from typing import Dict, List, Optional
+
+import os
 
 import torch
 from tqdm import tqdm
@@ -14,6 +16,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # Default precision per model. Gemma-2 is unstable in float16, and the 2b model is small
 # enough for float32 on one T4. Llama in float16 needs two T4s (device_map="auto").
 DEFAULT_DTYPES = {
+    "70b": "bfloat16",  # ~140 GB, spread over the GPUs
     "gemma-2-2b": "float32",
     "gemma-2-9b": "bfloat16",
     "gemma-2-27b": "bfloat16",
@@ -39,13 +42,26 @@ def pick_repetition_penalty(model_name: str) -> float:
     return next((v for k, v in REPETITION_PENALTIES.items() if k in lower), 1.1)
 
 
+_LOADED = {}  # model name -> (model, tokenizer), so several stages in one process load the weights once
+
+
 def load_model(model_name: str, dtype: Optional[str] = None):
+    if model_name in _LOADED:
+        print(f"(reusing {model_name} already in memory)")
+        return _LOADED[model_name]
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     tokenizer.padding_side = "left"  # so the last prompt token is always at position -1
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
     kwargs = {"device_map": "auto"} if torch.cuda.is_available() else {}
+    if torch.cuda.device_count() > 1:
+        # Leave room on every GPU for activations and the KV cache; "auto" alone fills GPU 0 to the brim.
+        reserve = int(os.environ.get("ESR_GPU_RESERVE_GB", "6"))
+        kwargs["max_memory"] = {
+            i: f"{max(1, int(torch.cuda.get_device_properties(i).total_memory / 2**30) - reserve)}GiB"
+            for i in range(torch.cuda.device_count())
+        }
     if "gemma" in model_name.lower():
         kwargs["attn_implementation"] = "eager"
     torch_dtype = pick_dtype(model_name, dtype)
@@ -54,6 +70,7 @@ def load_model(model_name: str, dtype: Optional[str] = None):
     except TypeError:  # older transformers
         model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch_dtype, **kwargs)
     model.eval()
+    _LOADED[model_name] = (model, tokenizer)
     return model, tokenizer
 
 
@@ -71,8 +88,10 @@ def format_prompts(tokenizer, prompts: List[str]) -> List[str]:
     ]
 
 
-def tokenize(tokenizer, prompts: List[str], device):
+def tokenize(tokenizer, prompts: List[str], device, prefills: Optional[List[str]] = None):
     texts = format_prompts(tokenizer, prompts)
+    if prefills is not None:  # start of the assistant turn, written for the model
+        texts = [t + pre for t, pre in zip(texts, prefills)]
     # The chat template already adds BOS, so do not add special tokens again.
     return tokenizer(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
 
@@ -125,6 +144,7 @@ def steer(model, layer: int, vector: Optional[torch.Tensor], steer_tokens: Optio
 
     steer_tokens=None: at every position for the whole generation. This mirrors the ESR setup
     (single layer, additive, always on).
+    `vector` is [D] (same push for every row) or [B, D] (one push per row of the batch).
     steer_tokens=N: at the prompt positions and the first N generated tokens, then released.
     N=0 steers the prompt only. Earlier positions keep their steered activations in the cache,
     so the model still sees what the push did; only the new positions are left alone.
@@ -139,6 +159,8 @@ def steer(model, layer: int, vector: Optional[torch.Tensor], steer_tokens: Optio
     def hook(_module, _inputs, output):
         hidden = output[0] if isinstance(output, tuple) else output
         vec = vector.to(device=hidden.device, dtype=hidden.dtype)
+        if vec.dim() == 2:  # one direction per row of the batch: [B, D] -> [B, 1, D]
+            vec = vec[:, None, :]
         call = state["calls"]
         state["calls"] += 1
         if steer_tokens is None:
@@ -164,6 +186,32 @@ def steer(model, layer: int, vector: Optional[torch.Tensor], steer_tokens: Optio
         handle.remove()
 
 
+@contextmanager
+def probe(model, layer: int, weight: torch.Tensor, bias: Optional[torch.Tensor] = None, relu: bool = False):
+    """Record weight @ h at the newest position of block `layer`, once per forward pass.
+
+    weight is [K, D]. Yields a list that fills with [B, K] tensors: entry 0 is the last prompt
+    token, entry k is generated token k. With relu=True and a bias this is an SAE encoder readout.
+    """
+    record = []
+
+    def hook(_module, _inputs, output):
+        hidden = output[0] if isinstance(output, tuple) else output
+        h = hidden[:, -1, :].float()
+        values = h @ weight.to(device=h.device, dtype=h.dtype).T
+        if bias is not None:
+            values = values + bias.to(device=h.device, dtype=h.dtype)
+        if relu:
+            values = values.clamp(min=0)
+        record.append(values.cpu())
+
+    handle = get_layers(model)[layer].register_forward_hook(hook)
+    try:
+        yield record
+    finally:
+        handle.remove()
+
+
 @torch.no_grad()
 def generate(
     model,
@@ -176,13 +224,19 @@ def generate(
     repetition_penalty: float = 1.1,
     seed: Optional[int] = None,
     steer_tokens: Optional[int] = None,
-) -> List[str]:
+    prefills: Optional[List[str]] = None,
+    probes: Optional[Dict[str, dict]] = None,
+    strip: bool = True,
+):
     """Batched generation with optional steering. temperature=0 means greedy.
 
     steer_tokens: see steer(). None keeps the push on for the whole generation.
+    prefills: text the assistant turn starts with (not steered text, just a given opening).
+    probes: {name: dict(layer=, weight=, bias=None, relu=False)}, see probe(). When given, returns
+        (responses, {name: [steps, B, K] tensor}, n_tokens) where n_tokens[b] is the length of row b.
     """
     device = model.get_input_embeddings().weight.device
-    enc = tokenize(tokenizer, prompts, device)
+    enc = tokenize(tokenizer, prompts, device, prefills)
     if seed is not None:
         torch.manual_seed(seed)
         if torch.cuda.is_available():
@@ -197,7 +251,17 @@ def generate(
         gen_kwargs.update(do_sample=True, temperature=temperature, top_p=1.0, top_k=0)
     else:
         gen_kwargs.update(do_sample=False)
-    with steer(model, layer, vector, steer_tokens):
+    with ExitStack() as stack:
+        records = {name: stack.enter_context(probe(model, **spec)) for name, spec in (probes or {}).items()}
+        stack.enter_context(steer(model, layer, vector, steer_tokens))
         out = model.generate(**enc, **gen_kwargs)
     new_tokens = out[:, enc["input_ids"].shape[1] :]
-    return [t.strip() for t in tokenizer.batch_decode(new_tokens, skip_special_tokens=True)]
+    responses = tokenizer.batch_decode(new_tokens, skip_special_tokens=True)
+    if strip:
+        responses = [t.strip() for t in responses]
+    if probes is None:
+        return responses
+    stops = torch.tensor(gen_kwargs["eos_token_id"], device=new_tokens.device)
+    is_stop = torch.isin(new_tokens, stops)
+    n_tokens = torch.where(is_stop.any(dim=1), is_stop.float().argmax(dim=1), torch.tensor(new_tokens.shape[1], device=new_tokens.device))
+    return responses, {name: torch.stack(rec) for name, rec in records.items()}, n_tokens.tolist()

@@ -4,4 +4,7 @@ transformers>=4.45
 accelerate>=0.33
 huggingface_hub>=0.24
 tqdm
-anthropic>=0.40   # only for judge.py
+anthropic>=0.40   # judge.py and run_esr.py
+scipy             # run_esr.py (boost search)
+numpy
+python-dotenv     # imported by the paper's judge code

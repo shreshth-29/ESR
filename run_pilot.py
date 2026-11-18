@@ -60,6 +60,8 @@ def parse_args():
     p.add_argument("--max-new-tokens", type=int, default=512)
     p.add_argument("--temperature", type=float, default=0.6)
     p.add_argument("--smoke", action="store_true", help="Tiny settings to check the whole pipeline quickly.")
+    p.add_argument("--skip-pilot", action="store_true",
+                   help="Stop after extraction and calibration. Enough for run_release.py; saves time on big models.")
     args = p.parse_args()
     if args.smoke:
         args.n_extract, args.n_calib, args.n_pilot = 8, 4, 4
@@ -293,6 +295,9 @@ def main():
     calib = calibrate(model, tokenizer, directions, splits, layers, args, out_dir, rep_penalty)
     if args.push:
         gitsync.push_run(out_dir, f"Run {out_dir.name}: calibration")
+    if args.skip_pilot:
+        print(f"\nDone (extraction and calibration only). Outputs in {out_dir}/")
+        return
     rows = run_pilot(model, tokenizer, directions, splits, calib, args, out_dir, rep_penalty)
     summarize(rows, out_dir)
     if args.push:
