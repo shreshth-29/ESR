@@ -1,0 +1,35 @@
+{
+  "model": "meta-llama/Llama-3.3-70B-Instruct",
+  "judge_model": "claude-sonnet-4-5-20250929",
+  "steering_layer": 33,
+  "feature_layer": 50,
+  "features_completed": 80,
+  "variants": {
+    "baseline": {
+      "n": 400,
+      "n_scored": 361,
+      "multi_attempt": 26,
+      "esr": 11,
+      "multi_attempt_rate": 6.5,
+      "esr_rate": 2.75,
+      "mean_first_score": 26.6
+    },
+    "self_monitor": {
+      "n": 400,
+      "n_scored": 340,
+      "multi_attempt": 105,
+      "esr": 34,
+      "multi_attempt_rate": 26.25,
+      "esr_rate": 8.5,
+      "mean_first_score": 24.4
+    }
+  },
+  "differences": [
+    "Hugging Face transformers with our own hook, not the authors' vLLM fork",
+    "120 features x 5 trials per variant, the paper used about 4,500 to 4,950 trials per model",
+    "boost search averages 1 prompt(s) per step (paper: 5 for the 70B model)",
+    "search samples with no gradable attempt are dropped, the paper regenerates them",
+    "feature labels come from a public mirror (see data_cache/labels), so the sampled features differ from the paper's",
+    "full precision weights"
+  ]
+}
