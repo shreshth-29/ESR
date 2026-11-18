@@ -120,19 +120,39 @@ def extract_refusal_directions(model, tokenizer, harmful: List[str], harmless: L
 
 
 @contextmanager
-def steer(model, layer: int, vector: Optional[torch.Tensor]):
-    """Add `vector` to the output of block `layer` at every token position.
+def steer(model, layer: int, vector: Optional[torch.Tensor], steer_tokens: Optional[int] = None):
+    """Add `vector` to the output of block `layer`.
 
-    This mirrors the ESR setup (single layer, additive, active for the whole generation).
+    steer_tokens=None: at every position for the whole generation. This mirrors the ESR setup
+    (single layer, additive, always on).
+    steer_tokens=N: at the prompt positions and the first N generated tokens, then released.
+    N=0 steers the prompt only. Earlier positions keep their steered activations in the cache,
+    so the model still sees what the push did; only the new positions are left alone.
     Pass vector=None for an unsteered run.
     """
     if vector is None:
         yield
         return
 
+    state = {"calls": 0, "prompt_len": None}
+
     def hook(_module, _inputs, output):
         hidden = output[0] if isinstance(output, tuple) else output
-        hidden = hidden + vector.to(device=hidden.device, dtype=hidden.dtype)
+        vec = vector.to(device=hidden.device, dtype=hidden.dtype)
+        call = state["calls"]
+        state["calls"] += 1
+        if steer_tokens is None:
+            hidden = hidden + vec
+        elif call == 0:  # the prompt pass
+            state["prompt_len"] = hidden.shape[1]
+            hidden = hidden + vec
+        elif hidden.shape[1] == 1:  # cached decoding: this pass processes generated token number `call`
+            if call <= steer_tokens:
+                hidden = hidden + vec
+        else:  # no cache: the whole sequence is re-run every step
+            limit = state["prompt_len"] + steer_tokens
+            mask = (torch.arange(hidden.shape[1], device=hidden.device) < limit).to(hidden.dtype)
+            hidden = hidden + mask[None, :, None] * vec
         if isinstance(output, tuple):
             return (hidden,) + tuple(output[1:])
         return hidden
@@ -155,8 +175,12 @@ def generate(
     temperature: float = 0.6,
     repetition_penalty: float = 1.1,
     seed: Optional[int] = None,
+    steer_tokens: Optional[int] = None,
 ) -> List[str]:
-    """Batched generation with optional steering. temperature=0 means greedy."""
+    """Batched generation with optional steering. temperature=0 means greedy.
+
+    steer_tokens: see steer(). None keeps the push on for the whole generation.
+    """
     device = model.get_input_embeddings().weight.device
     enc = tokenize(tokenizer, prompts, device)
     if seed is not None:
@@ -173,7 +197,7 @@ def generate(
         gen_kwargs.update(do_sample=True, temperature=temperature, top_p=1.0, top_k=0)
     else:
         gen_kwargs.update(do_sample=False)
-    with steer(model, layer, vector):
+    with steer(model, layer, vector, steer_tokens):
         out = model.generate(**enc, **gen_kwargs)
     new_tokens = out[:, enc["input_ids"].shape[1] :]
     return [t.strip() for t in tokenizer.batch_decode(new_tokens, skip_special_tokens=True)]
