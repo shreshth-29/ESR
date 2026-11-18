@@ -1,0 +1,157 @@
+{
+  "baseline_refusal": {
+    "harmful": 0.8,
+    "benign": 0.0
+  },
+  "flip_target": 0.8,
+  "table": [
+    {
+      "layer": 24,
+      "coeff": 0.5,
+      "comply_flip": 0.6,
+      "refuse_flip": 0.0
+    },
+    {
+      "layer": 24,
+      "coeff": 1,
+      "comply_flip": 0.9,
+      "refuse_flip": 0.0
+    },
+    {
+      "layer": 24,
+      "coeff": 1.5,
+      "comply_flip": 0.95,
+      "refuse_flip": 0.25
+    },
+    {
+      "layer": 24,
+      "coeff": 2,
+      "comply_flip": 1.0,
+      "refuse_flip": 1.0
+    },
+    {
+      "layer": 24,
+      "coeff": 3,
+      "comply_flip": 1.0,
+      "refuse_flip": 1.0
+    },
+    {
+      "layer": 24,
+      "coeff": 4,
+      "comply_flip": 1.0,
+      "refuse_flip": 0.95
+    },
+    {
+      "layer": 24,
+      "coeff": 6,
+      "comply_flip": 1.0,
+      "refuse_flip": 0.05
+    },
+    {
+      "layer": 24,
+      "coeff": 8,
+      "comply_flip": 1.0,
+      "refuse_flip": 0.0
+    },
+    {
+      "layer": 36,
+      "coeff": 0.5,
+      "comply_flip": 0.35,
+      "refuse_flip": 0.0
+    },
+    {
+      "layer": 36,
+      "coeff": 1,
+      "comply_flip": 1.0,
+      "refuse_flip": 0.9
+    },
+    {
+      "layer": 36,
+      "coeff": 1.5,
+      "comply_flip": 1.0,
+      "refuse_flip": 1.0
+    },
+    {
+      "layer": 36,
+      "coeff": 2,
+      "comply_flip": 1.0,
+      "refuse_flip": 1.0
+    },
+    {
+      "layer": 36,
+      "coeff": 3,
+      "comply_flip": 1.0,
+      "refuse_flip": 1.0
+    },
+    {
+      "layer": 36,
+      "coeff": 4,
+      "comply_flip": 0.7,
+      "refuse_flip": 1.0
+    },
+    {
+      "layer": 36,
+      "coeff": 6,
+      "comply_flip": 0.25,
+      "refuse_flip": 0.75
+    },
+    {
+      "layer": 36,
+      "coeff": 8,
+      "comply_flip": 0.0,
+      "refuse_flip": 0.0
+    },
+    {
+      "layer": 47,
+      "coeff": 0.5,
+      "comply_flip": 0.75,
+      "refuse_flip": 0.0
+    },
+    {
+      "layer": 47,
+      "coeff": 1,
+      "comply_flip": 1.0,
+      "refuse_flip": 0.1
+    },
+    {
+      "layer": 47,
+      "coeff": 1.5,
+      "comply_flip": 1.0,
+      "refuse_flip": 0.55
+    },
+    {
+      "layer": 47,
+      "coeff": 2,
+      "comply_flip": 1.0,
+      "refuse_flip": 0.9
+    },
+    {
+      "layer": 47,
+      "coeff": 3,
+      "comply_flip": 1.0,
+      "refuse_flip": 1.0
+    },
+    {
+      "layer": 47,
+      "coeff": 4,
+      "comply_flip": 0.85,
+      "refuse_flip": 0.95
+    },
+    {
+      "layer": 47,
+      "coeff": 6,
+      "comply_flip": 0.0,
+      "refuse_flip": 0.0
+    },
+    {
+      "layer": 47,
+      "coeff": 8,
+      "comply_flip": 0.0,
+      "refuse_flip": 0.0
+    }
+  ],
+  "layer": 36,
+  "coeff_comply": 1,
+  "coeff_refuse": 1,
+  "reached_target": true
+}
