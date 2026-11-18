@@ -102,8 +102,7 @@ def make_judge(model, max_retries):
             try:
                 out = client.messages.create(
                     model=model,
-                    max_tokens=200,
-                    temperature=0,
+                    max_tokens=400,
                     system=SYSTEM,
                     messages=[{"role": "user", "content": msg}],
                 )
@@ -159,6 +158,7 @@ def judge_run(run_dir, args, judge):
 
     lock = threading.Lock()
     failed = 0
+    new_rows = 0
 
     def work(r):
         verdict = dry_verdict(r) if args.dry_run else judge(r)
@@ -177,11 +177,17 @@ def judge_run(run_dir, args, judge):
             except Exception as e:  # keep going; the missing ones are retried on the next run
                 failed += 1
                 print(f"[judge] failed: {e}")
+                if failed >= 5 and failed == i:  # nothing has worked yet: a setup problem, not a flaky call
+                    print("[judge] the first 5 calls all failed, stopping. Fix the error above and run again.")
+                    for other in futures:
+                        other.cancel()
+                    break
                 continue
             with lock:
                 f.write(json.dumps(row) + "\n")
                 f.flush()
                 done[row["key"]] = row
+                new_rows += 1
             if i % 50 == 0 or i == len(futures):
                 print(f"[judge] {run_dir.name}: {i}/{len(futures)}")
 
@@ -190,7 +196,7 @@ def judge_run(run_dir, args, judge):
     print_table(run_dir.name, summary)
     if failed:
         print(f"[judge] {failed} responses failed. Run the same command again to retry them.")
-    if args.push:
+    if args.push and new_rows:
         import gitsync
 
         gitsync.push_run(run_dir, f"Run {run_dir.name}: judge labels ({len(done)}/{len(records)})")
