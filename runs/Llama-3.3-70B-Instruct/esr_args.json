@@ -1,0 +1,27 @@
+{
+  "model": "meta-llama/Llama-3.3-70B-Instruct",
+  "dtype": null,
+  "out": "runs",
+  "push": true,
+  "push_every": 15,
+  "batch_size": 16,
+  "seed": 0,
+  "n_features": 120,
+  "trials_per_feature": 5,
+  "variants": [
+    "baseline",
+    "self_monitor"
+  ],
+  "control_trials": 100,
+  "target": 0.3,
+  "calib_trials": 10,
+  "calib_samples": 1,
+  "min_concreteness": 65.0,
+  "max_new_tokens": 512,
+  "temperature": 0.6,
+  "judge_model": null,
+  "labels": null,
+  "sae_path": null,
+  "time_budget_min": 100.0,
+  "smoke": false
+}
