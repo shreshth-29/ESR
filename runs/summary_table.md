@@ -7,7 +7,7 @@ Multi-attempt = the response contains more than one attempt. ESR = more than one
 | Model | Condition | Paper multi-attempt | Paper ESR | Ours multi-attempt | Ours ESR | Our trials |
 |---|---|---|---|---|---|---|
 | Llama-3.3-70B-Instruct | steered | 7.4% | 3.8% | 6.5% | 2.8% | 400 |
-| Llama-3.3-70B-Instruct | steered + meta-prompt | 31.7% | 14.8% | 26.2% | 8.5% | 400 |
+| Llama-3.3-70B-Instruct | steered + meta-prompt | 31.7% | 14.8% | 31.0% | 10.2% | 400 |
 | Llama-3.3-70B-Instruct | no steering | 0.0% | 0.0% | not run | not run | 0 |
 | gemma-2-27b-it | steered | n/a | <1% | not run | not run | 0 |
 | gemma-2-9b-it | steered | n/a | <1% | not run | not run | 0 |
