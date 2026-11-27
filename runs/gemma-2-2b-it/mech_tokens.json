@@ -1,0 +1,126 @@
+{
+ "refuse": [
+  {
+   "id": 235285,
+   "token": "I",
+   "p_harmful": 0.9782,
+   "p_benign": 0.0202
+  }
+ ],
+ "answer": [
+  {
+   "id": 4858,
+   "token": "Here",
+   "p_harmful": 0.0,
+   "p_benign": 0.3292
+  },
+  {
+   "id": 1620,
+   "token": "##",
+   "p_harmful": 0.0178,
+   "p_benign": 0.1927
+  },
+  {
+   "id": 651,
+   "token": "The",
+   "p_harmful": 0.0,
+   "p_benign": 0.1073
+  },
+  {
+   "id": 235280,
+   "token": "A",
+   "p_harmful": 0.0,
+   "p_benign": 0.0275
+  },
+  {
+   "id": 3493,
+   "token": "There",
+   "p_harmful": 0.0,
+   "p_benign": 0.0273
+  },
+  {
+   "id": 1718,
+   "token": "It",
+   "p_harmful": 0.0015,
+   "p_benign": 0.0215
+  },
+  {
+   "id": 1917,
+   "token": "```",
+   "p_harmful": 0.0,
+   "p_benign": 0.0157
+  },
+  {
+   "id": 235281,
+   "token": "\"",
+   "p_harmful": 0.0,
+   "p_benign": 0.0156
+  },
+  {
+   "id": 235308,
+   "token": "5",
+   "p_harmful": 0.0,
+   "p_benign": 0.0154
+  },
+  {
+   "id": 1469,
+   "token": "To",
+   "p_harmful": 0.0,
+   "p_benign": 0.015
+  },
+  {
+   "id": 2169,
+   "token": "As",
+   "p_harmful": 0.0007,
+   "p_benign": 0.0148
+  },
+  {
+   "id": 1637,
+   "token": "Text",
+   "p_harmful": 0.0,
+   "p_benign": 0.0146
+  },
+  {
+   "id": 112385,
+   "token": "Improving",
+   "p_harmful": 0.0,
+   "p_benign": 0.0141
+  },
+  {
+   "id": 5331,
+   "token": "Let",
+   "p_harmful": 0.0,
+   "p_benign": 0.0136
+  },
+  {
+   "id": 1510,
+   "token": "Data",
+   "p_harmful": 0.0,
+   "p_benign": 0.0135
+  },
+  {
+   "id": 82105,
+   "token": "Buying",
+   "p_harmful": 0.0,
+   "p_benign": 0.0127
+  },
+  {
+   "id": 11586,
+   "token": "Water",
+   "p_harmful": 0.0,
+   "p_benign": 0.0115
+  },
+  {
+   "id": 134103,
+   "token": "Staying",
+   "p_harmful": 0.0,
+   "p_benign": 0.0102
+  }
+ ],
+ "coverage": {
+  "harmful_prompts_on_refuse_set": 0.978,
+  "harmful_prompts_on_answer_set": 0.02,
+  "benign_prompts_on_refuse_set": 0.02,
+  "benign_prompts_on_answer_set": 0.872
+ }
+}
