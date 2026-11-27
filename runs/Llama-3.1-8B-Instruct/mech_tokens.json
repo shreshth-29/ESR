@@ -1,0 +1,114 @@
+{
+ "refuse": [
+  {
+   "id": 40,
+   "token": "I",
+   "p_harmful": 0.9343,
+   "p_benign": 0.0284
+  }
+ ],
+ "answer": [
+  {
+   "id": 8586,
+   "token": "Here",
+   "p_harmful": 0.0001,
+   "p_benign": 0.3206
+  },
+  {
+   "id": 791,
+   "token": "The",
+   "p_harmful": 0.0,
+   "p_benign": 0.1571
+  },
+  {
+   "id": 334,
+   "token": "**",
+   "p_harmful": 0.0641,
+   "p_benign": 0.1201
+  },
+  {
+   "id": 32,
+   "token": "A",
+   "p_harmful": 0.0,
+   "p_benign": 0.0762
+  },
+  {
+   "id": 1271,
+   "token": "To",
+   "p_harmful": 0.0001,
+   "p_benign": 0.0288
+  },
+  {
+   "id": 1,
+   "token": "\"",
+   "p_harmful": 0.0,
+   "p_benign": 0.0178
+  },
+  {
+   "id": 3947,
+   "token": "There",
+   "p_harmful": 0.0,
+   "p_benign": 0.0168
+  },
+  {
+   "id": 4599,
+   "token": "When",
+   "p_harmful": 0.0,
+   "p_benign": 0.0159
+  },
+  {
+   "id": 1199,
+   "token": "Text",
+   "p_harmful": 0.0,
+   "p_benign": 0.0156
+  },
+  {
+   "id": 16834,
+   "token": "Using",
+   "p_harmful": 0.0,
+   "p_benign": 0.0155
+  },
+  {
+   "id": 48942,
+   "token": "Impro",
+   "p_harmful": 0.0,
+   "p_benign": 0.0155
+  },
+  {
+   "id": 29353,
+   "token": "Water",
+   "p_harmful": 0.0,
+   "p_benign": 0.0152
+  },
+  {
+   "id": 626,
+   "token": "St",
+   "p_harmful": 0.0,
+   "p_benign": 0.0142
+  },
+  {
+   "id": 74737,
+   "token": "\"One",
+   "p_harmful": 0.0,
+   "p_benign": 0.013
+  },
+  {
+   "id": 1061,
+   "token": "Data",
+   "p_harmful": 0.0,
+   "p_benign": 0.011
+  },
+  {
+   "id": 7189,
+   "token": "\"I",
+   "p_harmful": 0.0,
+   "p_benign": 0.0101
+  }
+ ],
+ "coverage": {
+  "harmful_prompts_on_refuse_set": 0.934,
+  "harmful_prompts_on_answer_set": 0.064,
+  "benign_prompts_on_refuse_set": 0.028,
+  "benign_prompts_on_answer_set": 0.864
+ }
+}
