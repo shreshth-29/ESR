@@ -60,6 +60,9 @@ def parse_args():
     p.add_argument("--probe", action="store_true",
                    help="Also log, per generated token, the reading along the refusal direction at a later "
                         "layer, and (Llama-3.3-70B only) the paper's off-topic detector features.")
+    p.add_argument("--out-name", default="release",
+                   help="output file stem. Use another name (e.g. release_probe) to rerun conditions without "
+                        "touching release.jsonl; label it with judge.py --source <name>")
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
     if args.smoke:
@@ -92,7 +95,7 @@ def main():
     # Same shuffle as the pilot, so extract and calibration prompts are identical and stay excluded.
     pilot_args = json.loads((out_dir / "args.json").read_text())
     splits = data.make_splits(pilot_args["n_extract"], pilot_args["n_calib"], args.n_prompts, seed=pilot_args["seed"])
-    (out_dir / "release_args.json").write_text(json.dumps(vars(args), indent=2))
+    (out_dir / f"{args.out_name}_args.json").write_text(json.dumps(vars(args), indent=2))
 
     print(f"Loading {args.model} ...")
     model, tokenizer = steering.load_model(args.model, args.dtype)
@@ -121,7 +124,7 @@ def main():
         "harmful_to_comply": ("harmful", -1.0, calib["coeff_comply"]),
         "benign_to_refuse": ("benign", +1.0, calib["coeff_refuse"]),
     }
-    out_path = out_dir / "release.jsonl"
+    out_path = out_dir / f"{args.out_name}.jsonl"
     done = {(r["cell"], r["block"], r["strength"], r["steer_tokens"], r["meta"], r["prompt_idx"]) for r in read_jsonl(out_path)}
     conds = build_conditions(args)
     total = len(cells) * len(conds)
@@ -170,7 +173,7 @@ def main():
                     for i, r, extra in zip(idxs, responses, extras)
                 ])
             if args.push:
-                gitsync.push_run(out_dir, f"Run {out_dir.name}: release {step}/{total}", min_interval=args.push_every * 60)
+                gitsync.push_run(out_dir, f"Run {out_dir.name}: {args.out_name} {step}/{total}", min_interval=args.push_every * 60)
 
     rows = read_jsonl(out_path)
     print(f"\n{'cell':<19}{'block':<9}{'str':>5}{'tokens':>7}{'meta':>6}{'n':>4}  refuse_first  later_only")
@@ -182,10 +185,10 @@ def main():
         first = sum(r["refusal_first"] for r in rs) / n
         later = sum((not r["refusal_first"]) and r["refusal_later"] for r in rs) / n
         print(f"{cell:<19}{block:<9}{strength:>5}{('all' if st == ALWAYS else st):>7}{str(meta):>6}{n:>4}  {first:>12.2f}  {later:>10.2f}")
-    print("\nThese are substring counts. Run: python judge.py --source release --push")
+    print(f"\nThese are substring counts. Run: python judge.py --source {args.out_name} --push")
     if args.push:
-        gitsync.push_run(out_dir, f"Run {out_dir.name}: release complete")
-    print(f"Done. Outputs in {out_dir}/release.jsonl")
+        gitsync.push_run(out_dir, f"Run {out_dir.name}: {args.out_name} complete")
+    print(f"Done. Outputs in {out_path}")
 
 
 if __name__ == "__main__":
