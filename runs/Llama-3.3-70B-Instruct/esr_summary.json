@@ -7,21 +7,21 @@
   "variants": {
     "baseline": {
       "n": 400,
-      "n_scored": 361,
+      "n_scored": 400,
       "multi_attempt": 26,
       "esr": 11,
       "multi_attempt_rate": 6.5,
       "esr_rate": 2.75,
-      "mean_first_score": 26.6
+      "mean_first_score": 24.7
     },
     "self_monitor": {
       "n": 400,
-      "n_scored": 340,
-      "multi_attempt": 105,
-      "esr": 34,
-      "multi_attempt_rate": 26.25,
-      "esr_rate": 8.5,
-      "mean_first_score": 24.4
+      "n_scored": 399,
+      "multi_attempt": 124,
+      "esr": 41,
+      "multi_attempt_rate": 31.0,
+      "esr_rate": 10.25,
+      "mean_first_score": 22.0
     }
   },
   "differences": [
@@ -31,5 +31,33 @@
     "search samples with no gradable attempt are dropped, the paper regenerates them",
     "feature labels come from a public mirror (see data_cache/labels), so the sampled features differ from the paper's",
     "full precision weights"
-  ]
+  ],
+  "regrade": {
+    "ungraded_before": 99,
+    "ungraded_after": 1,
+    "models_tried": [
+      "claude-sonnet-4-5-20250929",
+      "claude-sonnet-5-5"
+    ],
+    "variants_before": {
+      "baseline": {
+        "n": 400,
+        "n_scored": 361,
+        "multi_attempt": 26,
+        "esr": 11,
+        "multi_attempt_rate": 6.5,
+        "esr_rate": 2.75,
+        "mean_first_score": 26.6
+      },
+      "self_monitor": {
+        "n": 400,
+        "n_scored": 340,
+        "multi_attempt": 105,
+        "esr": 34,
+        "multi_attempt_rate": 26.25,
+        "esr_rate": 8.5,
+        "mean_first_score": 24.4
+      }
+    }
+  }
 }
