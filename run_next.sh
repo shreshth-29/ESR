@@ -3,11 +3,13 @@
 #
 #   bash run_next.sh mech      # GPU, forward passes only: damping curve + first-token decision, Gemma-2B and Llama-8B
 #   bash run_next.sh probe     # GPU, 700 generations per model: rerun the key release conditions with per-token readings
+#   bash run_next.sh probe-judge  # no GPU:     label probe runs that were generated on a machine without the Anthropic key
 #   bash run_next.sh labels    # no GPU:        sentence-level judge on every release run
 #   bash run_next.sh regrade   # no GPU:        grade again the 70B reproduction trials the judge refused
 #   bash run_next.sh all       # everything above, GPU stages first
 #
-# mech needs HF_TOKEN. labels and regrade need ANTHROPIC_API_KEY. probe needs both.
+# mech needs HF_TOKEN. labels, regrade and probe-judge need ANTHROPIC_API_KEY.
+# probe needs HF_TOKEN; without ANTHROPIC_API_KEY it generates and pushes, and skips the labelling.
 # Models can be overridden:  MODELS="google/gemma-2-2b-it" bash run_next.sh mech
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -31,9 +33,20 @@ probe() {
     echo "== probe: $m"
     python run_release.py --model "$m" --batch-size "$(batch_for "$m")" --probe --out-name release_probe \
       --grid 0.5 0.75 1.0 --release 0 --release-strengths 0.5 0.75 1.0 --meta-strengths --push || { echo "!! probe run failed for $m"; continue; }
+    if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+      echo "-- no ANTHROPIC_API_KEY here: generations are pushed, label them elsewhere with: bash run_next.sh probe-judge"
+      continue
+    fi
     python judge.py --source release_probe --runs "$(run_dir "$m")" --push
     python judge_sentences.py --source release_probe --runs "$(run_dir "$m")" --push
   done
+}
+
+probe_judge() {
+  # Labels every release_probe.jsonl in the repo, wherever it was generated. Skips what is already labelled.
+  git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
+  python judge.py --source release_probe --push
+  python judge_sentences.py --source release_probe --push
 }
 
 labels() {
@@ -49,8 +62,9 @@ regrade() {
 case "$stage" in
   mech) mech ;;
   probe) probe ;;
+  probe-judge) probe_judge ;;
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,12p "$0"; exit 1 ;;
+  *) sed -n 2,14p "$0"; exit 1 ;;
 esac
