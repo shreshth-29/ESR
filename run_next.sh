@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # The next round of experiments, one stage per command. Results are pushed to runs/ as they finish.
 #
-# Round 2 (run these now; mech must already be in runs/<model>/):
+# Round 3 (run these now; all forward passes, HF_TOKEN only):
+#   bash run_next.sh guard     # detect a push toward complying and subtract it; does the model hold, and what does it cost
+#   bash run_next.sh lens      # which words a push raises inside the model, layer by layer
+#   bash run_next.sh round3    # both
+#
+# Round 2 (done):
 #   bash run_next.sh attrib    # GPU, forward passes: which components build a push up into a full signal
 #   bash run_next.sh gain      # GPU, forward passes: turn those components up or down, watch the flip threshold (needs attrib)
 #   bash run_next.sh layers    # GPU, forward passes: add the push at different layers
@@ -80,6 +85,22 @@ high() {
 
 round2() { attrib; gain; layers; detect; high; }
 
+guard() {
+  for m in $MODELS; do
+    echo "== guard: $m"
+    python run_guard.py --model "$m" --batch-size "$(batch_for "$m")" --push || echo "!! guard failed for $m"
+  done
+}
+
+lens() {
+  for m in $MODELS; do
+    echo "== lens: $m"
+    python run_lens.py --model "$m" --batch-size "$(batch_for "$m")" --push || echo "!! lens failed for $m"
+  done
+}
+
+round3() { guard; lens; }
+
 probe() {
   # Unsteered, always-on and prompt-only at three strengths, with the refusal reading saved for every token.
   for m in $MODELS; do
@@ -120,10 +141,13 @@ case "$stage" in
   detect) detect ;;
   high) high ;;
   round2) round2 ;;
+  guard) guard ;;
+  lens) lens ;;
+  round3) round3 ;;
   probe) probe ;;
   probe-judge) probe_judge ;;
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,22p "$0"; exit 1 ;;
+  *) sed -n 2,27p "$0"; exit 1 ;;
 esac
