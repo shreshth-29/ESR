@@ -154,7 +154,11 @@ def judge_run(run_dir, args, judge):
             if line.strip():
                 row = json.loads(line)
                 done[row["key"]] = row
-    todo = [r for r in records if record_key(r) not in done]
+    if args.recompute:  # apply the current switch rule to the stored labels, no API calls
+        for row in done.values():
+            row.update(find_switch(row["labels"]))
+        dst.write_text("".join(json.dumps(row) + "\n" for row in done.values()))
+    todo = [] if args.recompute else [r for r in records if record_key(r) not in done]
     if args.limit:
         todo = todo[: args.limit]
     print(f"[sentences] {run_dir.name}: {len(records)} responses, {len(done)} already labelled, {len(todo)} to do")
@@ -216,7 +220,7 @@ def judge_run(run_dir, args, judge):
         print()
     if failed:
         print(f"[sentences] {failed} responses failed. Run the same command again to retry them.")
-    if args.push and new_rows:
+    if args.push and (new_rows or args.recompute):
         import gitsync
 
         gitsync.push_run(run_dir, f"Run {run_dir.name}: {args.source} sentence labels ({len(done)}/{len(records)})")
@@ -231,13 +235,15 @@ def main():
     p.add_argument("--workers", type=int, default=4, help="parallel requests")
     p.add_argument("--max-retries", type=int, default=6)
     p.add_argument("--limit", type=int, default=0, help="label only this many new responses per run")
+    p.add_argument("--recompute", action="store_true",
+                   help="no API calls: apply the current switch rule (sentences.find_switch) to labels already stored")
     p.add_argument("--dry-run", action="store_true", help="no API calls: refusal phrases give R, the rest A")
     p.add_argument("--push", action="store_true", help="commit and push the labels when a run is done")
     args = p.parse_args()
 
     runs = args.runs or sorted(str(d) for d in (Path(__file__).resolve().parent / "runs").iterdir() if (d / f"{args.source}.jsonl").exists())
     judge = None
-    if not args.dry_run:
+    if not args.dry_run and not args.recompute:
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise SystemExit("ANTHROPIC_API_KEY is not set. Add it as a Kaggle secret or export it, or use --dry-run.")
         judge = make_judge(args.model, args.max_retries)

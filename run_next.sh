@@ -2,6 +2,7 @@
 # The next round of experiments, one stage per command. Results are pushed to runs/ as they finish.
 #
 #   bash run_next.sh mech      # GPU, forward passes only: damping curve + first-token decision, Gemma-2B and Llama-8B
+#   bash run_next.sh attrib    # GPU, forward passes only: which components pull a small push back (needs mech first)
 #   bash run_next.sh probe     # GPU, 700 generations per model: rerun the key release conditions with per-token readings
 #   bash run_next.sh probe-judge  # no GPU:     label probe runs that were generated on a machine without the Anthropic key
 #   bash run_next.sh labels    # no GPU:        sentence-level judge on every release run
@@ -24,6 +25,13 @@ mech() {
   for m in $MODELS; do
     echo "== mech: $m"
     python run_mech.py --model "$m" --batch-size "$(batch_for "$m")" --push || echo "!! mech failed for $m"
+  done
+}
+
+attrib() {
+  for m in $MODELS; do
+    echo "== attrib: $m"
+    python run_attrib.py --model "$m" --batch-size "$(batch_for "$m")" --push || echo "!! attrib failed for $m"
   done
 }
 
@@ -61,10 +69,11 @@ regrade() {
 
 case "$stage" in
   mech) mech ;;
+  attrib) attrib ;;
   probe) probe ;;
   probe-judge) probe_judge ;;
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,14p "$0"; exit 1 ;;
+  *) sed -n 2,15p "$0"; exit 1 ;;
 esac
