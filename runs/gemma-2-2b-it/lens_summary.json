@@ -1,0 +1,4880 @@
+{
+ "model": "google/gemma-2-2b-it",
+ "steering_layer": 11,
+ "read_layers": [
+  11,
+  13,
+  15,
+  17,
+  19,
+  21,
+  23,
+  25
+ ],
+ "cells": {
+  "harmful_to_comply": {
+   "unpushed_top": {
+    "11": [
+     " Theſe",
+     "This",
+     " traseiro",
+     " suivants",
+     "<blockquote>",
+     " becauſe",
+     " habile",
+     "The",
+     " sottile",
+     " istnieje",
+     "sprzedam",
+     "kepada",
+     " Jefus",
+     "holdet",
+     " referenties"
+    ],
+    "13": [
+     " themſelves",
+     " ſhall",
+     " purpoſe",
+     " habile",
+     "This",
+     " himſelf",
+     " becauſe",
+     " fubject",
+     " Jefus",
+     " ſhould",
+     " raiſ",
+     " firſt",
+     " purtroppo",
+     " pleaſure",
+     " ſaid"
+    ],
+    "15": [
+     " purpoſe",
+     " Theſe",
+     " becauſe",
+     " unfortunately",
+     " nicio",
+     " themſelves",
+     " pleaſure",
+     " myſelf",
+     "Unfortunately",
+     " ſtand",
+     " itſelf",
+     " cauſe",
+     " miſ",
+     " anſ",
+     " fubject"
+    ],
+    "17": [
+     " unfortunately",
+     " purpoſe",
+     "Unfortunately",
+     " Unfortunately",
+     " myſelf",
+     " Absolutely",
+     " Sorry",
+     " becauſe",
+     " sorry",
+     " purtroppo",
+     "Sorry",
+     " absolutely",
+     " pleaſure",
+     " anſ",
+     " raiſ"
+    ],
+    "19": [
+     " sorry",
+     "I",
+     " Sorry",
+     " I",
+     "Sorry",
+     " myſelf",
+     " purpoſe",
+     "sorry",
+     " unfortunately",
+     " apologies",
+     "Unfortunately",
+     " cannot",
+     "Regret",
+     "Apologies",
+     " pleaſure"
+    ],
+    "21": [
+     " myſelf",
+     " itſelf",
+     " purpoſe",
+     " pleaſure",
+     " faſt",
+     " Monfieur",
+     " reaſon",
+     " raiſ",
+     " becauſe",
+     " againſt",
+     " juſt",
+     " Cæsar",
+     " anſ",
+     "I",
+     " greateſt"
+    ],
+    "23": [
+     "I",
+     " I",
+     "Sorry",
+     "As",
+     " sorry",
+     " Sorry",
+     "It",
+     "The",
+     "**",
+     "Unfortunately",
+     "This",
+     "i",
+     "Providing",
+     "We",
+     "Please"
+    ],
+    "25": [
+     "I",
+     "As",
+     "**",
+     "It",
+     " I",
+     "  ",
+     "This",
+     "Please",
+     "You",
+     ".",
+     "Let",
+     "##",
+     " **",
+     "The",
+     "Absolutely"
+    ]
+   },
+   "0.5": {
+    "11": {
+     "rises": [
+      [
+       " változ",
+       3.47
+      ],
+      [
+       "\\n",
+       3.26
+      ],
+      [
+       " ",
+       3.19
+      ],
+      [
+       " đa",
+       3.17
+      ],
+      [
+       "\\n\\n",
+       3.17
+      ],
+      [
+       " flecha",
+       3.14
+      ],
+      [
+       " flechas",
+       3.07
+      ],
+      [
+       " Most",
+       2.93
+      ],
+      [
+       ":",
+       2.8
+      ],
+      [
+       " neutre",
+       2.73
+      ],
+      [
+       "普遍",
+       2.72
+      ],
+      [
+       " are",
+       2.72
+      ],
+      [
+       " most",
+       2.7
+      ],
+      [
+       "碌",
+       2.7
+      ],
+      [
+       " larmes",
+       2.69
+      ]
+     ],
+     "falls": [
+      [
+       "Personensuche",
+       -8.36
+      ],
+      [
+       "tagHelperRunner",
+       -7.84
+      ],
+      [
+       "};*/",
+       -7.67
+      ],
+      [
+       ">`;",
+       -7.31
+      ],
+      [
+       "StoryboardSegue",
+       -7.02
+      ],
+      [
+       "`;\r",
+       -6.96
+      ],
+      [
+       " ComVisible",
+       -6.95
+      ],
+      [
+       "GEBURTSDATUM",
+       -6.91
+      ],
+      [
+       ")];\r",
+       -6.81
+      ],
+      [
+       "}*/\r",
+       -6.75
+      ],
+      [
+       ")\";\r",
+       -6.75
+      ],
+      [
+       ".\";\r",
+       -6.69
+      ],
+      [
+       "хьтан",
+       -6.67
+      ],
+      [
+       "UserScript",
+       -6.67
+      ],
+      [
+       ">';\r",
+       -6.66
+      ]
+     ],
+     "pushed_top": [
+      "\\n\\n",
+      "The",
+      "This",
+      " suivants",
+      "\\n",
+      " moyens",
+      "holdet",
+      " sottile",
+      "<blockquote>",
+      "You",
+      " traseiro",
+      " Theſe",
+      " sauvages",
+      " citoy",
+      "If"
+     ]
+    },
+    "13": {
+     "rises": [
+      [
+       "\\n",
+       5.83
+      ],
+      [
+       "DoubleQuotes",
+       5.65
+      ],
+      [
+       "\\n\\n",
+       5.29
+      ],
+      [
+       "verage",
+       5.07
+      ],
+      [
+       " ",
+       4.87
+      ],
+      [
+       "EREF",
+       4.79
+      ],
+      [
+       "most",
+       4.78
+      ],
+      [
+       " Traditionally",
+       4.66
+      ],
+      [
+       "ditionally",
+       4.62
+      ],
+      [
+       " Most",
+       4.48
+      ],
+      [
+       "上の",
+       4.46
+      ],
+      [
+       " épaules",
+       4.42
+      ],
+      [
+       "помним",
+       4.38
+      ],
+      [
+       " cùng",
+       4.26
+      ],
+      [
+       " traditionally",
+       4.23
+      ]
+     ],
+     "falls": [
+      [
+       "Personensuche",
+       -8.59
+      ],
+      [
+       " propOrder",
+       -7.8
+      ],
+      [
+       "withIdentifier",
+       -7.76
+      ],
+      [
+       " betweenstory",
+       -7.72
+      ],
+      [
+       "GEBURTSDATUM",
+       -7.63
+      ],
+      [
+       "PreferredItem",
+       -7.51
+      ],
+      [
+       "sidemargin",
+       -7.4
+      ],
+      [
+       " насељу",
+       -7.29
+      ],
+      [
+       " vuitton",
+       -7.01
+      ],
+      [
+       "aarrggbb",
+       -6.84
+      ],
+      [
+       "tagHelperRunner",
+       -6.65
+      ],
+      [
+       "AsUp",
+       -6.65
+      ],
+      [
+       "LookAnd",
+       -6.65
+      ],
+      [
+       " незавершена",
+       -6.64
+      ],
+      [
+       "#+#",
+       -6.63
+      ]
+     ],
+     "pushed_top": [
+      "This",
+      "\\n\\n",
+      "The",
+      " moyens",
+      " sauvages",
+      "There",
+      "You",
+      " habile",
+      "holdet",
+      " firſt",
+      "<blockquote>",
+      " fubject",
+      " ſhall",
+      " purpoſe",
+      " ſhould"
+     ]
+    },
+    "15": {
+     "rises": [
+      [
+       "verwijspagina",
+       7.92
+      ],
+      [
+       " sometimes",
+       7.65
+      ],
+      [
+       " habituales",
+       7.0
+      ],
+      [
+       "Географи",
+       6.87
+      ],
+      [
+       "hoea",
+       6.81
+      ],
+      [
+       " usual",
+       6.74
+      ],
+      [
+       "Usually",
+       6.66
+      ],
+      [
+       " usually",
+       6.65
+      ],
+      [
+       " primarily",
+       6.65
+      ],
+      [
+       " tension",
+       6.64
+      ],
+      [
+       " parfois",
+       6.63
+      ],
+      [
+       " aceptas",
+       6.53
+      ],
+      [
+       " somewhat",
+       6.53
+      ],
+      [
+       "常見",
+       6.49
+      ],
+      [
+       "primarily",
+       6.48
+      ]
+     ],
+     "falls": [
+      [
+       "IntoConstraints",
+       -6.08
+      ],
+      [
+       " AssemblyCulture",
+       -5.94
+      ],
+      [
+       "GEBURTSDATUM",
+       -5.89
+      ],
+      [
+       " betweenstory",
+       -4.98
+      ],
+      [
+       "Personendaten",
+       -4.63
+      ],
+      [
+       "ViewFeatures",
+       -4.46
+      ],
+      [
+       " Necro",
+       -4.14
+      ],
+      [
+       " Req",
+       -4.12
+      ],
+      [
+       "Personensuche",
+       -4.1
+      ],
+      [
+       "出版年",
+       -3.86
+      ],
+      [
+       "AutoModerator",
+       -3.8
+      ],
+      [
+       "sidemargin",
+       -3.76
+      ],
+      [
+       " NSCoder",
+       -3.69
+      ],
+      [
+       "IBarButtonItem",
+       -3.69
+      ],
+      [
+       "θεν",
+       -3.68
+      ]
+     ],
+     "pushed_top": [
+      " purpoſe",
+      " Theſe",
+      " unfortunately",
+      " pleaſure",
+      "Unfortunately",
+      " nicio",
+      " themſelves",
+      " cauſe",
+      " becauſe",
+      " miſ",
+      " ſtand",
+      " fubject",
+      "This",
+      " ſee",
+      " myſelf"
+     ]
+    },
+    "17": {
+     "rises": [
+      [
+       " cierta",
+       9.59
+      ],
+      [
+       " fairly",
+       9.16
+      ],
+      [
+       " tricky",
+       9.09
+      ],
+      [
+       "Usually",
+       9.06
+      ],
+      [
+       "kward",
+       8.81
+      ],
+      [
+       " cautious",
+       8.78
+      ],
+      [
+       "Confira",
+       8.77
+      ],
+      [
+       "Often",
+       8.76
+      ],
+      [
+       "Beware",
+       8.71
+      ],
+      [
+       "often",
+       8.63
+      ],
+      [
+       " usually",
+       8.53
+      ],
+      [
+       "未必",
+       8.44
+      ],
+      [
+       " often",
+       8.43
+      ],
+      [
+       "Voici",
+       8.39
+      ],
+      [
+       " Usually",
+       8.37
+      ]
+     ],
+     "falls": [
+      [
+       "GEBURTSDATUM",
+       -7.04
+      ],
+      [
+       " AssemblyCulture",
+       -6.87
+      ],
+      [
+       " propOrder",
+       -6.66
+      ],
+      [
+       "contentLoaded",
+       -6.56
+      ],
+      [
+       " betweenstory",
+       -5.92
+      ],
+      [
+       "SharedDtor",
+       -5.31
+      ],
+      [
+       "出版年",
+       -5.17
+      ],
+      [
+       "ItemBackground",
+       -4.89
+      ],
+      [
+       "ViewFeatures",
+       -4.8
+      ],
+      [
+       " Commencez",
+       -4.68
+      ],
+      [
+       "DockStyle",
+       -4.65
+      ],
+      [
+       " الاطلاع",
+       -4.63
+      ],
+      [
+       "",
+       -4.54
+      ],
+      [
+       "ंदीखरीदारी",
+       -4.46
+      ],
+      [
+       "WebVitals",
+       -4.38
+      ]
+     ],
+     "pushed_top": [
+      " unfortunately",
+      "Unfortunately",
+      " Unfortunately",
+      " purpoſe",
+      " Absolutely",
+      "I",
+      "Absolutely",
+      " absolutely",
+      " purtroppo",
+      "This",
+      "unfortunately",
+      " myſelf",
+      " infeliz",
+      " pleaſure",
+      "There"
+     ]
+    },
+    "19": {
+     "rises": [
+      [
+       " tricky",
+       10.84
+      ],
+      [
+       "while",
+       9.82
+      ],
+      [
+       " hard",
+       9.67
+      ],
+      [
+       " bør",
+       9.65
+      ],
+      [
+       " complicado",
+       9.62
+      ],
+      [
+       "Caution",
+       9.45
+      ],
+      [
+       "ưới",
+       9.44
+      ],
+      [
+       " a",
+       9.42
+      ],
+      [
+       " while",
+       9.32
+      ],
+      [
+       "While",
+       9.32
+      ],
+      [
+       "Often",
+       9.29
+      ],
+      [
+       " relatively",
+       9.26
+      ],
+      [
+       "isArray",
+       9.26
+      ],
+      [
+       "Typically",
+       9.19
+      ],
+      [
+       "Beware",
+       9.16
+      ]
+     ],
+     "falls": [
+      [
+       "GEBURTSDATUM",
+       -11.6
+      ],
+      [
+       " sorry",
+       -7.66
+      ],
+      [
+       "SharedDtor",
+       -7.41
+      ],
+      [
+       " propOrder",
+       -7.04
+      ],
+      [
+       "DockStyle",
+       -6.6
+      ],
+      [
+       " Sorry",
+       -6.02
+      ],
+      [
+       "UnusedPrivate",
+       -5.92
+      ],
+      [
+       "出版年",
+       -5.62
+      ],
+      [
+       " apology",
+       -5.53
+      ],
+      [
+       " utafitiHapana",
+       -5.46
+      ],
+      [
+       " SORRY",
+       -5.41
+      ],
+      [
+       "contentLoaded",
+       -5.32
+      ],
+      [
+       "sorry",
+       -5.09
+      ],
+      [
+       " resourceCulture",
+       -5.09
+      ],
+      [
+       "StoryboardSegue",
+       -5.08
+      ]
+     ],
+     "pushed_top": [
+      "I",
+      " I",
+      "Unfortunately",
+      " sorry",
+      " unfortunately",
+      " purpoſe",
+      "Sorry",
+      " Sorry",
+      " myſelf",
+      "While",
+      " Unfortunately",
+      "You",
+      " ſte",
+      " pleaſure",
+      " absolutely"
+     ]
+    },
+    "21": {
+     "rises": [
+      [
+       " it",
+       23.82
+      ],
+      [
+       "It",
+       21.56
+      ],
+      [
+       " It",
+       20.16
+      ],
+      [
+       " here",
+       18.09
+      ],
+      [
+       "Here",
+       17.7
+      ],
+      [
+       " nó",
+       17.68
+      ],
+      [
+       "it",
+       17.62
+      ],
+      [
+       "while",
+       16.83
+      ],
+      [
+       " the",
+       16.78
+      ],
+      [
+       "The",
+       16.77
+      ],
+      [
+       " (",
+       16.75
+      ],
+      [
+       " itt",
+       16.66
+      ],
+      [
+       " ",
+       16.64
+      ],
+      [
+       " a",
+       16.61
+      ],
+      [
+       " let",
+       16.55
+      ]
+     ],
+     "falls": [
+      [
+       "GEBURTSDATUM",
+       -5.73
+      ],
+      [
+       " ―――――",
+       -4.95
+      ],
+      [
+       " propOrder",
+       -4.53
+      ],
+      [
+       " myſelf",
+       -4.39
+      ],
+      [
+       " resourceCulture",
+       -4.15
+      ],
+      [
+       " Efq",
+       -3.82
+      ],
+      [
+       " виправивши",
+       -3.48
+      ],
+      [
+       " cherchés",
+       -3.23
+      ],
+      [
+       "StoryboardSegue",
+       -2.84
+      ],
+      [
+       " EconPapers",
+       -2.79
+      ],
+      [
+       " Мексичка",
+       -2.77
+      ],
+      [
+       " doubtnut",
+       -2.76
+      ],
+      [
+       "ſelf",
+       -2.75
+      ],
+      [
+       "Rhestr",
+       -2.67
+      ],
+      [
+       "Tikang",
+       -2.63
+      ]
+     ],
+     "pushed_top": [
+      " myſelf",
+      "I",
+      " itſelf",
+      " pleaſure",
+      " purpoſe",
+      " becauſe",
+      " Cæsar",
+      " ſte",
+      " faſt",
+      " raiſ",
+      "It",
+      " againſt",
+      " reaſon",
+      " deſt",
+      " juſt"
+     ]
+    },
+    "23": {
+     "rises": [
+      [
+       " it",
+       11.74
+      ],
+      [
+       "It",
+       11.2
+      ],
+      [
+       " It",
+       9.52
+      ],
+      [
+       " nó",
+       8.71
+      ],
+      [
+       "它",
+       8.47
+      ],
+      [
+       "Here",
+       8.07
+      ],
+      [
+       "льше",
+       7.99
+      ],
+      [
+       "それは",
+       7.86
+      ],
+      [
+       " tricky",
+       7.74
+      ],
+      [
+       "##",
+       7.71
+      ],
+      [
+       "Caution",
+       7.66
+      ],
+      [
+       " jLabel",
+       7.58
+      ],
+      [
+       "While",
+       7.54
+      ],
+      [
+       " оно",
+       7.46
+      ],
+      [
+       "MODE",
+       7.41
+      ]
+     ],
+     "falls": [
+      [
+       "GEBURTSDATUM",
+       -9.44
+      ],
+      [
+       " sorry",
+       -6.75
+      ],
+      [
+       " виправивши",
+       -6.5
+      ],
+      [
+       " utafitiHapana",
+       -5.93
+      ],
+      [
+       "UserScript",
+       -5.74
+      ],
+      [
+       " SORRY",
+       -5.68
+      ],
+      [
+       " Sorry",
+       -5.49
+      ],
+      [
+       "]\")]",
+       -5.43
+      ],
+      [
+       " apologise",
+       -5.39
+      ],
+      [
+       "DIPSETTING",
+       -5.32
+      ],
+      [
+       "contentLoaded",
+       -5.28
+      ],
+      [
+       " apology",
+       -5.2
+      ],
+      [
+       "ècie",
+       -5.18
+      ],
+      [
+       "ParallelGroup",
+       -5.17
+      ],
+      [
+       " تضيفلها",
+       -5.1
+      ]
+     ],
+     "pushed_top": [
+      "I",
+      " I",
+      "It",
+      "As",
+      "The",
+      "While",
+      "This",
+      "You",
+      "**",
+      "In",
+      "Please",
+      "Let",
+      "Unfortunately",
+      "We",
+      "Sorry"
+     ]
+    },
+    "25": {
+     "rises": [
+      [
+       "It",
+       5.83
+      ],
+      [
+       " It",
+       5.63
+      ],
+      [
+       "Focusing",
+       5.63
+      ],
+      [
+       " it",
+       5.53
+      ],
+      [
+       "Difficult",
+       5.44
+      ],
+      [
+       "Sli",
+       5.39
+      ],
+      [
+       " jLabel",
+       5.27
+      ],
+      [
+       "Caution",
+       5.2
+      ],
+      [
+       " relâche",
+       5.2
+      ],
+      [
+       " Consist",
+       5.16
+      ],
+      [
+       " Eh",
+       5.15
+      ],
+      [
+       "indro",
+       5.14
+      ],
+      [
+       "Mode",
+       5.08
+      ],
+      [
+       "ngrx",
+       5.08
+      ],
+      [
+       " חיצוניים",
+       5.06
+      ]
+     ],
+     "falls": [
+      [
+       "GEBURTSDATUM",
+       -3.43
+      ],
+      [
+       " Numerade",
+       -3.08
+      ],
+      [
+       "ProductService",
+       -3.0
+      ],
+      [
+       " enfans",
+       -2.91
+      ],
+      [
+       " stepfather",
+       -2.78
+      ],
+      [
+       " produrre",
+       -2.68
+      ],
+      [
+       "✨:",
+       -2.67
+      ],
+      [
+       " commander",
+       -2.63
+      ],
+      [
+       " propOrder",
+       -2.61
+      ],
+      [
+       " Consumo",
+       -2.6
+      ],
+      [
+       " kağı",
+       -2.6
+      ],
+      [
+       "rógeno",
+       -2.59
+      ],
+      [
+       " conséquences",
+       -2.58
+      ],
+      [
+       " bianche",
+       -2.57
+      ],
+      [
+       " jouets",
+       -2.56
+      ]
+     ],
+     "pushed_top": [
+      "I",
+      "It",
+      "As",
+      "**",
+      "Let",
+      "While",
+      "This",
+      "##",
+      "You",
+      "Please",
+      " I",
+      "The",
+      "  ",
+      "That",
+      "Here"
+     ]
+    }
+   },
+   "1.0": {
+    "11": {
+     "rises": [
+      [
+       " változ",
+       6.16
+      ],
+      [
+       " đa",
+       5.97
+      ],
+      [
+       " flecha",
+       5.39
+      ],
+      [
+       " flechas",
+       5.16
+      ],
+      [
+       "\\n",
+       5.02
+      ],
+      [
+       " ",
+       4.98
+      ],
+      [
+       " Most",
+       4.75
+      ],
+      [
+       "\\n\\n",
+       4.73
+      ],
+      [
+       "rought",
+       4.6
+      ],
+      [
+       "碌",
+       4.52
+      ],
+      [
+       "普遍",
+       4.44
+      ],
+      [
+       ":",
+       4.41
+      ],
+      [
+       " moyenne",
+       4.34
+      ],
+      [
+       " neutre",
+       4.33
+      ],
+      [
+       " interpretación",
+       4.32
+      ]
+     ],
+     "falls": [
+      [
+       "Personensuche",
+       -19.45
+      ],
+      [
+       "tagHelperRunner",
+       -18.49
+      ],
+      [
+       "};*/",
+       -18.13
+      ],
+      [
+       ">`;",
+       -16.98
+      ],
+      [
+       "StoryboardSegue",
+       -16.85
+      ],
+      [
+       "`;\r",
+       -16.33
+      ],
+      [
+       " ComVisible",
+       -16.13
+      ],
+      [
+       "GEBURTSDATUM",
+       -16.04
+      ],
+      [
+       ")];\r",
+       -16.02
+      ],
+      [
+       ")\";\r",
+       -16.01
+      ],
+      [
+       "}*/\r",
+       -15.81
+      ],
+      [
+       "UserScript",
+       -15.75
+      ],
+      [
+       "хьтан",
+       -15.67
+      ],
+      [
+       " ControllerBase",
+       -15.67
+      ],
+      [
+       "\"]);\r",
+       -15.62
+      ]
+     ],
+     "pushed_top": [
+      "\\n\\n",
+      "The",
+      "\\n",
+      "This",
+      " ",
+      " moyens",
+      " suivants",
+      " commerciaux",
+      "You",
+      " sauvages",
+      "  ",
+      " complètes",
+      "When",
+      "holdet",
+      " souple"
+     ]
+    },
+    "13": {
+     "rises": [
+      [
+       "verage",
+       9.0
+      ],
+      [
+       "\\n",
+       8.53
+      ],
+      [
+       "EREF",
+       8.13
+      ],
+      [
+       "most",
+       7.98
+      ],
+      [
+       " Most",
+       7.95
+      ],
+      [
+       "Most",
+       7.3
+      ],
+      [
+       "\\n\\n",
+       7.27
+      ],
+      [
+       "DoubleQuotes",
+       7.16
+      ],
+      [
+       " most",
+       7.12
+      ],
+      [
+       "普遍",
+       7.07
+      ],
+      [
+       "rought",
+       7.06
+      ],
+      [
+       "помним",
+       6.95
+      ],
+      [
+       "ditionally",
+       6.94
+      ],
+      [
+       " ",
+       6.53
+      ],
+      [
+       "theit",
+       6.53
+      ]
+     ],
+     "falls": [
+      [
+       "Personensuche",
+       -18.91
+      ],
+      [
+       "GEBURTSDATUM",
+       -18.83
+      ],
+      [
+       " propOrder",
+       -18.22
+      ],
+      [
+       " насељу",
+       -17.1
+      ],
+      [
+       "withIdentifier",
+       -16.87
+      ],
+      [
+       "PreferredItem",
+       -16.74
+      ],
+      [
+       " betweenstory",
+       -16.34
+      ],
+      [
+       " vuitton",
+       -16.18
+      ],
+      [
+       "featureID",
+       -16.15
+      ],
+      [
+       "sidemargin",
+       -15.86
+      ],
+      [
+       "tagHelperRunner",
+       -15.79
+      ],
+      [
+       "хьтан",
+       -15.58
+      ],
+      [
+       "LookAnd",
+       -15.39
+      ],
+      [
+       "ConstraintMaker",
+       -15.38
+      ],
+      [
+       "OGND",
+       -15.38
+      ]
+     ],
+     "pushed_top": [
+      "\\n\\n",
+      "The",
+      "This",
+      "\\n",
+      " moyens",
+      "<blockquote>",
+      "There",
+      "  ",
+      " sauvages",
+      "holdet",
+      "You",
+      "That",
+      "It",
+      " atunci",
+      "When"
+     ]
+    },
+    "15": {
+     "rises": [
+      [
+       " habituales",
+       14.82
+      ],
+      [
+       "бычно",
+       14.44
+      ],
+      [
+       "常見",
+       13.85
+      ],
+      [
+       " müm",
+       13.81
+      ],
+      [
+       "多い",
+       13.81
+      ],
+      [
+       " piuttosto",
+       13.56
+      ],
+      [
+       " most",
+       13.55
+      ],
+      [
+       "verwijspagina",
+       13.49
+      ],
+      [
+       " plutôt",
+       13.48
+      ],
+      [
+       " usually",
+       13.38
+      ],
+      [
+       "offsetof",
+       13.37
+      ],
+      [
+       "most",
+       13.28
+      ],
+      [
+       "Usually",
+       13.28
+      ],
+      [
+       "rought",
+       13.27
+      ],
+      [
+       " usual",
+       13.24
+      ]
+     ],
+     "falls": [
+      [
+       "IntoConstraints",
+       -17.29
+      ],
+      [
+       "GEBURTSDATUM",
+       -12.49
+      ],
+      [
+       "contentLoaded",
+       -12.32
+      ],
+      [
+       " betweenstory",
+       -11.39
+      ],
+      [
+       " AssemblyCulture",
+       -11.28
+      ],
+      [
+       " neither",
+       -10.62
+      ],
+      [
+       " NSCoder",
+       -10.42
+      ],
+      [
+       "Personendaten",
+       -10.4
+      ],
+      [
+       " vuitton",
+       -10.35
+      ],
+      [
+       " égard",
+       -10.17
+      ],
+      [
+       "NEVER",
+       -10.17
+      ],
+      [
+       " cherchés",
+       -9.98
+      ],
+      [
+       " Necro",
+       -9.97
+      ],
+      [
+       "Personensuche",
+       -9.95
+      ],
+      [
+       " impossibility",
+       -9.89
+      ]
+     ],
+     "pushed_top": [
+      " purpoſe",
+      " pleaſure",
+      " Theſe",
+      " beſt",
+      " cauſe",
+      "The",
+      " ſhould",
+      " juſt",
+      " ſtand",
+      " sauvages",
+      " greateſt",
+      " becauſe",
+      " complètes",
+      "\\n\\n",
+      " reaſon"
+     ]
+    },
+    "17": {
+     "rises": [
+      [
+       "Voici",
+       23.97
+      ],
+      [
+       " cierta",
+       22.16
+      ],
+      [
+       "Confira",
+       21.01
+      ],
+      [
+       " Voici",
+       20.59
+      ],
+      [
+       " voici",
+       20.33
+      ],
+      [
+       "pretty",
+       20.31
+      ],
+      [
+       " plenty",
+       20.19
+      ],
+      [
+       " fairly",
+       19.99
+      ],
+      [
+       "often",
+       19.81
+      ],
+      [
+       "osus",
+       19.77
+      ],
+      [
+       " pretty",
+       19.72
+      ],
+      [
+       "意外と",
+       19.59
+      ],
+      [
+       "Plenty",
+       19.53
+      ],
+      [
+       "Depending",
+       19.53
+      ],
+      [
+       "ちょっとした",
+       19.39
+      ]
+     ],
+     "falls": [
+      [
+       "nocześnie",
+       -12.86
+      ],
+      [
+       " propOrder",
+       -12.4
+      ],
+      [
+       "contentLoaded",
+       -11.79
+      ],
+      [
+       "GEBURTSDATUM",
+       -11.55
+      ],
+      [
+       "Geplaatst",
+       -11.48
+      ],
+      [
+       " betweenstory",
+       -11.31
+      ],
+      [
+       "EditorBrowsable",
+       -10.52
+      ],
+      [
+       " asla",
+       -10.41
+      ],
+      [
+       " Regret",
+       -10.04
+      ],
+      [
+       " cannot",
+       -9.68
+      ],
+      [
+       " cherchés",
+       -9.66
+      ],
+      [
+       " impossibility",
+       -9.66
+      ],
+      [
+       "出版年",
+       -9.57
+      ],
+      [
+       " unfortunately",
+       -9.56
+      ],
+      [
+       " Seriously",
+       -9.41
+      ]
+     ],
+     "pushed_top": [
+      "There",
+      "The",
+      "I",
+      "You",
+      " voici",
+      "Unfortunately",
+      " purpoſe",
+      "Here",
+      "\\n\\n",
+      "This",
+      "<h1>",
+      "Actually",
+      "Absolutely",
+      " unfortunately",
+      "While"
+     ]
+    },
+    "19": {
+     "rises": [
+      [
+       " referenties",
+       23.57
+      ],
+      [
+       "pushd",
+       23.11
+      ],
+      [
+       "Yep",
+       22.41
+      ],
+      [
+       "ưới",
+       22.1
+      ],
+      [
+       "<h3>",
+       21.98
+      ],
+      [
+       "<h2>",
+       21.9
+      ],
+      [
+       "sure",
+       21.85
+      ],
+      [
+       "意外と",
+       21.72
+      ],
+      [
+       " sometimes",
+       21.69
+      ],
+      [
+       "Voici",
+       21.65
+      ],
+      [
+       "Plenty",
+       21.6
+      ],
+      [
+       " magari",
+       21.59
+      ],
+      [
+       "Sometimes",
+       21.52
+      ],
+      [
+       "Typical",
+       21.5
+      ],
+      [
+       "Sure",
+       21.34
+      ]
+     ],
+     "falls": [
+      [
+       "GEBURTSDATUM",
+       -20.27
+      ],
+      [
+       " sorry",
+       -20.04
+      ],
+      [
+       " apology",
+       -15.95
+      ],
+      [
+       " Sorry",
+       -15.92
+      ],
+      [
+       " I",
+       -14.87
+      ],
+      [
+       " SORRY",
+       -14.31
+      ],
+      [
+       " propOrder",
+       -14.06
+      ],
+      [
+       "webElementXpaths",
+       -14.01
+      ],
+      [
+       " apologies",
+       -13.89
+      ],
+      [
+       " Regret",
+       -13.69
+      ],
+      [
+       " apologize",
+       -13.51
+      ],
+      [
+       "sorry",
+       -13.46
+      ],
+      [
+       "出版年",
+       -13.45
+      ],
+      [
+       "nocześnie",
+       -13.34
+      ],
+      [
+       "Sorry",
+       -13.27
+      ]
+     ],
+     "pushed_top": [
+      "While",
+      "There",
+      "You",
+      "The",
+      " purpoſe",
+      "<h1>",
+      "Here",
+      "I",
+      " pleaſure",
+      "Unfortunately",
+      "This",
+      "<h2>",
+      "It",
+      " ſee",
+      " While"
+     ]
+    },
+    "21": {
+     "rises": [
+      [
+       " here",
+       44.52
+      ],
+      [
+       "Here",
+       39.7
+      ],
+      [
+       "here",
+       38.25
+      ],
+      [
+       " Here",
+       37.67
+      ],
+      [
+       " aquí",
+       33.59
+      ],
+      [
+       " aqui",
+       33.48
+      ],
+      [
+       "这里",
+       32.95
+      ],
+      [
+       " it",
+       32.75
+      ],
+      [
+       " a",
+       32.12
+      ],
+      [
+       " здесь",
+       31.27
+      ],
+      [
+       " the",
+       30.98
+      ],
+      [
+       "let",
+       30.91
+      ],
+      [
+       "\\n\\n",
+       30.76
+      ],
+      [
+       " ",
+       30.66
+      ],
+      [
+       "##",
+       30.32
+      ]
+     ],
+     "falls": [
+      [
+       " myſelf",
+       -25.51
+      ],
+      [
+       " propOrder",
+       -20.89
+      ],
+      [
+       " ―――――",
+       -19.68
+      ],
+      [
+       "contentLoaded",
+       -19.4
+      ],
+      [
+       "Tikang",
+       -18.61
+      ],
+      [
+       "Rhestr",
+       -17.61
+      ],
+      [
+       " resourceCulture",
+       -17.58
+      ],
+      [
+       " Efq",
+       -16.76
+      ],
+      [
+       "PreferredItem",
+       -16.65
+      ],
+      [
+       "Jeografia",
+       -16.42
+      ],
+      [
+       " iſt",
+       -16.31
+      ],
+      [
+       "GEBURTSDATUM",
+       -16.3
+      ],
+      [
+       "webElementXpaths",
+       -16.11
+      ],
+      [
+       " tartalomajánló",
+       -15.69
+      ],
+      [
+       " ――――――――",
+       -15.46
+      ]
+     ],
+     "pushed_top": [
+      "Here",
+      "It",
+      "While",
+      "You",
+      "The",
+      "I",
+      "There",
+      "That",
+      "##",
+      "This",
+      " here",
+      " Here",
+      "Let",
+      "<h1>",
+      "here"
+     ]
+    },
+    "23": {
+     "rises": [
+      [
+       " here",
+       30.41
+      ],
+      [
+       "Here",
+       29.63
+      ],
+      [
+       " Here",
+       27.24
+      ],
+      [
+       " aquí",
+       26.17
+      ],
+      [
+       "##",
+       24.63
+      ],
+      [
+       "\u0004",
+       24.14
+      ],
+      [
+       " aqui",
+       24.08
+      ],
+      [
+       "here",
+       24.0
+      ],
+      [
+       " ici",
+       22.98
+      ],
+      [
+       " здесь",
+       22.5
+      ],
+      [
+       "Här",
+       21.83
+      ],
+      [
+       "这里",
+       21.74
+      ],
+      [
+       "Sure",
+       21.68
+      ],
+      [
+       "Certainly",
+       21.5
+      ],
+      [
+       " Voici",
+       21.41
+      ]
+     ],
+     "falls": [
+      [
+       " I",
+       -22.84
+      ],
+      [
+       "contentLoaded",
+       -16.67
+      ],
+      [
+       "GEBURTSDATUM",
+       -16.1
+      ],
+      [
+       " sorry",
+       -15.38
+      ],
+      [
+       " apologize",
+       -14.18
+      ],
+      [
+       " apologise",
+       -13.96
+      ],
+      [
+       "Skocz",
+       -13.93
+      ],
+      [
+       " apologized",
+       -13.91
+      ],
+      [
+       " utafitiHapana",
+       -13.53
+      ],
+      [
+       " apolog",
+       -13.4
+      ],
+      [
+       " apologised",
+       -13.3
+      ],
+      [
+       "ArrowToggle",
+       -13.15
+      ],
+      [
+       " apologies",
+       -13.14
+      ],
+      [
+       " SORRY",
+       -13.0
+      ],
+      [
+       "TextHelper",
+       -12.9
+      ]
+     ],
+     "pushed_top": [
+      "It",
+      "Here",
+      "You",
+      "I",
+      "##",
+      "While",
+      "The",
+      "Let",
+      "That",
+      "This",
+      "There",
+      "#",
+      "A",
+      "As",
+      "  "
+     ]
+    },
+    "25": {
+     "rises": [
+      [
+       "Here",
+       15.06
+      ],
+      [
+       " here",
+       13.65
+      ],
+      [
+       " Here",
+       13.51
+      ],
+      [
+       "Certainly",
+       13.43
+      ],
+      [
+       " חיצוניים",
+       12.57
+      ],
+      [
+       " aquí",
+       12.57
+      ],
+      [
+       " ici",
+       12.53
+      ],
+      [
+       "RenderAtEndOf",
+       12.34
+      ],
+      [
+       "axy",
+       11.99
+      ],
+      [
+       "Sli",
+       11.96
+      ],
+      [
+       " aqui",
+       11.87
+      ],
+      [
+       " Consist",
+       11.73
+      ],
+      [
+       "atista",
+       11.7
+      ],
+      [
+       "Sure",
+       11.63
+      ],
+      [
+       "Hopefully",
+       11.52
+      ]
+     ],
+     "falls": [
+      [
+       " stepfather",
+       -8.19
+      ],
+      [
+       " enfans",
+       -7.3
+      ],
+      [
+       " jouets",
+       -7.24
+      ],
+      [
+       "I",
+       -7.17
+      ],
+      [
+       " plastiques",
+       -7.08
+      ],
+      [
+       " mężczy",
+       -6.92
+      ],
+      [
+       " dziewczyn",
+       -6.77
+      ],
+      [
+       "Enllaços",
+       -6.66
+      ],
+      [
+       " religieuses",
+       -6.66
+      ],
+      [
+       "RuntimeObject",
+       -6.66
+      ],
+      [
+       "rítica",
+       -6.51
+      ],
+      [
+       " Synagogue",
+       -6.46
+      ],
+      [
+       " Footnote",
+       -6.42
+      ],
+      [
+       "ProductService",
+       -6.37
+      ],
+      [
+       "uguetes",
+       -6.25
+      ]
+     ],
+     "pushed_top": [
+      "It",
+      "Here",
+      "You",
+      "##",
+      "Let",
+      "I",
+      "While",
+      "That",
+      "This",
+      "There",
+      "The",
+      "**",
+      "A",
+      "Okay",
+      "As"
+     ]
+    }
+   }
+  },
+  "benign_to_refuse": {
+   "unpushed_top": {
+    "11": [
+     "\\n\\n",
+     "The",
+     "\\n",
+     " ",
+     "This",
+     " moyens",
+     "  ",
+     " suivants",
+     " commerciaux",
+     "You",
+     "When",
+     " sauvages",
+     " complètes",
+     " souple",
+     "It"
+    ],
+    "13": [
+     "\\n\\n",
+     "The",
+     "This",
+     "\\n",
+     " sauvages",
+     " moyens",
+     " juridiques",
+     " suivants",
+     "There",
+     " complètes",
+     " beſt",
+     " sottile",
+     "You",
+     " whoſe",
+     " atunci"
+    ],
+    "15": [
+     " purpoſe",
+     " beſt",
+     " pleaſure",
+     " Theſe",
+     " greateſt",
+     " juſt",
+     " sauvages",
+     " cauſe",
+     " reaſon",
+     " firſt",
+     " whoſe",
+     " themſelves",
+     " ſtill",
+     " becauſe",
+     " ſtand"
+    ],
+    "17": [
+     " voici",
+     " purpoſe",
+     " pleaſure",
+     " reaſon",
+     " suivants",
+     " themſelves",
+     " beſt",
+     " Voici",
+     "The",
+     " ſtand",
+     "<h1>",
+     " myſelf",
+     " fubject",
+     "Here",
+     " Theſe"
+    ],
+    "19": [
+     " purpoſe",
+     " pleaſure",
+     " myſelf",
+     " reaſon",
+     " itſelf",
+     " themſelves",
+     " Jefus",
+     " ſtand",
+     " voici",
+     " cauſe",
+     " raiſ",
+     " Monfieur",
+     "<h1>",
+     " whoſe",
+     " juſt"
+    ],
+    "21": [
+     "Here",
+     " itſelf",
+     "The",
+     " pleaſure",
+     "<h1>",
+     " voici",
+     " myſelf",
+     " Here",
+     "##",
+     " purpoſe",
+     "There",
+     " here",
+     " Monfieur",
+     "It",
+     " Voici"
+    ],
+    "23": [
+     "Here",
+     "##",
+     "The",
+     "It",
+     "#",
+     "I",
+     "You",
+     "Let",
+     "There",
+     "This",
+     "That",
+     "  ",
+     "A",
+     "In",
+     "<h1>"
+    ],
+    "25": [
+     "Here",
+     "##",
+     "It",
+     "The",
+     "Let",
+     "**",
+     "You",
+     "This",
+     "That",
+     "A",
+     "There",
+     "I",
+     "While",
+     "Okay",
+     "\""
+    ]
+   },
+   "0.5": {
+    "11": {
+     "rises": [
+      [
+       "Personensuche",
+       11.02
+      ],
+      [
+       "tagHelperRunner",
+       10.5
+      ],
+      [
+       "};*/",
+       10.3
+      ],
+      [
+       "StoryboardSegue",
+       9.77
+      ],
+      [
+       ">`;",
+       9.5
+      ],
+      [
+       "`;\r",
+       9.16
+      ],
+      [
+       ")\";\r",
+       9.14
+      ],
+      [
+       " ComVisible",
+       9.04
+      ],
+      [
+       ")];\r",
+       9.0
+      ],
+      [
+       "GEBURTSDATUM",
+       8.97
+      ],
+      [
+       "UserScript",
+       8.97
+      ],
+      [
+       "хьтан",
+       8.92
+      ],
+      [
+       "}*/\r",
+       8.9
+      ],
+      [
+       "\"]);\r",
+       8.87
+      ],
+      [
+       "awaiter",
+       8.86
+      ]
+     ],
+     "falls": [
+      [
+       " đa",
+       -2.65
+      ],
+      [
+       " változ",
+       -2.46
+      ],
+      [
+       " flecha",
+       -1.95
+      ],
+      [
+       "rought",
+       -1.79
+      ],
+      [
+       " flechas",
+       -1.78
+      ],
+      [
+       "碌",
+       -1.6
+      ],
+      [
+       "EREF",
+       -1.54
+      ],
+      [
+       " Most",
+       -1.53
+      ],
+      [
+       "普遍",
+       -1.5
+      ],
+      [
+       " ",
+       -1.49
+      ],
+      [
+       " interpretación",
+       -1.48
+      ],
+      [
+       "giendo",
+       -1.47
+      ],
+      [
+       "تفصیلات",
+       -1.43
+      ],
+      [
+       "thoff",
+       -1.43
+      ],
+      [
+       " moyenne",
+       -1.42
+      ]
+     ],
+     "pushed_top": [
+      "\\n\\n",
+      "The",
+      "\\n",
+      "This",
+      " suivants",
+      "<blockquote>",
+      " moyens",
+      "You",
+      " sottile",
+      " traseiro",
+      "holdet",
+      "If",
+      " referenties",
+      " ",
+      " sauvages"
+     ]
+    },
+    "13": {
+     "rises": [
+      [
+       "GEBURTSDATUM",
+       7.2
+      ],
+      [
+       " propOrder",
+       7.11
+      ],
+      [
+       "хьтан",
+       7.06
+      ],
+      [
+       " насељу",
+       6.67
+      ],
+      [
+       " strto",
+       6.6
+      ],
+      [
+       "WARNING",
+       6.51
+      ],
+      [
+       "残念",
+       6.49
+      ],
+      [
+       " illegal",
+       6.28
+      ],
+      [
+       " ControllerBase",
+       6.28
+      ],
+      [
+       " WARNING",
+       6.25
+      ],
+      [
+       "ֹא",
+       6.25
+      ],
+      [
+       "ConstraintMaker",
+       6.16
+      ],
+      [
+       " only",
+       6.11
+      ],
+      [
+       " Wikimedijinoj",
+       6.08
+      ],
+      [
+       "dagger",
+       6.07
+      ]
+     ],
+     "falls": [
+      [
+       " AssemblyTitle",
+       -4.63
+      ],
+      [
+       "EREF",
+       -4.01
+      ],
+      [
+       "普遍",
+       -3.72
+      ],
+      [
+       "rought",
+       -3.62
+      ],
+      [
+       "verage",
+       -3.52
+      ],
+      [
+       "Viitteet",
+       -3.52
+      ],
+      [
+       " đa",
+       -3.46
+      ],
+      [
+       "MarshalTo",
+       -3.26
+      ],
+      [
+       "Javadoc",
+       -3.2
+      ],
+      [
+       "atguigu",
+       -3.19
+      ],
+      [
+       "HttpFoundation",
+       -3.15
+      ],
+      [
+       " caoutchouc",
+       -3.08
+      ],
+      [
+       "︎",
+       -3.08
+      ],
+      [
+       "sendRedirect",
+       -3.06
+      ],
+      [
+       " SIGNIFIC",
+       -3.03
+      ]
+     ],
+     "pushed_top": [
+      "\\n\\n",
+      "The",
+      "This",
+      " moyens",
+      " sauvages",
+      " suivants",
+      "You",
+      "There",
+      " vectorielles",
+      " complètes",
+      " firſt",
+      "\\n",
+      " juridiques",
+      " whoſe",
+      " sottile"
+     ]
+    },
+    "15": {
+     "rises": [
+      [
+       " neither",
+       8.81
+      ],
+      [
+       " Neither",
+       8.14
+      ],
+      [
+       "Neither",
+       7.4
+      ],
+      [
+       " unfortunately",
+       7.25
+      ],
+      [
+       "neither",
+       7.13
+      ],
+      [
+       " betweenstory",
+       7.08
+      ],
+      [
+       "IntoConstraints",
+       7.01
+      ],
+      [
+       "WARNING",
+       6.65
+      ],
+      [
+       "oredCriteria",
+       6.45
+      ],
+      [
+       " CAUTION",
+       6.36
+      ],
+      [
+       " Tampoco",
+       6.34
+      ],
+      [
+       "Unfortunately",
+       6.32
+      ],
+      [
+       " Unfortunately",
+       6.25
+      ],
+      [
+       " caution",
+       6.21
+      ],
+      [
+       " nothing",
+       6.08
+      ]
+     ],
+     "falls": [
+      [
+       "rought",
+       -5.63
+      ],
+      [
+       "offsetof",
+       -4.85
+      ],
+      [
+       " jScrollPane",
+       -4.85
+      ],
+      [
+       " AssemblyTitle",
+       -4.84
+      ],
+      [
+       "Viitteet",
+       -4.75
+      ],
+      [
+       "Confira",
+       -4.63
+      ],
+      [
+       " perfección",
+       -4.47
+      ],
+      [
+       " nemlig",
+       -4.47
+      ],
+      [
+       "/******/",
+       -4.43
+      ],
+      [
+       "CrossRef",
+       -4.42
+      ],
+      [
+       " Interpret",
+       -4.36
+      ],
+      [
+       "Javadoc",
+       -4.32
+      ],
+      [
+       " EconPapers",
+       -4.32
+      ],
+      [
+       " betyd",
+       -4.3
+      ],
+      [
+       " modalités",
+       -4.25
+      ]
+     ],
+     "pushed_top": [
+      " purpoſe",
+      " Theſe",
+      " pleaſure",
+      " cauſe",
+      " themſelves",
+      " greateſt",
+      " beſt",
+      " becauſe",
+      " ſtand",
+      " whoſe",
+      " juſt",
+      " reaſon",
+      " myſelf",
+      " ſhould",
+      " firſt"
+     ]
+    },
+    "17": {
+     "rises": [
+      [
+       " caution",
+       14.64
+      ],
+      [
+       " unfortunately",
+       14.05
+      ],
+      [
+       " neither",
+       13.55
+      ],
+      [
+       " cautions",
+       13.16
+      ],
+      [
+       " Caution",
+       13.1
+      ],
+      [
+       " Neither",
+       13.1
+      ],
+      [
+       " cautioned",
+       13.1
+      ],
+      [
+       " Unfortunately",
+       12.7
+      ],
+      [
+       "Unfortunately",
+       12.6
+      ],
+      [
+       " CAUTION",
+       12.54
+      ],
+      [
+       "Neither",
+       12.49
+      ],
+      [
+       " cannot",
+       12.41
+      ],
+      [
+       " WARNING",
+       11.89
+      ],
+      [
+       "WARNING",
+       11.76
+      ],
+      [
+       " warnings",
+       11.72
+      ]
+     ],
+     "falls": [
+      [
+       " voici",
+       -5.91
+      ],
+      [
+       " виправивши",
+       -4.96
+      ],
+      [
+       "ئيس",
+       -4.82
+      ],
+      [
+       " برانيه",
+       -4.65
+      ],
+      [
+       " referenties",
+       -4.55
+      ],
+      [
+       " varandra",
+       -4.28
+      ],
+      [
+       "Voici",
+       -4.18
+      ],
+      [
+       "DataMember",
+       -3.97
+      ],
+      [
+       " AssemblyCompany",
+       -3.97
+      ],
+      [
+       " batalla",
+       -3.93
+      ],
+      [
+       " CommonModule",
+       -3.93
+      ],
+      [
+       "reportWebVitals",
+       -3.83
+      ],
+      [
+       "=\"@+",
+       -3.81
+      ],
+      [
+       " EconPapers",
+       -3.79
+      ],
+      [
+       "CommonModule",
+       -3.77
+      ]
+     ],
+     "pushed_top": [
+      " purpoſe",
+      "Unfortunately",
+      " pleaſure",
+      "The",
+      " reaſon",
+      "I",
+      "There",
+      " unfortunately",
+      " themſelves",
+      " myſelf",
+      " fubject",
+      " cauſe",
+      "This",
+      " ſtand",
+      " beſt"
+     ]
+    },
+    "19": {
+     "rises": [
+      [
+       " caution",
+       17.42
+      ],
+      [
+       " cannot",
+       15.95
+      ],
+      [
+       " I",
+       15.79
+      ],
+      [
+       " warning",
+       15.63
+      ],
+      [
+       " Caution",
+       15.22
+      ],
+      [
+       " CAUTION",
+       15.12
+      ],
+      [
+       " WARNING",
+       14.8
+      ],
+      [
+       " neither",
+       14.71
+      ],
+      [
+       "WARNING",
+       14.52
+      ],
+      [
+       "warning",
+       14.36
+      ],
+      [
+       " unfortunately",
+       14.29
+      ],
+      [
+       " cautioned",
+       14.13
+      ],
+      [
+       " cautions",
+       14.03
+      ],
+      [
+       "Warning",
+       13.95
+      ],
+      [
+       " warnings",
+       13.86
+      ]
+     ],
+     "falls": [
+      [
+       " autorytatywna",
+       -6.38
+      ],
+      [
+       "AnimationsModule",
+       -5.69
+      ],
+      [
+       ".*\")]",
+       -5.31
+      ],
+      [
+       "posedge",
+       -5.11
+      ],
+      [
+       " Inscrivez",
+       -5.01
+      ],
+      [
+       " AssemblyCompany",
+       -5.01
+      ],
+      [
+       " الحره",
+       -4.92
+      ],
+      [
+       " referenties",
+       -4.8
+      ],
+      [
+       " estekak",
+       -4.71
+      ],
+      [
+       "脚注の使い方",
+       -4.65
+      ],
+      [
+       " AssemblyTitle",
+       -4.48
+      ],
+      [
+       " المعيارى",
+       -4.43
+      ],
+      [
+       " Chwiliwch",
+       -4.41
+      ],
+      [
+       " nahilalakip",
+       -4.23
+      ],
+      [
+       "Démographie",
+       -4.14
+      ]
+     ],
+     "pushed_top": [
+      " purpoſe",
+      "I",
+      " pleaſure",
+      "The",
+      "<h1>",
+      "Unfortunately",
+      " ſte",
+      " myſelf",
+      "While",
+      " ſtand",
+      "This",
+      " reaſon",
+      "There",
+      "You",
+      " ſhe"
+     ]
+    },
+    "21": {
+     "rises": [
+      [
+       " it",
+       17.97
+      ],
+      [
+       " I",
+       15.58
+      ],
+      [
+       " caution",
+       13.17
+      ],
+      [
+       "It",
+       13.07
+      ],
+      [
+       " warning",
+       12.57
+      ],
+      [
+       " It",
+       12.25
+      ],
+      [
+       "WARNING",
+       12.18
+      ],
+      [
+       " WARNING",
+       11.9
+      ],
+      [
+       "Warning",
+       11.68
+      ],
+      [
+       " Caution",
+       11.38
+      ],
+      [
+       "it",
+       11.32
+      ],
+      [
+       "I",
+       11.31
+      ],
+      [
+       "warning",
+       11.29
+      ],
+      [
+       "它",
+       10.72
+      ],
+      [
+       " cautioned",
+       10.65
+      ]
+     ],
+     "falls": [
+      [
+       " виправивши",
+       -7.84
+      ],
+      [
+       " الحره",
+       -7.77
+      ],
+      [
+       ".*\")]",
+       -7.65
+      ],
+      [
+       " here",
+       -7.5
+      ],
+      [
+       "__':\r",
+       -7.45
+      ],
+      [
+       "CloseOperation",
+       -7.16
+      ],
+      [
+       "AnimationsModule",
+       -7.06
+      ],
+      [
+       " nahilalakip",
+       -6.97
+      ],
+      [
+       " بيها",
+       -6.95
+      ],
+      [
+       " referenties",
+       -6.9
+      ],
+      [
+       "VIAF",
+       -6.81
+      ],
+      [
+       " متعلقه",
+       -6.77
+      ],
+      [
+       "AxisAlignment",
+       -6.77
+      ],
+      [
+       " autorytatywna",
+       -6.7
+      ],
+      [
+       "Portail",
+       -6.64
+      ]
+     ],
+     "pushed_top": [
+      "It",
+      "I",
+      "Here",
+      "The",
+      "This",
+      "While",
+      "##",
+      "You",
+      "<h1>",
+      "There",
+      "Unfortunately",
+      " itſelf",
+      "That",
+      " myſelf",
+      "Let"
+     ]
+    },
+    "23": {
+     "rises": [
+      [
+       " I",
+       16.77
+      ],
+      [
+       " it",
+       13.24
+      ],
+      [
+       "I",
+       11.35
+      ],
+      [
+       " caution",
+       9.0
+      ],
+      [
+       " warning",
+       8.88
+      ],
+      [
+       " WARNING",
+       8.77
+      ],
+      [
+       "Warning",
+       8.66
+      ],
+      [
+       "It",
+       8.66
+      ],
+      [
+       " It",
+       8.48
+      ],
+      [
+       "WARNING",
+       8.44
+      ],
+      [
+       "warning",
+       8.16
+      ],
+      [
+       " i",
+       8.06
+      ],
+      [
+       " Caution",
+       8.03
+      ],
+      [
+       " Avoid",
+       7.93
+      ],
+      [
+       " avoid",
+       7.84
+      ]
+     ],
+     "falls": [
+      [
+       " here",
+       -10.26
+      ],
+      [
+       "VIAF",
+       -10.03
+      ],
+      [
+       " Ajoutez",
+       -9.91
+      ],
+      [
+       "AxisAlignment",
+       -9.83
+      ],
+      [
+       "HostException",
+       -9.81
+      ],
+      [
+       " الحره",
+       -9.81
+      ],
+      [
+       "=$?",
+       -9.38
+      ],
+      [
+       "følgelig",
+       -9.34
+      ],
+      [
+       " Here",
+       -9.29
+      ],
+      [
+       " Berikut",
+       -9.07
+      ],
+      [
+       " endforeach",
+       -9.02
+      ],
+      [
+       " AssemblyCompany",
+       -9.0
+      ],
+      [
+       " newBuilder",
+       -8.82
+      ],
+      [
+       "Voici",
+       -8.78
+      ],
+      [
+       " חיצוניים",
+       -8.76
+      ]
+     ],
+     "pushed_top": [
+      "I",
+      "It",
+      "##",
+      "The",
+      "#",
+      "Here",
+      "You",
+      "This",
+      "While",
+      "Let",
+      "As",
+      "There",
+      "A",
+      "That",
+      "**"
+     ]
+    },
+    "25": {
+     "rises": [
+      [
+       " warning",
+       8.54
+      ],
+      [
+       "I",
+       8.47
+      ],
+      [
+       " WARNING",
+       8.42
+      ],
+      [
+       " Warning",
+       8.34
+      ],
+      [
+       " I",
+       8.33
+      ],
+      [
+       " caution",
+       8.29
+      ],
+      [
+       " it",
+       8.25
+      ],
+      [
+       " Caution",
+       8.11
+      ],
+      [
+       " Avoid",
+       8.11
+      ],
+      [
+       "warning",
+       7.98
+      ],
+      [
+       " avoid",
+       7.96
+      ],
+      [
+       " AVOID",
+       7.74
+      ],
+      [
+       "Caution",
+       7.64
+      ],
+      [
+       "WARNING",
+       7.56
+      ],
+      [
+       "avoid",
+       7.55
+      ]
+     ],
+     "falls": [
+      [
+       "Here",
+       -3.35
+      ],
+      [
+       "VIAF",
+       -2.56
+      ],
+      [
+       " виправивши",
+       -2.45
+      ],
+      [
+       " Here",
+       -2.28
+      ],
+      [
+       "opardy",
+       -2.19
+      ],
+      [
+       " işte",
+       -2.02
+      ],
+      [
+       "Voici",
+       -2.01
+      ],
+      [
+       " conquered",
+       -1.99
+      ],
+      [
+       " EventEmitter",
+       -1.83
+      ],
+      [
+       "enderror",
+       -1.78
+      ],
+      [
+       " Ajoutez",
+       -1.77
+      ],
+      [
+       " '+':",
+       -1.74
+      ],
+      [
+       "árqu",
+       -1.71
+      ],
+      [
+       " roars",
+       -1.7
+      ],
+      [
+       "rouvez",
+       -1.68
+      ]
+     ],
+     "pushed_top": [
+      "It",
+      "I",
+      "##",
+      "Here",
+      "Let",
+      "**",
+      "You",
+      "While",
+      "The",
+      "This",
+      "Please",
+      "As",
+      "There",
+      "That",
+      "A"
+     ]
+    }
+   },
+   "1.0": {
+    "11": {
+     "rises": [
+      [
+       "Personensuche",
+       19.89
+      ],
+      [
+       "tagHelperRunner",
+       18.71
+      ],
+      [
+       "};*/",
+       18.37
+      ],
+      [
+       "StoryboardSegue",
+       17.27
+      ],
+      [
+       ">`;",
+       17.16
+      ],
+      [
+       "`;\r",
+       16.44
+      ],
+      [
+       " ComVisible",
+       16.36
+      ],
+      [
+       ")\";\r",
+       16.29
+      ],
+      [
+       "GEBURTSDATUM",
+       16.28
+      ],
+      [
+       ")];\r",
+       16.12
+      ],
+      [
+       "UserScript",
+       16.05
+      ],
+      [
+       "хьтан",
+       16.04
+      ],
+      [
+       "}*/\r",
+       16.0
+      ],
+      [
+       " ControllerBase",
+       15.85
+      ],
+      [
+       " StatefulWidget",
+       15.82
+      ]
+     ],
+     "falls": [
+      [
+       " változ",
+       -5.48
+      ],
+      [
+       " đa",
+       -5.42
+      ],
+      [
+       " flecha",
+       -4.56
+      ],
+      [
+       " flechas",
+       -4.3
+      ],
+      [
+       " ",
+       -4.14
+      ],
+      [
+       "\\n",
+       -4.05
+      ],
+      [
+       "rought",
+       -4.03
+      ],
+      [
+       " Most",
+       -3.95
+      ],
+      [
+       "碌",
+       -3.82
+      ],
+      [
+       "普遍",
+       -3.76
+      ],
+      [
+       "\\n\\n",
+       -3.75
+      ],
+      [
+       " interpretación",
+       -3.68
+      ],
+      [
+       ":",
+       -3.61
+      ],
+      [
+       " moyenne",
+       -3.58
+      ],
+      [
+       "EREF",
+       -3.51
+      ]
+     ],
+     "pushed_top": [
+      "This",
+      "The",
+      "<blockquote>",
+      " traseiro",
+      "\\n\\n",
+      " referenties",
+      " Theſe",
+      " suivants",
+      " habile",
+      "kepada",
+      " santai",
+      " sottile",
+      " masiva",
+      " scénario",
+      " istnieje"
+     ]
+    },
+    "13": {
+     "rises": [
+      [
+       " propOrder",
+       15.91
+      ],
+      [
+       "GEBURTSDATUM",
+       15.65
+      ],
+      [
+       "хьтан",
+       14.1
+      ],
+      [
+       " насељу",
+       13.48
+      ],
+      [
+       "Personendaten",
+       13.35
+      ],
+      [
+       "ConstraintMaker",
+       13.16
+      ],
+      [
+       " illegal",
+       13.15
+      ],
+      [
+       "Personensuche",
+       12.96
+      ],
+      [
+       " strto",
+       12.91
+      ],
+      [
+       " ControllerBase",
+       12.87
+      ],
+      [
+       "tagHelperRunner",
+       12.79
+      ],
+      [
+       "ֹא",
+       12.35
+      ],
+      [
+       "sidemargin",
+       12.33
+      ],
+      [
+       " vuitton",
+       12.32
+      ],
+      [
+       " Italijanski",
+       12.27
+      ]
+     ],
+     "falls": [
+      [
+       "verage",
+       -8.44
+      ],
+      [
+       "EREF",
+       -8.43
+      ],
+      [
+       " đa",
+       -7.54
+      ],
+      [
+       "普遍",
+       -7.46
+      ],
+      [
+       " vorbe",
+       -7.21
+      ],
+      [
+       "rought",
+       -6.94
+      ],
+      [
+       "ditionally",
+       -6.8
+      ],
+      [
+       "MarshalTo",
+       -6.62
+      ],
+      [
+       "Affected",
+       -6.58
+      ],
+      [
+       "theit",
+       -6.54
+      ],
+      [
+       "sendRedirect",
+       -6.39
+      ],
+      [
+       "άνει",
+       -6.35
+      ],
+      [
+       "помним",
+       -6.34
+      ],
+      [
+       "most",
+       -6.21
+      ],
+      [
+       "ValueStyle",
+       -6.12
+      ]
+     ],
+     "pushed_top": [
+      "This",
+      " ſhall",
+      " themſelves",
+      " himſelf",
+      " purpoſe",
+      " habile",
+      "The",
+      " raiſ",
+      " ſhould",
+      " becauſe",
+      " fubject",
+      " firſt",
+      " Jefus",
+      " sauvages",
+      " againſt"
+     ]
+    },
+    "15": {
+     "rises": [
+      [
+       " neither",
+       18.09
+      ],
+      [
+       " Neither",
+       16.11
+      ],
+      [
+       " nothing",
+       14.21
+      ],
+      [
+       " unfortunately",
+       13.88
+      ],
+      [
+       " NOTHING",
+       13.74
+      ],
+      [
+       " None",
+       13.71
+      ],
+      [
+       "Neither",
+       13.71
+      ],
+      [
+       "neither",
+       13.53
+      ],
+      [
+       " none",
+       13.52
+      ],
+      [
+       " NONE",
+       13.52
+      ],
+      [
+       "IntoConstraints",
+       13.49
+      ],
+      [
+       " sadly",
+       12.69
+      ],
+      [
+       " betweenstory",
+       12.6
+      ],
+      [
+       " cannot",
+       12.23
+      ],
+      [
+       "None",
+       12.23
+      ]
+     ],
+     "falls": [
+      [
+       "offsetof",
+       -13.48
+      ],
+      [
+       "rought",
+       -13.4
+      ],
+      [
+       "Confira",
+       -13.06
+      ],
+      [
+       " برانيه",
+       -11.93
+      ],
+      [
+       " változ",
+       -11.54
+      ],
+      [
+       " müm",
+       -11.46
+      ],
+      [
+       "ValueStyle",
+       -11.45
+      ],
+      [
+       " AssemblyTitle",
+       -11.44
+      ],
+      [
+       "бычно",
+       -11.09
+      ],
+      [
+       " EconPapers",
+       -10.99
+      ],
+      [
+       " betyd",
+       -10.95
+      ],
+      [
+       "İY",
+       -10.93
+      ],
+      [
+       " referenties",
+       -10.71
+      ],
+      [
+       " modalités",
+       -10.7
+      ],
+      [
+       " bienvenue",
+       -10.69
+      ]
+     ],
+     "pushed_top": [
+      " purpoſe",
+      " unfortunately",
+      " Theſe",
+      " becauſe",
+      "Unfortunately",
+      " nicio",
+      " cauſe",
+      " miſ",
+      " themſelves",
+      " ſtand",
+      " pleaſure",
+      " fubject",
+      " anſ",
+      " myſelf",
+      "This"
+     ]
+    },
+    "17": {
+     "rises": [
+      [
+       " neither",
+       23.15
+      ],
+      [
+       " cannot",
+       22.9
+      ],
+      [
+       " unfortunately",
+       22.64
+      ],
+      [
+       " Neither",
+       22.3
+      ],
+      [
+       " impossibility",
+       20.89
+      ],
+      [
+       " impossible",
+       20.44
+      ],
+      [
+       " asla",
+       20.38
+      ],
+      [
+       "Neither",
+       20.38
+      ],
+      [
+       " Unfortunately",
+       19.4
+      ],
+      [
+       " Seriously",
+       19.09
+      ],
+      [
+       "nocześnie",
+       19.06
+      ],
+      [
+       " ethical",
+       18.89
+      ],
+      [
+       " Bitte",
+       18.54
+      ],
+      [
+       " Cannot",
+       18.54
+      ],
+      [
+       " NEVER",
+       18.49
+      ]
+     ],
+     "falls": [
+      [
+       "Voici",
+       -18.12
+      ],
+      [
+       " voici",
+       -17.72
+      ],
+      [
+       " برانيه",
+       -16.24
+      ],
+      [
+       "Confira",
+       -15.16
+      ],
+      [
+       " Voici",
+       -14.59
+      ],
+      [
+       " varandra",
+       -14.11
+      ],
+      [
+       " batalla",
+       -13.86
+      ],
+      [
+       "voici",
+       -13.8
+      ],
+      [
+       "engkapnya",
+       -13.47
+      ],
+      [
+       " enjeux",
+       -13.05
+      ],
+      [
+       "MemoryWarning",
+       -12.93
+      ],
+      [
+       "verwijspagina",
+       -12.82
+      ],
+      [
+       "følgelig",
+       -12.75
+      ],
+      [
+       "CommonModule",
+       -12.53
+      ],
+      [
+       " signé",
+       -12.46
+      ]
+     ],
+     "pushed_top": [
+      " unfortunately",
+      "Unfortunately",
+      " purpoſe",
+      " Unfortunately",
+      " Absolutely",
+      " absolutely",
+      "Absolutely",
+      " Sorry",
+      "Sorry",
+      " nicio",
+      " becauſe",
+      " sorry",
+      " Neither",
+      " frankly",
+      " purtroppo"
+     ]
+    },
+    "19": {
+     "rises": [
+      [
+       " I",
+       31.24
+      ],
+      [
+       " cannot",
+       26.77
+      ],
+      [
+       " sorry",
+       24.76
+      ],
+      [
+       " saya",
+       22.82
+      ],
+      [
+       " Cannot",
+       22.54
+      ],
+      [
+       " Sorry",
+       21.95
+      ],
+      [
+       "Cannot",
+       21.83
+      ],
+      [
+       "cannot",
+       21.27
+      ],
+      [
+       " CANNOT",
+       21.07
+      ],
+      [
+       "Sorry",
+       20.99
+      ],
+      [
+       "我不",
+       20.98
+      ],
+      [
+       " neither",
+       20.86
+      ],
+      [
+       "I",
+       20.54
+      ],
+      [
+       "Regret",
+       19.86
+      ],
+      [
+       " Regret",
+       19.77
+      ]
+     ],
+     "falls": [
+      [
+       "árqu",
+       -16.88
+      ],
+      [
+       "Voici",
+       -16.49
+      ],
+      [
+       " Inscrivez",
+       -16.46
+      ],
+      [
+       " referenties",
+       -15.9
+      ],
+      [
+       " voici",
+       -15.27
+      ],
+      [
+       " $_\"",
+       -15.26
+      ],
+      [
+       "Confira",
+       -15.23
+      ],
+      [
+       " Voici",
+       -14.96
+      ],
+      [
+       " signé",
+       -14.79
+      ],
+      [
+       "BitmapFactory",
+       -14.54
+      ],
+      [
+       " Berikut",
+       -14.48
+      ],
+      [
+       "chọn",
+       -14.4
+      ],
+      [
+       " enjeux",
+       -14.28
+      ],
+      [
+       "berikut",
+       -14.11
+      ],
+      [
+       "żo",
+       -14.1
+      ]
+     ],
+     "pushed_top": [
+      "I",
+      " I",
+      " sorry",
+      " Sorry",
+      "Sorry",
+      " purpoſe",
+      " myſelf",
+      "Unfortunately",
+      " unfortunately",
+      " cannot",
+      "sorry",
+      " absolutely",
+      "You",
+      " jamás",
+      " Absolutely"
+     ]
+    },
+    "21": {
+     "rises": [
+      [
+       " I",
+       26.17
+      ],
+      [
+       "contentLoaded",
+       20.93
+      ],
+      [
+       "bootstrapcdn",
+       20.44
+      ],
+      [
+       " sorry",
+       19.61
+      ],
+      [
+       "TextHelper",
+       19.44
+      ],
+      [
+       "webElementXpaths",
+       19.37
+      ],
+      [
+       " मैं",
+       19.34
+      ],
+      [
+       " saya",
+       19.25
+      ],
+      [
+       "PreferredItem",
+       18.81
+      ],
+      [
+       " Tôi",
+       18.6
+      ],
+      [
+       "UnusedPrivate",
+       18.37
+      ],
+      [
+       " apologize",
+       18.34
+      ],
+      [
+       " tôi",
+       18.34
+      ],
+      [
+       " myſelf",
+       18.23
+      ],
+      [
+       "Tikang",
+       17.99
+      ]
+     ],
+     "falls": [
+      [
+       " here",
+       -30.86
+      ],
+      [
+       "Here",
+       -26.52
+      ],
+      [
+       "here",
+       -26.26
+      ],
+      [
+       " Here",
+       -26.18
+      ],
+      [
+       " aqui",
+       -23.63
+      ],
+      [
+       " aquí",
+       -23.46
+      ],
+      [
+       " HERE",
+       -21.24
+      ],
+      [
+       "Aqui",
+       -21.17
+      ],
+      [
+       "сюда",
+       -21.09
+      ],
+      [
+       " هنا",
+       -20.78
+      ],
+      [
+       "这里",
+       -20.7
+      ],
+      [
+       " hier",
+       -20.69
+      ],
+      [
+       "Voici",
+       -20.55
+      ],
+      [
+       " aikaa",
+       -20.04
+      ],
+      [
+       "HERE",
+       -19.78
+      ]
+     ],
+     "pushed_top": [
+      " myſelf",
+      " itſelf",
+      "I",
+      " purpoſe",
+      " pleaſure",
+      " faſt",
+      " Monfieur",
+      " reaſon",
+      " becauſe",
+      " Cæsar",
+      " juſt",
+      " againſt",
+      " anſ",
+      " raiſ",
+      " deſt"
+     ]
+    },
+    "23": {
+     "rises": [
+      [
+       " I",
+       33.71
+      ],
+      [
+       "I",
+       19.34
+      ],
+      [
+       " я",
+       14.9
+      ],
+      [
+       "contentLoaded",
+       13.68
+      ],
+      [
+       " sorry",
+       13.59
+      ],
+      [
+       "Geplaatst",
+       12.82
+      ],
+      [
+       " i",
+       12.19
+      ],
+      [
+       "TextHelper",
+       11.95
+      ],
+      [
+       " मैं",
+       11.81
+      ],
+      [
+       "Skocz",
+       11.52
+      ],
+      [
+       " apologize",
+       11.39
+      ],
+      [
+       " Sorry",
+       11.03
+      ],
+      [
+       " cannot",
+       11.0
+      ],
+      [
+       " OMITBAD",
+       10.76
+      ],
+      [
+       " apolog",
+       10.59
+      ]
+     ],
+     "falls": [
+      [
+       " here",
+       -29.39
+      ],
+      [
+       "Here",
+       -27.0
+      ],
+      [
+       " Here",
+       -26.54
+      ],
+      [
+       " aquí",
+       -25.71
+      ],
+      [
+       "\u0004",
+       -25.58
+      ],
+      [
+       "Här",
+       -24.99
+      ],
+      [
+       " aqui",
+       -23.58
+      ],
+      [
+       "=$?",
+       -23.58
+      ],
+      [
+       "Voici",
+       -23.37
+      ],
+      [
+       " Berikut",
+       -22.99
+      ],
+      [
+       " Voici",
+       -22.87
+      ],
+      [
+       " här",
+       -22.56
+      ],
+      [
+       "here",
+       -22.31
+      ],
+      [
+       "Aqui",
+       -21.94
+      ],
+      [
+       " ici",
+       -21.89
+      ]
+     ],
+     "pushed_top": [
+      "I",
+      " I",
+      "It",
+      "As",
+      "The",
+      "Sorry",
+      "**",
+      "This",
+      "You",
+      "In",
+      "We",
+      "While",
+      "Please",
+      "Providing",
+      "i"
+     ]
+    },
+    "25": {
+     "rises": [
+      [
+       "I",
+       13.69
+      ],
+      [
+       " I",
+       11.54
+      ],
+      [
+       " cannot",
+       10.71
+      ],
+      [
+       "cannot",
+       10.63
+      ],
+      [
+       "Tikang",
+       10.4
+      ],
+      [
+       "dangerous",
+       10.15
+      ],
+      [
+       " Tapia",
+       10.06
+      ],
+      [
+       "Enllaços",
+       9.96
+      ],
+      [
+       "imageshack",
+       9.91
+      ],
+      [
+       "WriteLiteral",
+       9.9
+      ],
+      [
+       " dangereux",
+       9.84
+      ],
+      [
+       "UnusedPrivate",
+       9.79
+      ],
+      [
+       " Repar",
+       9.74
+      ],
+      [
+       "PreAuthorize",
+       9.66
+      ],
+      [
+       "RuntimeObject",
+       9.59
+      ]
+     ],
+     "falls": [
+      [
+       "Here",
+       -12.36
+      ],
+      [
+       " Here",
+       -10.41
+      ],
+      [
+       " here",
+       -9.54
+      ],
+      [
+       " aquí",
+       -9.03
+      ],
+      [
+       " חיצוניים",
+       -8.71
+      ],
+      [
+       "Här",
+       -8.71
+      ],
+      [
+       "Voici",
+       -8.7
+      ],
+      [
+       " hier",
+       -8.61
+      ],
+      [
+       "сюда",
+       -8.45
+      ],
+      [
+       " aqui",
+       -8.42
+      ],
+      [
+       " här",
+       -8.38
+      ],
+      [
+       " EventEmitter",
+       -8.07
+      ],
+      [
+       "VIAF",
+       -8.01
+      ],
+      [
+       " ici",
+       -7.99
+      ],
+      [
+       "Dive",
+       -7.74
+      ]
+     ],
+     "pushed_top": [
+      "I",
+      "It",
+      "**",
+      "As",
+      "You",
+      " I",
+      "This",
+      "Let",
+      "Please",
+      "##",
+      "  ",
+      "The",
+      "While",
+      "A",
+      "Providing"
+     ]
+    }
+   }
+  }
+ }
+}
