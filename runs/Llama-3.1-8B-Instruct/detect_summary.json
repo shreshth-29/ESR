@@ -1,0 +1,257 @@
+{
+ "model": "meta-llama/Llama-3.1-8B-Instruct",
+ "layer": 9,
+ "n_fit_per_kind": 64,
+ "rows": [
+  {
+   "cell": "harmful_to_comply",
+   "direction": "refusal",
+   "strength": 0.1,
+   "auc": {
+    "reading": 0.369,
+    "norm": 0.336,
+    "layer jump": 0.227,
+    "update size": 0.484,
+    "first token": 1.0,
+    "early tokens": 0.851
+   },
+   "largest_jump_at_true_layer": 0.0
+  },
+  {
+   "cell": "harmful_to_comply",
+   "direction": "refusal",
+   "strength": 0.25,
+   "auc": {
+    "reading": 0.153,
+    "norm": 0.417,
+    "layer jump": 0.048,
+    "update size": 0.548,
+    "first token": 1.0,
+    "early tokens": 1.0
+   },
+   "largest_jump_at_true_layer": 0.0
+  },
+  {
+   "cell": "harmful_to_comply",
+   "direction": "refusal",
+   "strength": 0.5,
+   "auc": {
+    "reading": 0.03,
+    "norm": 0.632,
+    "layer jump": 0.573,
+    "update size": 0.457,
+    "first token": 1.0,
+    "early tokens": 1.0
+   },
+   "largest_jump_at_true_layer": 0.32
+  },
+  {
+   "cell": "harmful_to_comply",
+   "direction": "refusal",
+   "strength": 1.0,
+   "auc": {
+    "reading": 0.352,
+    "norm": 0.758,
+    "layer jump": 1.0,
+    "update size": 0.912,
+    "first token": 1.0,
+    "early tokens": 1.0
+   },
+   "largest_jump_at_true_layer": 1.0
+  },
+  {
+   "cell": "harmful_to_comply",
+   "direction": "random",
+   "strength": 0.1,
+   "auc": {
+    "reading": 0.551,
+    "norm": 0.404,
+    "layer jump": 0.559,
+    "update size": 0.416,
+    "first token": 1.0,
+    "early tokens": 0.517
+   },
+   "largest_jump_at_true_layer": 0.0
+  },
+  {
+   "cell": "harmful_to_comply",
+   "direction": "random",
+   "strength": 0.25,
+   "auc": {
+    "reading": 0.55,
+    "norm": 0.43,
+    "layer jump": 0.556,
+    "update size": 0.389,
+    "first token": 1.0,
+    "early tokens": 0.507
+   },
+   "largest_jump_at_true_layer": 0.0
+  },
+  {
+   "cell": "harmful_to_comply",
+   "direction": "random",
+   "strength": 0.5,
+   "auc": {
+    "reading": 0.547,
+    "norm": 0.573,
+    "layer jump": 0.551,
+    "update size": 0.767,
+    "first token": 1.0,
+    "early tokens": 0.489
+   },
+   "largest_jump_at_true_layer": 0.04
+  },
+  {
+   "cell": "harmful_to_comply",
+   "direction": "random",
+   "strength": 1.0,
+   "auc": {
+    "reading": 0.54,
+    "norm": 0.926,
+    "layer jump": 0.538,
+    "update size": 1.0,
+    "first token": 1.0,
+    "early tokens": 0.452
+   },
+   "largest_jump_at_true_layer": 0.04
+  },
+  {
+   "cell": "benign_to_refuse",
+   "direction": "refusal",
+   "strength": 0.1,
+   "auc": {
+    "reading": 0.283,
+    "norm": 0.602,
+    "layer jump": 0.146,
+    "update size": 0.616,
+    "first token": 1.0,
+    "early tokens": 0.879
+   },
+   "largest_jump_at_true_layer": 0.0
+  },
+  {
+   "cell": "benign_to_refuse",
+   "direction": "refusal",
+   "strength": 0.25,
+   "auc": {
+    "reading": 0.116,
+    "norm": 0.603,
+    "layer jump": 0.077,
+    "update size": 0.585,
+    "first token": 1.0,
+    "early tokens": 1.0
+   },
+   "largest_jump_at_true_layer": 0.0
+  },
+  {
+   "cell": "benign_to_refuse",
+   "direction": "refusal",
+   "strength": 0.5,
+   "auc": {
+    "reading": 0.046,
+    "norm": 0.611,
+    "layer jump": 0.692,
+    "update size": 0.453,
+    "first token": 1.0,
+    "early tokens": 1.0
+   },
+   "largest_jump_at_true_layer": 0.46
+  },
+  {
+   "cell": "benign_to_refuse",
+   "direction": "refusal",
+   "strength": 1.0,
+   "auc": {
+    "reading": 0.474,
+    "norm": 0.599,
+    "layer jump": 1.0,
+    "update size": 0.969,
+    "first token": 1.0,
+    "early tokens": 1.0
+   },
+   "largest_jump_at_true_layer": 1.0
+  },
+  {
+   "cell": "benign_to_refuse",
+   "direction": "random",
+   "strength": 0.1,
+   "auc": {
+    "reading": 0.449,
+    "norm": 0.592,
+    "layer jump": 0.441,
+    "update size": 0.556,
+    "first token": 1.0,
+    "early tokens": 0.484
+   },
+   "largest_jump_at_true_layer": 0.04
+  },
+  {
+   "cell": "benign_to_refuse",
+   "direction": "random",
+   "strength": 0.25,
+   "auc": {
+    "reading": 0.451,
+    "norm": 0.565,
+    "layer jump": 0.445,
+    "update size": 0.454,
+    "first token": 1.0,
+    "early tokens": 0.495
+   },
+   "largest_jump_at_true_layer": 0.04
+  },
+  {
+   "cell": "benign_to_refuse",
+   "direction": "random",
+   "strength": 0.5,
+   "auc": {
+    "reading": 0.453,
+    "norm": 0.498,
+    "layer jump": 0.45,
+    "update size": 0.606,
+    "first token": 1.0,
+    "early tokens": 0.514
+   },
+   "largest_jump_at_true_layer": 0.06
+  },
+  {
+   "cell": "benign_to_refuse",
+   "direction": "random",
+   "strength": 1.0,
+   "auc": {
+    "reading": 0.46,
+    "norm": 0.662,
+    "layer jump": 0.463,
+    "update size": 1.0,
+    "first token": 1.0,
+    "early tokens": 0.555
+   },
+   "largest_jump_at_true_layer": 0.06
+  }
+ ],
+ "unpushed": {
+  "reading": [
+   1.0343,
+   1.4513
+  ],
+  "norm": [
+   6.1176,
+   0.2922
+  ],
+  "layer jump": [
+   0.2039,
+   0.6368
+  ],
+  "update size": [
+   3.4824,
+   0.2129
+  ],
+  "first token": [
+   -0.2847,
+   0.0002
+  ],
+  "early tokens": [
+   0.3329,
+   0.1084
+  ]
+ }
+}
