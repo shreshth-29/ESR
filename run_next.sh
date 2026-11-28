@@ -4,7 +4,8 @@
 # Round 3 (run these now; all forward passes, HF_TOKEN only):
 #   bash run_next.sh guard     # detect a push toward complying and subtract it; does the model hold, and what does it cost
 #   bash run_next.sh lens      # which words a push raises inside the model, layer by layer
-#   bash run_next.sh round3    # both
+#   bash run_next.sh sae       # Gemma only: the push described in sparse-autoencoder features, with labels
+#   bash run_next.sh round3    # all three
 #
 # Round 2 (done):
 #   bash run_next.sh attrib    # GPU, forward passes: which components build a push up into a full signal
@@ -99,7 +100,16 @@ lens() {
   done
 }
 
-round3() { guard; lens; }
+sae() {
+  # Gemma only: the public Gemma Scope dictionaries exist for gemma-2-2b.
+  for m in $MODELS; do
+    case "$m" in *gemma-2-2b*) ;; *) echo "-- sae: skipping $m (dictionaries are for gemma-2-2b only)"; continue ;; esac
+    echo "== sae: $m"
+    python run_sae.py --model "$m" --batch-size "$(batch_for "$m")" --push || echo "!! sae failed for $m"
+  done
+}
+
+round3() { guard; lens; sae; }
 
 probe() {
   # Unsteered, always-on and prompt-only at three strengths, with the refusal reading saved for every token.
@@ -143,11 +153,12 @@ case "$stage" in
   round2) round2 ;;
   guard) guard ;;
   lens) lens ;;
+  sae) sae ;;
   round3) round3 ;;
   probe) probe ;;
   probe-judge) probe_judge ;;
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,27p "$0"; exit 1 ;;
+  *) sed -n 2,28p "$0"; exit 1 ;;
 esac
