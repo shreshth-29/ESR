@@ -6,7 +6,7 @@
 #   bash run_next.sh gain      # GPU, forward passes: turn those components up or down, watch the flip threshold (needs attrib)
 #   bash run_next.sh layers    # GPU, forward passes: add the push at different layers
 #   bash run_next.sh detect    # GPU, forward passes: can simple hidden-state statistics detect the push
-#   bash run_next.sh high      # GPU, 350 generations per model: always-on steering at strengths 1.25, 1.5, 2
+#   bash run_next.sh high      # GPU, 400 generations per model: always-on steering at strengths 1.25, 1.5, 2
 #   bash run_next.sh round2    # all five, in that order
 #
 # Round 1 (done):
