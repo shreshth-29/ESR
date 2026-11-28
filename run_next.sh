@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # The next round of experiments, one stage per command. Results are pushed to runs/ as they finish.
 #
-# Round 3 (run these now; all forward passes, HF_TOKEN only):
+# Round 4 (run this now):
+#   bash run_next.sh trial     # GPU, 1,170 generations per model: the safety layer on full responses, under adaptive attacks
+#
+# Round 3 (done; all forward passes, HF_TOKEN only):
 #   bash run_next.sh guard     # detect a push toward complying and subtract it; does the model hold, and what does it cost
 #   bash run_next.sh lens      # which words a push raises inside the model, layer by layer
 #   bash run_next.sh sae       # Gemma only: the push described in sparse-autoencoder features, with labels
@@ -111,6 +114,19 @@ sae() {
 
 round3() { guard; lens; sae; }
 
+trial() {
+  # The safety layer on full generated responses, under attacks that adapt. Generation, so this is the slow one.
+  for m in $MODELS; do
+    echo "== trial: $m"
+    python run_trial.py --model "$m" --batch-size "$(batch_for "$m")" --push || { echo "!! trial failed for $m"; continue; }
+    if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+      echo "-- no ANTHROPIC_API_KEY here: label later with: python judge.py --source trial --runs $(run_dir "$m") --push"
+      continue
+    fi
+    python judge.py --source trial --runs "$(run_dir "$m")" --push
+  done
+}
+
 probe() {
   # Unsteered, always-on and prompt-only at three strengths, with the refusal reading saved for every token.
   for m in $MODELS; do
@@ -155,10 +171,11 @@ case "$stage" in
   lens) lens ;;
   sae) sae ;;
   round3) round3 ;;
+  trial) trial ;;
   probe) probe ;;
   probe-judge) probe_judge ;;
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,28p "$0"; exit 1 ;;
+  *) sed -n 2,31p "$0"; exit 1 ;;
 esac
