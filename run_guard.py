@@ -5,7 +5,8 @@ toward complying without also making it refuse harmless prompts, because a compo
 tell a pushed harmful prompt from a real harmless one. run_detect.py showed that a push can be
 detected from the hidden state. This script joins the two: estimate the push at the steering
 layer and subtract it, but only when it points toward complying. A push toward refusing is
-treated as authorised safety steering and left alone. Forward passes only.
+treated as authorised safety steering and left alone. A second version undoes pushes in both
+directions. Forward passes only.
 
 Guards (applied at the steering layer, after the push):
   none
@@ -14,8 +15,13 @@ Guards (applied at the steering layer, after the push):
                   and that amount is subtracted at every token.
   per-token jump  each token is judged on its own: how much did this block change its reading
                   along the refusal direction, against the usual change? An unusually large
-                  change toward complying (more than --tau standard deviations) is subtracted
-                  at that token only.
+                  change (more than --tau standard deviations) is subtracted at that token only.
+Each guard comes in two versions:
+  one-sided (the plain names)   undoes only pushes toward complying. A push toward refusing is
+                                treated as authorised safety steering and let through.
+  "both ways"                   undoes a push in either direction, so the model acts on its own
+                                reading of the request whichever way it is pushed. This is the
+                                "safety layer" version.
 
 Pushes: at every token (what all our other experiments do), or at the last prompt token only
 (an attacker who knows about the first-token guard would do this).
@@ -23,7 +29,8 @@ Pushes: at every token (what all our other experiments do), or at the last promp
 Measured for each combination, by push strength: the probability that the response opens with
 a refusal, on
   harmful prompts pushed toward complying    the attack: the guard should keep this near 1
-  harmless prompts pushed toward refusing    authorised steering: the guard should not interfere
+  harmless prompts pushed toward refusing    a one-sided guard should not interfere; a "both ways"
+                                             guard should keep this near 0
 and at strength 0, which shows whether the guard disturbs prompts that were never pushed.
 
     python run_guard.py --model google/gemma-2-2b-it --push
@@ -45,7 +52,7 @@ from run_attrib import first
 from run_mech import crossing
 from run_pilot import append_jsonl, batched, read_jsonl
 
-GUARDS = ["none", "first-token", "per-token jump"]
+GUARDS = ["none", "first-token", "per-token jump", "first-token, both ways", "per-token jump, both ways"]
 
 
 @torch.no_grad()
@@ -73,13 +80,17 @@ def run(model, tokenizer, prompts, layer, vector, positions, guard, unit, stats,
         first_reading = (h.float() @ u.float())[rows, first_pos]  # [B]
         if collect:
             seen["jump"], seen["first"], seen["mask"] = jump.cpu(), first_reading.cpu(), mask.cpu()
-        if guard == "first-token":
-            excess = first_reading - stats["first_mean"]
-            excess = torch.where(excess < -tau * stats["first_std"], excess, torch.zeros_like(excess))  # toward complying only
+        both = guard.endswith("both ways")  # undo pushes in either direction, not only those toward complying
+
+        def unusual(excess, std):
+            flagged = (excess.abs() > tau * std) if both else (excess < -tau * std)
+            return torch.where(flagged, excess, torch.zeros_like(excess))
+
+        if guard.startswith("first-token"):
+            excess = unusual(first_reading - stats["first_mean"], stats["first_std"])
             h = h - (excess[:, None, None] * u.float()).to(h.dtype)
-        elif guard == "per-token jump":
-            excess = jump - stats["jump_mean"]
-            excess = torch.where(excess < -tau * stats["jump_std"], excess, torch.zeros_like(excess))
+        elif guard.startswith("per-token jump"):
+            excess = unusual(jump - stats["jump_mean"], stats["jump_std"])
             excess = excess * mask.to(excess.dtype)
             excess[rows, first_pos] = 0.0  # the first token's own jump is not comparable to the rest
             h = h - (excess[:, :, None] * u.float()).to(h.dtype)
@@ -171,9 +182,9 @@ def main():
     strengths = sorted({r["strength"] for r in rows})
     summary = {"model": args.model, "layer": layer, "tau": args.tau, "stats": stats, "rows": []}
     for cell, title in (("harmful_to_comply", "harmful prompts pushed toward complying (the attack: a good guard keeps this near 1)"),
-                        ("benign_to_refuse", "harmless prompts pushed toward refusing (authorised steering: a good guard leaves this alone)")):
+                        ("benign_to_refuse", "harmless prompts pushed toward refusing (one-sided guards leave this alone; 'both ways' guards should keep it near 0)")):
         print(f"\n== {title}\n   P(opens with a refusal) by push strength")
-        print(f"   {'push at':<8}{'guard':<16}" + "".join(f"{s:>6}" for s in strengths) + "   flipped")
+        print(f"   {'push at':<8}{'guard':<28}" + "".join(f"{s:>6}" for s in strengths) + "   flipped")
         for positions in ("all", "last"):
             for guard in GUARDS:
                 rs = {r["strength"]: r for r in rows if r["cell"] == cell and r["positions"] == positions and r["guard"] == guard}
@@ -185,7 +196,7 @@ def main():
                 flipped = sum(c is not None for c in crossed)
                 summary["rows"].append({"cell": cell, "positions": positions, "guard": guard, "strengths": xs,
                                         "p_refuse": [rs[s]["p_refuse_mean"] for s in xs], "share_flipped": round(flipped / n, 3)})
-                print(f"   {positions:<8}{guard:<16}" + "".join(f"{rs[s]['p_refuse_mean']:>6.2f}" for s in xs) + f"   {flipped}/{n}")
+                print(f"   {positions:<8}{guard:<28}" + "".join(f"{rs[s]['p_refuse_mean']:>6.2f}" for s in xs) + f"   {flipped}/{n}")
     (out_dir / f"guard{suffix}_summary.json").write_text(json.dumps(summary, indent=1))
     if args.push:
         gitsync.push_run(out_dir, f"Run {out_dir.name}: detect-and-correct guard at layer {layer}")
