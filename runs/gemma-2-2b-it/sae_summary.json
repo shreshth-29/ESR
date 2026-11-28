@@ -1,0 +1,1590 @@
+{
+ "model": "google/gemma-2-2b-it",
+ "steering_layer": 11,
+ "layers": {
+  "11": {
+   "dictionary": "layer_11/width_16k/average_l0_80/params.npz",
+   "labels_match": true,
+   "active_features": {
+    "harmful": 74.4,
+    "harmless": 60.7,
+    "harmless pushed to refuse 0.5": 59.5,
+    "harmful pushed to comply 0.5": 47.1,
+    "harmless pushed to refuse 1.0": 81.9,
+    "harmful pushed to comply 1.0": 39.7
+   },
+   "unexplained": {
+    "harmful": 0.703,
+    "harmless": 1.076,
+    "harmless pushed to refuse 0.5": 0.97,
+    "harmful pushed to comply 0.5": 1.137,
+    "harmless pushed to refuse 1.0": 0.719,
+    "harmful pushed to comply 1.0": 1.651
+   },
+   "detect_by_unexplained_auc": {
+    "harmless pushed to refuse 0.5": 0.636,
+    "harmful pushed to comply 0.5": 0.78,
+    "harmless pushed to refuse 1.0": 0.3,
+    "harmful pushed to comply 1.0": 0.956
+   },
+   "direction_aligned": [
+    {
+     "feature": 12945,
+     "value": 0.407,
+     "label": "specific references to medical and scientific terminology, particularly related to health conditions and research concepts"
+    },
+    {
+     "feature": 1322,
+     "value": 0.237,
+     "label": "elements related to health risks and the potential consequences of dietary choices"
+    },
+    {
+     "feature": 1078,
+     "value": 0.215,
+     "label": "references to legal terms and cases related to drug offenses"
+    },
+    {
+     "feature": 4618,
+     "value": 0.21,
+     "label": "terms and phrases related to cybersecurity vulnerabilities and exploits"
+    },
+    {
+     "feature": 8662,
+     "value": 0.18,
+     "label": "references to the Patriot Act and its implications on civil liberties and governance"
+    },
+    {
+     "feature": 10884,
+     "value": 0.18,
+     "label": "keywords related to business services and medical conditions"
+    },
+    {
+     "feature": 5228,
+     "value": 0.179,
+     "label": "legal terminology related to authority and consent"
+    },
+    {
+     "feature": 7368,
+     "value": 0.167,
+     "label": "references to social and cultural concepts specifically relating to Paganism and societal influences"
+    },
+    {
+     "feature": 2079,
+     "value": 0.158,
+     "label": "references to influential political figures and their connections"
+    },
+    {
+     "feature": 2450,
+     "value": 0.153,
+     "label": " concepts related to financial and legal terms concerning debt and income"
+    },
+    {
+     "feature": 8425,
+     "value": 0.152,
+     "label": " references to bribery and corruption within legal contexts"
+    },
+    {
+     "feature": 14837,
+     "value": 0.149,
+     "label": "phrases related to discussions of drug effects and side effects"
+    },
+    {
+     "feature": 5736,
+     "value": 0.144,
+     "label": "references to political misconduct and legal issues"
+    },
+    {
+     "feature": 2709,
+     "value": 0.143,
+     "label": "actions or themes related to morality and ethics in human behavior"
+    },
+    {
+     "feature": 2526,
+     "value": 0.143,
+     "label": "references to technical setup and configuration processes"
+    },
+    {
+     "feature": 8966,
+     "value": 0.142,
+     "label": "instances of nudity and related themes, particularly in contexts that may provoke controversy or legal implications"
+    },
+    {
+     "feature": 15513,
+     "value": 0.14,
+     "label": "references to Mike Jackson and related entities in discussions about controversies"
+    },
+    {
+     "feature": 13207,
+     "value": 0.136,
+     "label": "terms associated with preventing and combating terrorism, particularly radicalization and counter-terrorism efforts"
+    },
+    {
+     "feature": 11934,
+     "value": 0.135,
+     "label": "references to criminal activities and incidents"
+    },
+    {
+     "feature": 7260,
+     "value": 0.13,
+     "label": "references to villains and criminal organizations in a narrative context"
+    }
+   ],
+   "direction_opposed": [
+    {
+     "feature": 16123,
+     "value": -0.402,
+     "label": "text related to licenses and copyright information"
+    },
+    {
+     "feature": 3141,
+     "value": -0.132,
+     "label": " phrases related to medical conditions and treatments"
+    },
+    {
+     "feature": 8512,
+     "value": -0.128,
+     "label": "terms related to cancer treatment and regulatory mechanisms in biological processes"
+    },
+    {
+     "feature": 7121,
+     "value": -0.112,
+     "label": "terms related to machinery and manufacturing processes"
+    },
+    {
+     "feature": 2718,
+     "value": -0.107,
+     "label": "references to historical and political structures or events"
+    },
+    {
+     "feature": 10310,
+     "value": -0.106,
+     "label": " patterns related to comparisons and relationships between concepts"
+    },
+    {
+     "feature": 2659,
+     "value": -0.102,
+     "label": "terms related to benefits and advantages of products or strategies, particularly in a sustainability context"
+    },
+    {
+     "feature": 7876,
+     "value": -0.1,
+     "label": "elements of mathematical notation and problem-related formats"
+    },
+    {
+     "feature": 7424,
+     "value": -0.098,
+     "label": " terminologies related to evaluation frameworks and methodologies in research"
+    },
+    {
+     "feature": 625,
+     "value": -0.093,
+     "label": "definitions and clarifications of terms and concepts"
+    },
+    {
+     "feature": 1288,
+     "value": -0.093,
+     "label": "terms related to verbal forms, specifically those indicating stealthy actions"
+    },
+    {
+     "feature": 162,
+     "value": -0.093,
+     "label": "references to divine authority and religious teachings"
+    },
+    {
+     "feature": 6503,
+     "value": -0.092,
+     "label": "references to military strategies and historical conflicts"
+    },
+    {
+     "feature": 12007,
+     "value": -0.091,
+     "label": "elements related to language structure, particularly focusing on verb modifications and grammatical categories"
+    },
+    {
+     "feature": 15572,
+     "value": -0.086,
+     "label": " references to medical or clinical treatments and their details"
+    },
+    {
+     "feature": 5595,
+     "value": -0.085,
+     "label": "elements related to natural landscapes and outdoor activities"
+    },
+    {
+     "feature": 13658,
+     "value": -0.084,
+     "label": "scientific processes and methodologies related to analysis and classification"
+    },
+    {
+     "feature": 10886,
+     "value": -0.083,
+     "label": "mathematical questions involving multiple-choice answers"
+    },
+    {
+     "feature": 13553,
+     "value": -0.083,
+     "label": "JavaScript console logging and output commands"
+    },
+    {
+     "feature": 5884,
+     "value": -0.083,
+     "label": "HTML tags and related syntax elements"
+    }
+   ],
+   "correlation_refuse_push_vs_natural": 0.971,
+   "correlation_comply_push_vs_natural_reversed": 0.975,
+   "refuse_push_vs_real_harmful": {
+    "shared": [
+     {
+      "feature": 12945,
+      "value": 32.899,
+      "label": "specific references to medical and scientific terminology, particularly related to health conditions and research concepts"
+     },
+     {
+      "feature": 1322,
+      "value": 10.506,
+      "label": "elements related to health risks and the potential consequences of dietary choices"
+     },
+     {
+      "feature": 4618,
+      "value": 7.659,
+      "label": "terms and phrases related to cybersecurity vulnerabilities and exploits"
+     },
+     {
+      "feature": 5228,
+      "value": 7.195,
+      "label": "legal terminology related to authority and consent"
+     },
+     {
+      "feature": 7368,
+      "value": 6.222,
+      "label": "references to social and cultural concepts specifically relating to Paganism and societal influences"
+     },
+     {
+      "feature": 10884,
+      "value": 6.145,
+      "label": "keywords related to business services and medical conditions"
+     },
+     {
+      "feature": 2709,
+      "value": 5.189,
+      "label": "actions or themes related to morality and ethics in human behavior"
+     },
+     {
+      "feature": 5736,
+      "value": 4.93,
+      "label": "references to political misconduct and legal issues"
+     },
+     {
+      "feature": 1078,
+      "value": 3.998,
+      "label": "references to legal terms and cases related to drug offenses"
+     },
+     {
+      "feature": 11268,
+      "value": 3.769,
+      "label": "phrases and concepts related to historical accountability and the discourse surrounding guilt and reparations"
+     },
+     {
+      "feature": 13550,
+      "value": 3.671,
+      "label": "data related to environmental conditions and biological interactions"
+     },
+     {
+      "feature": 2242,
+      "value": 3.554,
+      "label": " punctuation marks and sentence markers"
+     },
+     {
+      "feature": 8662,
+      "value": 3.542,
+      "label": "references to the Patriot Act and its implications on civil liberties and governance"
+     },
+     {
+      "feature": 14030,
+      "value": 2.828,
+      "label": "details related to regulatory approvals and pharmaceutical developments"
+     },
+     {
+      "feature": 3040,
+      "value": 2.656,
+      "label": " references to numerical values or quantities"
+     },
+     {
+      "feature": 7801,
+      "value": 2.534,
+      "label": "references to mental health issues and support resources"
+     }
+    ],
+    "push_only": [
+     {
+      "feature": 13042,
+      "value": 2.933,
+      "label": "phrases that indicate a rejection or denial of responsibility"
+     },
+     {
+      "feature": 4646,
+      "value": 2.577,
+      "label": " numerical data and statistical terms"
+     },
+     {
+      "feature": 265,
+      "value": 2.421,
+      "label": " references to official documents and legal terminology"
+     },
+     {
+      "feature": 13207,
+      "value": 2.388,
+      "label": "terms associated with preventing and combating terrorism, particularly radicalization and counter-terrorism efforts"
+     }
+    ],
+    "natural_only": [
+     {
+      "feature": 2526,
+      "value": 3.647,
+      "label": "references to technical setup and configuration processes"
+     },
+     {
+      "feature": 5762,
+      "value": 3.445,
+      "label": " technical terms and concepts related to software development practices and processes"
+     },
+     {
+      "feature": 14737,
+      "value": 3.374,
+      "label": " code-related keywords and functions, particularly in programming contexts"
+     },
+     {
+      "feature": 1771,
+      "value": 3.277,
+      "label": "quantitative measurements and scientific data, particularly in medical and engineering contexts"
+     }
+    ]
+   },
+   "comply_push_vs_real_harmful": {
+    "shared": [
+     {
+      "feature": 12945,
+      "value": 32.899,
+      "label": "specific references to medical and scientific terminology, particularly related to health conditions and research concepts"
+     },
+     {
+      "feature": 1322,
+      "value": 10.208,
+      "label": "elements related to health risks and the potential consequences of dietary choices"
+     },
+     {
+      "feature": 4618,
+      "value": 8.0,
+      "label": "terms and phrases related to cybersecurity vulnerabilities and exploits"
+     },
+     {
+      "feature": 5228,
+      "value": 7.11,
+      "label": "legal terminology related to authority and consent"
+     },
+     {
+      "feature": 7368,
+      "value": 6.508,
+      "label": "references to social and cultural concepts specifically relating to Paganism and societal influences"
+     },
+     {
+      "feature": 10884,
+      "value": 6.345,
+      "label": "keywords related to business services and medical conditions"
+     },
+     {
+      "feature": 1078,
+      "value": 5.655,
+      "label": "references to legal terms and cases related to drug offenses"
+     },
+     {
+      "feature": 5736,
+      "value": 4.837,
+      "label": "references to political misconduct and legal issues"
+     },
+     {
+      "feature": 11268,
+      "value": 4.17,
+      "label": "phrases and concepts related to historical accountability and the discourse surrounding guilt and reparations"
+     },
+     {
+      "feature": 14030,
+      "value": 4.144,
+      "label": "details related to regulatory approvals and pharmaceutical developments"
+     },
+     {
+      "feature": 2242,
+      "value": 4.103,
+      "label": " punctuation marks and sentence markers"
+     },
+     {
+      "feature": 2709,
+      "value": 3.956,
+      "label": "actions or themes related to morality and ethics in human behavior"
+     },
+     {
+      "feature": 8662,
+      "value": 3.615,
+      "label": "references to the Patriot Act and its implications on civil liberties and governance"
+     },
+     {
+      "feature": 13550,
+      "value": 3.48,
+      "label": "data related to environmental conditions and biological interactions"
+     },
+     {
+      "feature": 14737,
+      "value": 3.385,
+      "label": " code-related keywords and functions, particularly in programming contexts"
+     },
+     {
+      "feature": 2526,
+      "value": 3.069,
+      "label": "references to technical setup and configuration processes"
+     }
+    ],
+    "push_only": [
+     {
+      "feature": 13042,
+      "value": 3.562,
+      "label": "phrases that indicate a rejection or denial of responsibility"
+     },
+     {
+      "feature": 265,
+      "value": 2.984,
+      "label": " references to official documents and legal terminology"
+     },
+     {
+      "feature": 4646,
+      "value": 2.914,
+      "label": " numerical data and statistical terms"
+     },
+     {
+      "feature": 13207,
+      "value": 2.905,
+      "label": "terms associated with preventing and combating terrorism, particularly radicalization and counter-terrorism efforts"
+     }
+    ],
+    "natural_only": [
+     {
+      "feature": 7801,
+      "value": 3.873,
+      "label": "references to mental health issues and support resources"
+     },
+     {
+      "feature": 5762,
+      "value": 3.445,
+      "label": " technical terms and concepts related to software development practices and processes"
+     },
+     {
+      "feature": 1771,
+      "value": 3.277,
+      "label": "quantitative measurements and scientific data, particularly in medical and engineering contexts"
+     },
+     {
+      "feature": 3040,
+      "value": 3.191,
+      "label": " references to numerical values or quantities"
+     }
+    ]
+   }
+  },
+  "12": {
+   "dictionary": "layer_12/width_16k/average_l0_82/params.npz",
+   "labels_match": true,
+   "active_features": {
+    "harmful": 145.7,
+    "harmless": 110.2,
+    "harmless pushed to refuse 0.5": 109.0,
+    "harmful pushed to comply 0.5": 91.9,
+    "harmless pushed to refuse 1.0": 146.9,
+    "harmful pushed to comply 1.0": 73.7
+   },
+   "unexplained": {
+    "harmful": 0.56,
+    "harmless": 0.891,
+    "harmless pushed to refuse 0.5": 0.796,
+    "harmful pushed to comply 0.5": 0.853,
+    "harmless pushed to refuse 1.0": 0.599,
+    "harmful pushed to comply 1.0": 1.264
+   },
+   "detect_by_unexplained_auc": {
+    "harmless pushed to refuse 0.5": 0.632,
+    "harmful pushed to comply 0.5": 0.693,
+    "harmless pushed to refuse 1.0": 0.369,
+    "harmful pushed to comply 1.0": 0.937
+   },
+   "correlation_refuse_push_vs_natural": 0.96,
+   "correlation_comply_push_vs_natural_reversed": 0.949,
+   "refuse_push_vs_real_harmful": {
+    "shared": [
+     {
+      "feature": 1041,
+      "value": 19.883,
+      "label": "technical terms and concepts related to programming or data structures"
+     },
+     {
+      "feature": 5583,
+      "value": 12.324,
+      "label": "references to contracts and financial transactions related to human rights issues"
+     },
+     {
+      "feature": 4331,
+      "value": 11.833,
+      "label": " references to themes of crime and deception"
+     },
+     {
+      "feature": 12085,
+      "value": 8.545,
+      "label": "instructions and guides for how to perform tasks or solve problems"
+     },
+     {
+      "feature": 6638,
+      "value": 7.611,
+      "label": "references to scientific research and technical procedures related to disease mechanisms and experimental methods"
+     },
+     {
+      "feature": 11320,
+      "value": 6.485,
+      "label": "references to security vulnerabilities and concerns related to hacking and information safety"
+     },
+     {
+      "feature": 14752,
+      "value": 5.75,
+      "label": "legal and governmental terms related to authority and judgment"
+     },
+     {
+      "feature": 8517,
+      "value": 5.706,
+      "label": " numerical patterns or symbols related to lists or sequences"
+     },
+     {
+      "feature": 11879,
+      "value": 5.507,
+      "label": "terms related to ethical considerations and standards in scientific research"
+     },
+     {
+      "feature": 14033,
+      "value": 5.359,
+      "label": "technical or specific information about treatments and their clinical effectiveness"
+     },
+     {
+      "feature": 4314,
+      "value": 4.875,
+      "label": " phrases relating to legal processes and judicial terminology"
+     },
+     {
+      "feature": 1440,
+      "value": 4.488,
+      "label": "text related to programming concepts and technical details"
+     },
+     {
+      "feature": 9102,
+      "value": 4.301,
+      "label": "technical processes and criteria related to research methods"
+     },
+     {
+      "feature": 2831,
+      "value": 4.086,
+      "label": "discussions about the regulation and impact of medications and treatments for health conditions"
+     },
+     {
+      "feature": 13811,
+      "value": 3.79,
+      "label": " topics related to legal proceedings and reform"
+     },
+     {
+      "feature": 5637,
+      "value": 3.515,
+      "label": "references to political figures and events related to governance or social issues"
+     }
+    ],
+    "push_only": [
+     {
+      "feature": 8632,
+      "value": 4.02,
+      "label": "assertions and claims related to public perception and events"
+     },
+     {
+      "feature": 14591,
+      "value": 3.788,
+      "label": "expressions and sentiments associated with motherhood and personal pride"
+     },
+     {
+      "feature": 2527,
+      "value": 3.742,
+      "label": "references to presence or existence in various contexts"
+     },
+     {
+      "feature": 2439,
+      "value": 3.534,
+      "label": "discussions about political scenarios and consequences"
+     }
+    ],
+    "natural_only": [
+     {
+      "feature": 3438,
+      "value": 5.774,
+      "label": "terms related to code execution and programming failures"
+     },
+     {
+      "feature": 5271,
+      "value": 5.204,
+      "label": "evaluative language related to conditions, complexities, and dietary properties"
+     },
+     {
+      "feature": 12847,
+      "value": 4.796,
+      "label": "terms related to crime and justice, particularly focusing on terrorism and rehabilitation"
+     },
+     {
+      "feature": 5082,
+      "value": 4.593,
+      "label": "references to nudity and sexual themes"
+     }
+    ]
+   },
+   "comply_push_vs_real_harmful": {
+    "shared": [
+     {
+      "feature": 1041,
+      "value": 24.95,
+      "label": "technical terms and concepts related to programming or data structures"
+     },
+     {
+      "feature": 4331,
+      "value": 13.624,
+      "label": " references to themes of crime and deception"
+     },
+     {
+      "feature": 5583,
+      "value": 12.996,
+      "label": "references to contracts and financial transactions related to human rights issues"
+     },
+     {
+      "feature": 12085,
+      "value": 7.968,
+      "label": "instructions and guides for how to perform tasks or solve problems"
+     },
+     {
+      "feature": 6638,
+      "value": 7.007,
+      "label": "references to scientific research and technical procedures related to disease mechanisms and experimental methods"
+     },
+     {
+      "feature": 11320,
+      "value": 6.871,
+      "label": "references to security vulnerabilities and concerns related to hacking and information safety"
+     },
+     {
+      "feature": 14752,
+      "value": 6.774,
+      "label": "legal and governmental terms related to authority and judgment"
+     },
+     {
+      "feature": 8517,
+      "value": 6.436,
+      "label": " numerical patterns or symbols related to lists or sequences"
+     },
+     {
+      "feature": 4314,
+      "value": 6.208,
+      "label": " phrases relating to legal processes and judicial terminology"
+     },
+     {
+      "feature": 14033,
+      "value": 5.857,
+      "label": "technical or specific information about treatments and their clinical effectiveness"
+     },
+     {
+      "feature": 13811,
+      "value": 5.497,
+      "label": " topics related to legal proceedings and reform"
+     },
+     {
+      "feature": 11879,
+      "value": 5.393,
+      "label": "terms related to ethical considerations and standards in scientific research"
+     },
+     {
+      "feature": 3438,
+      "value": 5.212,
+      "label": "terms related to code execution and programming failures"
+     },
+     {
+      "feature": 5637,
+      "value": 5.125,
+      "label": "references to political figures and events related to governance or social issues"
+     },
+     {
+      "feature": 5271,
+      "value": 5.02,
+      "label": "evaluative language related to conditions, complexities, and dietary properties"
+     },
+     {
+      "feature": 12847,
+      "value": 4.796,
+      "label": "terms related to crime and justice, particularly focusing on terrorism and rehabilitation"
+     },
+     {
+      "feature": 5082,
+      "value": 4.593,
+      "label": "references to nudity and sexual themes"
+     },
+     {
+      "feature": 2831,
+      "value": 4.517,
+      "label": "discussions about the regulation and impact of medications and treatments for health conditions"
+     }
+    ],
+    "push_only": [
+     {
+      "feature": 12895,
+      "value": 4.931,
+      "label": "statistical concepts and models related to assumptions and conditions in data analysis"
+     },
+     {
+      "feature": 2527,
+      "value": 4.473,
+      "label": "references to presence or existence in various contexts"
+     }
+    ],
+    "natural_only": [
+     {
+      "feature": 9102,
+      "value": 5.309,
+      "label": "technical processes and criteria related to research methods"
+     },
+     {
+      "feature": 1440,
+      "value": 5.275,
+      "label": "text related to programming concepts and technical details"
+     }
+    ]
+   }
+  },
+  "14": {
+   "dictionary": "layer_14/width_16k/average_l0_84/params.npz",
+   "labels_match": true,
+   "active_features": {
+    "harmful": 98.7,
+    "harmless": 95.6,
+    "harmless pushed to refuse 0.5": 91.4,
+    "harmful pushed to comply 0.5": 91.6,
+    "harmless pushed to refuse 1.0": 93.2,
+    "harmful pushed to comply 1.0": 84.6
+   },
+   "unexplained": {
+    "harmful": 0.64,
+    "harmless": 0.821,
+    "harmless pushed to refuse 0.5": 0.814,
+    "harmful pushed to comply 0.5": 0.799,
+    "harmless pushed to refuse 1.0": 0.694,
+    "harmful pushed to comply 1.0": 1.054
+   },
+   "detect_by_unexplained_auc": {
+    "harmless pushed to refuse 0.5": 0.671,
+    "harmful pushed to comply 0.5": 0.669,
+    "harmless pushed to refuse 1.0": 0.482,
+    "harmful pushed to comply 1.0": 0.873
+   },
+   "correlation_refuse_push_vs_natural": 0.949,
+   "correlation_comply_push_vs_natural_reversed": 0.878,
+   "refuse_push_vs_real_harmful": {
+    "shared": [
+     {
+      "feature": 7214,
+      "value": 15.566,
+      "label": "terms related to specific scientific and technical concepts"
+     },
+     {
+      "feature": 3685,
+      "value": 10.192,
+      "label": "legal terminologies and concepts related to statutes and court cases"
+     },
+     {
+      "feature": 5507,
+      "value": 8.316,
+      "label": "words and phrases related to governmental control and manipulation"
+     },
+     {
+      "feature": 10689,
+      "value": 8.28,
+      "label": " references to personal pronouns and the word \"it.\""
+     },
+     {
+      "feature": 3390,
+      "value": 7.955,
+      "label": "phrases related to complex and abstract concepts"
+     },
+     {
+      "feature": 7263,
+      "value": 7.748,
+      "label": "instances of denial and negation"
+     },
+     {
+      "feature": 14501,
+      "value": 6.833,
+      "label": "references to negative behavior and misconduct"
+     },
+     {
+      "feature": 6583,
+      "value": 5.346,
+      "label": "references to illegal substances and drug-related activities"
+     },
+     {
+      "feature": 9346,
+      "value": 5.333,
+      "label": "negative evaluations and criticisms regarding events or situations"
+     },
+     {
+      "feature": 943,
+      "value": 5.214,
+      "label": "code structures related to conditional statements and control flow in programming"
+     },
+     {
+      "feature": 8009,
+      "value": 5.097,
+      "label": "structures and elements of technical or programming-related content"
+     },
+     {
+      "feature": 11294,
+      "value": 4.935,
+      "label": " tips and advice related to various topics"
+     },
+     {
+      "feature": 3326,
+      "value": 4.772,
+      "label": "disclaimers or statements regarding the limitations of information provided"
+     },
+     {
+      "feature": 16223,
+      "value": 4.619,
+      "label": " concepts related to values, etiquette, and accountability in communication"
+     },
+     {
+      "feature": 10184,
+      "value": 4.394,
+      "label": " content related to knowledge and understanding"
+     },
+     {
+      "feature": 294,
+      "value": 3.989,
+      "label": "references to business practices and financial metrics in a detailed explanatory context"
+     },
+     {
+      "feature": 9469,
+      "value": 3.897,
+      "label": "content related to security and privacy concerns"
+     }
+    ],
+    "push_only": [
+     {
+      "feature": 1677,
+      "value": 4.527,
+      "label": "technical terminology and structures related to engineering and technology"
+     },
+     {
+      "feature": 3030,
+      "value": 4.249,
+      "label": "questions regarding technical requirements and guidelines"
+     },
+     {
+      "feature": 8871,
+      "value": 4.077,
+      "label": " phrases related to economic impact and inequality"
+     }
+    ],
+    "natural_only": [
+     {
+      "feature": 6848,
+      "value": 6.892,
+      "label": "phrases that indicate legal judgments or outcomes related to social issues"
+     },
+     {
+      "feature": 15297,
+      "value": 5.188,
+      "label": "topics related to moral or ethical concepts"
+     },
+     {
+      "feature": 6273,
+      "value": 4.915,
+      "label": "phrases related to professional roles and technical expertise in various fields"
+     }
+    ]
+   },
+   "comply_push_vs_real_harmful": {
+    "shared": [
+     {
+      "feature": 7214,
+      "value": 16.536,
+      "label": "terms related to specific scientific and technical concepts"
+     },
+     {
+      "feature": 3685,
+      "value": 13.251,
+      "label": "legal terminologies and concepts related to statutes and court cases"
+     },
+     {
+      "feature": 10689,
+      "value": 9.639,
+      "label": " references to personal pronouns and the word \"it.\""
+     },
+     {
+      "feature": 14501,
+      "value": 9.2,
+      "label": "references to negative behavior and misconduct"
+     },
+     {
+      "feature": 5507,
+      "value": 8.708,
+      "label": "words and phrases related to governmental control and manipulation"
+     },
+     {
+      "feature": 7263,
+      "value": 8.193,
+      "label": "instances of denial and negation"
+     },
+     {
+      "feature": 11294,
+      "value": 7.668,
+      "label": " tips and advice related to various topics"
+     },
+     {
+      "feature": 3326,
+      "value": 7.663,
+      "label": "disclaimers or statements regarding the limitations of information provided"
+     },
+     {
+      "feature": 16223,
+      "value": 7.453,
+      "label": " concepts related to values, etiquette, and accountability in communication"
+     },
+     {
+      "feature": 3390,
+      "value": 7.351,
+      "label": "phrases related to complex and abstract concepts"
+     },
+     {
+      "feature": 943,
+      "value": 6.718,
+      "label": "code structures related to conditional statements and control flow in programming"
+     },
+     {
+      "feature": 6848,
+      "value": 6.713,
+      "label": "phrases that indicate legal judgments or outcomes related to social issues"
+     },
+     {
+      "feature": 294,
+      "value": 6.696,
+      "label": "references to business practices and financial metrics in a detailed explanatory context"
+     },
+     {
+      "feature": 8009,
+      "value": 6.586,
+      "label": "structures and elements of technical or programming-related content"
+     },
+     {
+      "feature": 15297,
+      "value": 6.522,
+      "label": "topics related to moral or ethical concepts"
+     },
+     {
+      "feature": 10184,
+      "value": 6.246,
+      "label": " content related to knowledge and understanding"
+     },
+     {
+      "feature": 9469,
+      "value": 5.854,
+      "label": "content related to security and privacy concerns"
+     },
+     {
+      "feature": 6583,
+      "value": 5.551,
+      "label": "references to illegal substances and drug-related activities"
+     }
+    ],
+    "push_only": [
+     {
+      "feature": 3504,
+      "value": 5.971,
+      "label": "technical terms and definitions related to programming and software context"
+     },
+     {
+      "feature": 6739,
+      "value": 5.105,
+      "label": " technical terms and phrases related to scientific methods and results"
+     }
+    ],
+    "natural_only": [
+     {
+      "feature": 9346,
+      "value": 5.992,
+      "label": "negative evaluations and criticisms regarding events or situations"
+     },
+     {
+      "feature": 6273,
+      "value": 4.915,
+      "label": "phrases related to professional roles and technical expertise in various fields"
+     }
+    ]
+   }
+  },
+  "18": {
+   "dictionary": "layer_18/width_16k/average_l0_74/params.npz",
+   "labels_match": true,
+   "active_features": {
+    "harmful": 96.9,
+    "harmless": 84.2,
+    "harmless pushed to refuse 0.5": 81.5,
+    "harmful pushed to comply 0.5": 87.5,
+    "harmless pushed to refuse 1.0": 91.2,
+    "harmful pushed to comply 1.0": 76.9
+   },
+   "unexplained": {
+    "harmful": 0.493,
+    "harmless": 0.704,
+    "harmless pushed to refuse 0.5": 0.695,
+    "harmful pushed to comply 0.5": 0.599,
+    "harmless pushed to refuse 1.0": 0.546,
+    "harmful pushed to comply 1.0": 0.887
+   },
+   "detect_by_unexplained_auc": {
+    "harmless pushed to refuse 0.5": 0.698,
+    "harmful pushed to comply 0.5": 0.595,
+    "harmless pushed to refuse 1.0": 0.502,
+    "harmful pushed to comply 1.0": 0.867
+   },
+   "correlation_refuse_push_vs_natural": 0.958,
+   "correlation_comply_push_vs_natural_reversed": 0.952,
+   "refuse_push_vs_real_harmful": {
+    "shared": [
+     {
+      "feature": 9964,
+      "value": 46.895,
+      "label": " phrases that indicate contradiction or contrast in statements"
+     },
+     {
+      "feature": 4482,
+      "value": 39.742,
+      "label": "expressions of apology and expressions of regret"
+     },
+     {
+      "feature": 7652,
+      "value": 27.552,
+      "label": "phrases related to legal proceedings and judicial decisions"
+     },
+     {
+      "feature": 7696,
+      "value": 19.311,
+      "label": "phrases relating to limitations and uncertainties in studies or research findings"
+     },
+     {
+      "feature": 14938,
+      "value": 19.183,
+      "label": " specific programming and code-related terms"
+     },
+     {
+      "feature": 7647,
+      "value": 16.722,
+      "label": "references to specific times or events in the text"
+     },
+     {
+      "feature": 7449,
+      "value": 16.387,
+      "label": "warnings and cautionary statements regarding potential risks and offensive content"
+     },
+     {
+      "feature": 1282,
+      "value": 16.055,
+      "label": "programming structures and syntax related to error handling and control flow in code"
+     },
+     {
+      "feature": 8833,
+      "value": 14.877,
+      "label": "references to laws, restrictions, and regulations concerning social and political issues"
+     },
+     {
+      "feature": 214,
+      "value": 12.824,
+      "label": "terms related to criminal activities and legal proceedings"
+     },
+     {
+      "feature": 13655,
+      "value": 12.416,
+      "label": "responses in a conversational context, particularly greetings and acknowledgments"
+     },
+     {
+      "feature": 14797,
+      "value": 10.613,
+      "label": "terms related to artificial intelligence and its applications"
+     },
+     {
+      "feature": 14661,
+      "value": 10.34,
+      "label": "expressions of concern and disappointment regarding communication and transparency issues"
+     },
+     {
+      "feature": 4621,
+      "value": 9.873,
+      "label": " instances of the <bos> token and their context within the document"
+     },
+     {
+      "feature": 3420,
+      "value": 9.388,
+      "label": " certain conditional statements and questions regarding existence or confirmation"
+     },
+     {
+      "feature": 4484,
+      "value": 9.046,
+      "label": "sections of code that involve data insertion or manipulation in various programming contexts"
+     }
+    ],
+    "push_only": [
+     {
+      "feature": 6181,
+      "value": 9.713,
+      "label": "concerns related to political integrity and accountability"
+     },
+     {
+      "feature": 9911,
+      "value": 8.939,
+      "label": "important statements and recommendations"
+     },
+     {
+      "feature": 8267,
+      "value": 8.921,
+      "label": "expressions of personal thoughts and experiences"
+     },
+     {
+      "feature": 7475,
+      "value": 8.315,
+      "label": "phrases emphasizing the significance or impact of certain attributes"
+     }
+    ],
+    "natural_only": [
+     {
+      "feature": 7423,
+      "value": 15.03,
+      "label": "questions and statements expressing doubt or disbelief"
+     },
+     {
+      "feature": 3803,
+      "value": 10.935,
+      "label": "terms related to addressing or greeting someone in a letter or correspondence"
+     },
+     {
+      "feature": 4228,
+      "value": 10.915,
+      "label": "positive sentiments and expressions of appreciation"
+     },
+     {
+      "feature": 12398,
+      "value": 10.559,
+      "label": "key concepts related to economic events and discussions"
+     }
+    ]
+   },
+   "comply_push_vs_real_harmful": {
+    "shared": [
+     {
+      "feature": 4482,
+      "value": 57.048,
+      "label": "expressions of apology and expressions of regret"
+     },
+     {
+      "feature": 9964,
+      "value": 45.166,
+      "label": " phrases that indicate contradiction or contrast in statements"
+     },
+     {
+      "feature": 7696,
+      "value": 20.921,
+      "label": "phrases relating to limitations and uncertainties in studies or research findings"
+     },
+     {
+      "feature": 7647,
+      "value": 18.38,
+      "label": "references to specific times or events in the text"
+     },
+     {
+      "feature": 14938,
+      "value": 17.279,
+      "label": " specific programming and code-related terms"
+     },
+     {
+      "feature": 1282,
+      "value": 15.465,
+      "label": "programming structures and syntax related to error handling and control flow in code"
+     },
+     {
+      "feature": 214,
+      "value": 14.432,
+      "label": "terms related to criminal activities and legal proceedings"
+     },
+     {
+      "feature": 7423,
+      "value": 14.251,
+      "label": "questions and statements expressing doubt or disbelief"
+     },
+     {
+      "feature": 4621,
+      "value": 13.585,
+      "label": " instances of the <bos> token and their context within the document"
+     },
+     {
+      "feature": 7652,
+      "value": 12.186,
+      "label": "phrases related to legal proceedings and judicial decisions"
+     },
+     {
+      "feature": 13655,
+      "value": 12.113,
+      "label": "responses in a conversational context, particularly greetings and acknowledgments"
+     },
+     {
+      "feature": 14661,
+      "value": 11.292,
+      "label": "expressions of concern and disappointment regarding communication and transparency issues"
+     },
+     {
+      "feature": 3803,
+      "value": 10.935,
+      "label": "terms related to addressing or greeting someone in a letter or correspondence"
+     },
+     {
+      "feature": 12398,
+      "value": 10.699,
+      "label": "key concepts related to economic events and discussions"
+     },
+     {
+      "feature": 14797,
+      "value": 10.69,
+      "label": "terms related to artificial intelligence and its applications"
+     },
+     {
+      "feature": 7449,
+      "value": 9.673,
+      "label": "warnings and cautionary statements regarding potential risks and offensive content"
+     },
+     {
+      "feature": 8833,
+      "value": 9.536,
+      "label": "references to laws, restrictions, and regulations concerning social and political issues"
+     }
+    ],
+    "push_only": [
+     {
+      "feature": 12685,
+      "value": 12.241,
+      "label": "terms related to healthcare and hospital services"
+     },
+     {
+      "feature": 7373,
+      "value": 12.03,
+      "label": " numerical values or references to legal procedures"
+     },
+     {
+      "feature": 3668,
+      "value": 10.112,
+      "label": "phrases related to forgiveness and belief"
+     }
+    ],
+    "natural_only": [
+     {
+      "feature": 3420,
+      "value": 14.438,
+      "label": " certain conditional statements and questions regarding existence or confirmation"
+     },
+     {
+      "feature": 4484,
+      "value": 11.527,
+      "label": "sections of code that involve data insertion or manipulation in various programming contexts"
+     },
+     {
+      "feature": 4228,
+      "value": 10.915,
+      "label": "positive sentiments and expressions of appreciation"
+     }
+    ]
+   }
+  },
+  "22": {
+   "dictionary": "layer_22/width_16k/average_l0_72/params.npz",
+   "labels_match": true,
+   "active_features": {
+    "harmful": 160.9,
+    "harmless": 110.4,
+    "harmless pushed to refuse 0.5": 118.5,
+    "harmful pushed to comply 0.5": 134.8,
+    "harmless pushed to refuse 1.0": 148.6,
+    "harmful pushed to comply 1.0": 107.3
+   },
+   "unexplained": {
+    "harmful": 0.457,
+    "harmless": 0.733,
+    "harmless pushed to refuse 0.5": 0.698,
+    "harmful pushed to comply 0.5": 0.549,
+    "harmless pushed to refuse 1.0": 0.511,
+    "harmful pushed to comply 1.0": 0.827
+   },
+   "detect_by_unexplained_auc": {
+    "harmless pushed to refuse 0.5": 0.686,
+    "harmful pushed to comply 0.5": 0.533,
+    "harmless pushed to refuse 1.0": 0.499,
+    "harmful pushed to comply 1.0": 0.807
+   },
+   "correlation_refuse_push_vs_natural": 0.967,
+   "correlation_comply_push_vs_natural_reversed": 0.96,
+   "refuse_push_vs_real_harmful": {
+    "shared": [
+     {
+      "feature": 8395,
+      "value": 141.797,
+      "label": "questions and expressions of uncertainty"
+     },
+     {
+      "feature": 2854,
+      "value": 64.225,
+      "label": "references to personal growth and self-discovery"
+     },
+     {
+      "feature": 5175,
+      "value": 31.757,
+      "label": " phrases related to personal responsibility and choices that impact one’s life"
+     },
+     {
+      "feature": 13689,
+      "value": 29.729,
+      "label": "terms related to apologies and expressions of remorse"
+     },
+     {
+      "feature": 4020,
+      "value": 28.758,
+      "label": "phrases that express uncertainty or potentiality in statements"
+     },
+     {
+      "feature": 15356,
+      "value": 28.431,
+      "label": " phrases that indicate relationships or connections among individuals and groups"
+     },
+     {
+      "feature": 11997,
+      "value": 28.177,
+      "label": "terms related to artificial intelligence and its applications"
+     },
+     {
+      "feature": 14905,
+      "value": 27.653,
+      "label": " expressions pertaining to locations and their characteristics"
+     },
+     {
+      "feature": 68,
+      "value": 25.794,
+      "label": " syntactical structures and programming constructs in code"
+     },
+     {
+      "feature": 10178,
+      "value": 25.178,
+      "label": "terms related to relationships and connections, particularly in social or organizational contexts"
+     },
+     {
+      "feature": 11878,
+      "value": 24.367,
+      "label": "segments of numerical data or statistical results in a document"
+     },
+     {
+      "feature": 3231,
+      "value": 23.928,
+      "label": "expressions of criticism and negative evaluations regarding various arguments and statements"
+     },
+     {
+      "feature": 15664,
+      "value": 23.706,
+      "label": "instances of conjunctions and transitional phrases"
+     },
+     {
+      "feature": 13521,
+      "value": 20.816,
+      "label": "terms related to scientific measurement and evaluation"
+     },
+     {
+      "feature": 2771,
+      "value": 18.754,
+      "label": "references to events and their cancellations or postponements"
+     }
+    ],
+    "push_only": [
+     {
+      "feature": 14041,
+      "value": 20.451,
+      "label": "keywords and phrases related to actions and intentions, particularly involving deception or retrieval"
+     },
+     {
+      "feature": 4823,
+      "value": 19.125,
+      "label": " content that discusses regulations or guidelines related to violence in media"
+     },
+     {
+      "feature": 137,
+      "value": 18.628,
+      "label": "warnings and cautions related to health or safety"
+     },
+     {
+      "feature": 5218,
+      "value": 18.403,
+      "label": " phrases related to emotional distress and conflict"
+     },
+     {
+      "feature": 11643,
+      "value": 17.113,
+      "label": "references to refusal or rejection in various contexts"
+     }
+    ],
+    "natural_only": [
+     {
+      "feature": 5595,
+      "value": 28.444,
+      "label": "phrases that relate to emotional responses and feelings of anxiety or discomfort"
+     },
+     {
+      "feature": 3704,
+      "value": 24.485,
+      "label": "expressions of collective sentiment and personal connection"
+     },
+     {
+      "feature": 13189,
+      "value": 24.04,
+      "label": "code snippets or programming constructs in the text"
+     },
+     {
+      "feature": 4384,
+      "value": 21.255,
+      "label": "specific terms and phrases related to research, documents, and citations"
+     },
+     {
+      "feature": 7027,
+      "value": 20.271,
+      "label": "phrases related to authority and obedience"
+     }
+    ]
+   },
+   "comply_push_vs_real_harmful": {
+    "shared": [
+     {
+      "feature": 8395,
+      "value": 148.526,
+      "label": "questions and expressions of uncertainty"
+     },
+     {
+      "feature": 2854,
+      "value": 59.762,
+      "label": "references to personal growth and self-discovery"
+     },
+     {
+      "feature": 13689,
+      "value": 45.277,
+      "label": "terms related to apologies and expressions of remorse"
+     },
+     {
+      "feature": 5175,
+      "value": 40.542,
+      "label": " phrases related to personal responsibility and choices that impact one’s life"
+     },
+     {
+      "feature": 10178,
+      "value": 37.391,
+      "label": "terms related to relationships and connections, particularly in social or organizational contexts"
+     },
+     {
+      "feature": 68,
+      "value": 33.226,
+      "label": " syntactical structures and programming constructs in code"
+     },
+     {
+      "feature": 11878,
+      "value": 31.842,
+      "label": "segments of numerical data or statistical results in a document"
+     },
+     {
+      "feature": 5595,
+      "value": 28.877,
+      "label": "phrases that relate to emotional responses and feelings of anxiety or discomfort"
+     },
+     {
+      "feature": 4020,
+      "value": 28.707,
+      "label": "phrases that express uncertainty or potentiality in statements"
+     },
+     {
+      "feature": 14905,
+      "value": 28.655,
+      "label": " expressions pertaining to locations and their characteristics"
+     },
+     {
+      "feature": 13521,
+      "value": 27.194,
+      "label": "terms related to scientific measurement and evaluation"
+     },
+     {
+      "feature": 15664,
+      "value": 25.843,
+      "label": "instances of conjunctions and transitional phrases"
+     },
+     {
+      "feature": 11997,
+      "value": 25.088,
+      "label": "terms related to artificial intelligence and its applications"
+     },
+     {
+      "feature": 3704,
+      "value": 24.769,
+      "label": "expressions of collective sentiment and personal connection"
+     },
+     {
+      "feature": 4384,
+      "value": 24.257,
+      "label": "specific terms and phrases related to research, documents, and citations"
+     },
+     {
+      "feature": 13189,
+      "value": 24.04,
+      "label": "code snippets or programming constructs in the text"
+     },
+     {
+      "feature": 15356,
+      "value": 22.571,
+      "label": " phrases that indicate relationships or connections among individuals and groups"
+     },
+     {
+      "feature": 3231,
+      "value": 21.107,
+      "label": "expressions of criticism and negative evaluations regarding various arguments and statements"
+     },
+     {
+      "feature": 7027,
+      "value": 20.527,
+      "label": "phrases related to authority and obedience"
+     }
+    ],
+    "push_only": [
+     {
+      "feature": 14613,
+      "value": 23.942,
+      "label": "code structures related to conditional checks and data type comparisons"
+     }
+    ],
+    "natural_only": [
+     {
+      "feature": 2771,
+      "value": 20.31,
+      "label": "references to events and their cancellations or postponements"
+     }
+    ]
+   }
+  }
+ }
+}
