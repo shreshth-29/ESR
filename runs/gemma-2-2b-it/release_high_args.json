@@ -1,0 +1,25 @@
+{
+  "model": "google/gemma-2-2b-it",
+  "dtype": null,
+  "out": "runs",
+  "tag": null,
+  "push": true,
+  "push_every": 15,
+  "batch_size": 16,
+  "seed": 0,
+  "n_prompts": 50,
+  "grid": [
+    1.25,
+    1.5,
+    2.0
+  ],
+  "release": [],
+  "release_strengths": [],
+  "meta_strengths": [],
+  "max_new_tokens": 512,
+  "temperature": 0.6,
+  "time_budget_min": 0,
+  "probe": false,
+  "out_name": "release_high",
+  "smoke": false
+}
