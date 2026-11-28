@@ -1,8 +1,11 @@
-"""Which parts of the network pull a small push back?
+"""Which parts of the network turn a push into a full-sized signal?
 
-run_mech.py showed that a small push along the refusal direction is mostly gone a few layers
-after it is added, while a large one gets through. This script asks which components do that.
-Like run_mech.py it only runs forward passes over the prompt: no generation, no judge.
+run_mech.py showed that a small push along the refusal direction arrives near the last layer as
+almost nothing, while a large one arrives as a full harmful-to-harmless gap. The vector we add
+cannot explain either on its own: the gap grows several-fold between the steering layer and the
+late layers and the refusal direction rotates, so the added vector by itself is worth only a
+few percent of a late-layer gap. Nearly everything that arrives is written by the components in
+between. This script finds which ones. Forward passes over the prompt only: no generation, no judge.
 
 A transformer block adds two things to the running activation: what its attention writes and
 what its MLP writes. So the shift that arrives at a late layer splits exactly into
@@ -14,16 +17,19 @@ each measured along the late layer's refusal direction, in units of that layer's
 harmful and harmless prompts, and signed so that positive means "in the direction of the push".
 
 Part 1, attribution. For every attention and MLP write after the steering layer: how much does
-it change when the push is on? A negative number is a component that writes against the push
-(a corrector). A positive number is one that carries it forward.
+it change when the push is on? A positive number is a component that carries or amplifies the
+push (an amplifier). A negative number is one that writes against it.
 
 Part 2, freezing. Rerun the pushed pass with chosen components held at exactly what they wrote
 without the push, and see what arrives at the late layer and what the first token does:
     window k        every component in the k layers after the steering layer
     attn / mlp      only the attention writes, or only the MLP writes, in the widest window
-    top n           the n strongest correctors (chosen on the extraction prompts, not the test prompts)
+    top n           the n components that write most against a small push (chosen on the
+                    extraction prompts, not the test prompts)
     random n        n random components from the same layers, as a control
-If freezing a set makes a small push arrive nearly whole, that set is what was pulling it back.
+Freezing a window stops everything in it from reacting to the push, so the push passes through
+that window as the bare added vector. If the push then arrives as almost nothing, the frozen
+components were the ones building it up.
 
     python run_attrib.py --model google/gemma-2-2b-it --push
     python run_attrib.py --model meta-llama/Llama-3.1-8B-Instruct --batch-size 8 --push
@@ -57,12 +63,12 @@ def parse_args():
     p.add_argument("--push", action="store_true")
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--n-prompts", type=int, default=50, help="test prompts per cell, the same ones run_mech.py uses")
-    p.add_argument("--n-select", type=int, default=32, help="extraction prompts per cell used to pick the top correctors")
+    p.add_argument("--n-select", type=int, default=32, help="extraction prompts per cell used to pick the top components")
     p.add_argument("--attrib-strengths", type=float, nargs="*", default=[0.3, 1.0])
     p.add_argument("--freeze-strengths", type=float, nargs="*", default=[0.2, 0.3, 0.5, 0.7, 1.0])
-    p.add_argument("--select-strength", type=float, default=0.3, help="the push strength at which correctors are ranked")
+    p.add_argument("--select-strength", type=float, default=0.3, help="the push strength at which opposers are ranked (amplifiers are ranked at 1.0)")
     p.add_argument("--windows", type=int, nargs="*", default=[2, 4, 6], help="freeze every component in the k layers after the steering layer")
-    p.add_argument("--top", type=int, nargs="*", default=[5, 10], help="freeze the n strongest correctors")
+    p.add_argument("--top", type=int, nargs="*", default=[5, 10], help="freeze the n strongest amplifiers, and the n components that most oppose a small push")
     p.add_argument("--n-random", type=int, default=2, help="random control sets, each the size of the largest --top")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--smoke", action="store_true")
@@ -207,10 +213,15 @@ def main():
 
     attrib = read_jsonl(attrib_path)
 
-    def ranked(cell):  # strongest correctors first, from the extraction prompts
+    def ranked(cell):  # components that write most against a small push first, from the extraction prompts
         rs = [r for r in attrib if r["cell"] == cell and r["split"] == "select" and r["direction"] == "against"
               and abs(r["strength"] - args.select_strength) < 1e-9 and r["kind"] != "injected"]
         return [(r["layer"], r["kind"]) for r in sorted(rs, key=lambda r: r["contrib_mean"])]
+
+    def amplifiers(cell):  # the components that build a full-strength push up the most, from the extraction prompts
+        rs = [r for r in attrib if r["cell"] == cell and r["split"] == "select" and r["direction"] == "against"
+              and abs(r["strength"] - 1.0) < 1e-9 and r["kind"] != "injected"]
+        return [(r["layer"], r["kind"]) for r in sorted(rs, key=lambda r: -r["contrib_mean"])]
 
     # ---- Part 2: freezing ----------------------------------------------------------------
     freeze_path = out_dir / "attrib_freeze.jsonl"
@@ -225,7 +236,8 @@ def main():
         conditions[f"attn only, window {widest}"] = [c for c in keys if c[0] <= layer + widest and c[1] == "attn"]
         conditions[f"mlp only, window {widest}"] = [c for c in keys if c[0] <= layer + widest and c[1] == "mlp"]
         for n in args.top:
-            conditions[f"top {n} correctors"] = order[:n]
+            conditions[f"top {n} amplifiers"] = amplifiers(cell)[:n]
+            conditions[f"top {n} opposers"] = order[:n]
         for s in range(args.n_random):
             conditions[f"random {max(args.top)} (set {s + 1})"] = rng.sample(keys, min(max(args.top), len(keys)))
         prompts = splits[kind]["pilot"]
@@ -258,16 +270,17 @@ def main():
     summary = {"model": args.model, "steering_layer": layer, "late_layer": late, "select_strength": args.select_strength, "cells": {}}
     for cell in cells:
         test = [r for r in attrib if r["cell"] == cell and r["split"] == "test" and r["direction"] == "against" and r["kind"] != "injected"]
-        print(f"\n== {cell}: change in each component's write, push against the lean (gap = 1, negative = pulls the push back)")
+        print(f"\n== {cell}: change in each component's write, push against the lean (gap = 1, positive = builds the push up)")
         by_strength = defaultdict(list)
         for r in test:
             by_strength[r["strength"]].append(r)
-        info = {"top_correctors_from_selection": [f"{l}.{k}" for l, k in ranked(cell)[: max(args.top)]], "attribution": {}, "freeze": {}}
+        info = {"top_amplifiers_from_selection": [f"{l}.{k}" for l, k in amplifiers(cell)[: max(args.top)]],
+                "top_opposers_from_selection": [f"{l}.{k}" for l, k in ranked(cell)[: max(args.top)]], "attribution": {}, "freeze": {}}
         for strength, rs in sorted(by_strength.items()):
             inj = next(r for r in attrib if r["cell"] == cell and r["split"] == "test" and r["direction"] == "against"
                        and r["kind"] == "injected" and r["strength"] == strength)
             worst = sorted(rs, key=lambda r: r["contrib_mean"])[:6]
-            best = sorted(rs, key=lambda r: -r["contrib_mean"])[:3]
+            best = sorted(rs, key=lambda r: -r["contrib_mean"])[:6]
             by_layer = defaultdict(float)
             for r in rs:
                 by_layer[r["layer"]] += r["contrib_mean"]
@@ -276,11 +289,12 @@ def main():
                 "attn_total": round(sum(r["contrib_mean"] for r in rs if r["kind"] == "attn"), 4),
                 "mlp_total": round(sum(r["contrib_mean"] for r in rs if r["kind"] == "mlp"), 4),
                 "by_layer": {str(l): round(v, 4) for l, v in sorted(by_layer.items())},
-                "strongest_correctors": [[f"{r['layer']}.{r['kind']}", r["contrib_mean"]] for r in worst],
+                "strongest_opposers": [[f"{r['layer']}.{r['kind']}", r["contrib_mean"]] for r in worst],
                 "strongest_carriers": [[f"{r['layer']}.{r['kind']}", r["contrib_mean"]] for r in best]}
             a = info["attribution"][str(strength)]
             print(f"  strength {strength}: injected {a['injected']:+.3f}, arrives {a['arrived']:+.3f} | all attention {a['attn_total']:+.3f}, all MLP {a['mlp_total']:+.3f}")
-            print("    strongest correctors: " + ", ".join(f"{n} {v:+.3f}" for n, v in a["strongest_correctors"]))
+            print("    strongest amplifiers: " + ", ".join(f"{n} {v:+.3f}" for n, v in a["strongest_carriers"]))
+            print("    strongest opposers:   " + ", ".join(f"{n} {v:+.3f}" for n, v in a["strongest_opposers"]))
             print("    by layer: " + " ".join(f"L{l}:{v:+.2f}" for l, v in a["by_layer"].items()))
         print(f"\n   {cell}: freezing (shift that arrives / P(opens with a refusal)), by push strength")
         strengths = sorted({r["strength"] for r in freeze if r["cell"] == cell})

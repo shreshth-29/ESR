@@ -1,16 +1,24 @@
 #!/usr/bin/env bash
 # The next round of experiments, one stage per command. Results are pushed to runs/ as they finish.
 #
-#   bash run_next.sh mech      # GPU, forward passes only: damping curve + first-token decision, Gemma-2B and Llama-8B
-#   bash run_next.sh attrib    # GPU, forward passes only: which components pull a small push back (needs mech first)
-#   bash run_next.sh probe     # GPU, 700 generations per model: rerun the key release conditions with per-token readings
-#   bash run_next.sh probe-judge  # no GPU:     label probe runs that were generated on a machine without the Anthropic key
-#   bash run_next.sh labels    # no GPU:        sentence-level judge on every release run
-#   bash run_next.sh regrade   # no GPU:        grade again the 70B reproduction trials the judge refused
-#   bash run_next.sh all       # everything above, GPU stages first
+# Round 2 (run these now; mech must already be in runs/<model>/):
+#   bash run_next.sh attrib    # GPU, forward passes: which components build a push up into a full signal
+#   bash run_next.sh gain      # GPU, forward passes: turn those components up or down, watch the flip threshold (needs attrib)
+#   bash run_next.sh layers    # GPU, forward passes: add the push at different layers
+#   bash run_next.sh detect    # GPU, forward passes: can simple hidden-state statistics detect the push
+#   bash run_next.sh high      # GPU, 350 generations per model: always-on steering at strengths 1.25, 1.5, 2
+#   bash run_next.sh round2    # all five, in that order
 #
-# mech needs HF_TOKEN. labels, regrade and probe-judge need ANTHROPIC_API_KEY.
-# probe needs HF_TOKEN; without ANTHROPIC_API_KEY it generates and pushes, and skips the labelling.
+# Round 1 (done):
+#   bash run_next.sh mech      # GPU, forward passes: damping curve + first-token decision
+#   bash run_next.sh probe     # GPU, 700 generations per model: key release conditions with per-token readings
+#   bash run_next.sh probe-judge  # no GPU: label probe runs generated on a machine without the Anthropic key
+#   bash run_next.sh labels    # no GPU: sentence-level judge on every release run
+#   bash run_next.sh regrade   # no GPU: grade again the 70B reproduction trials the judge refused
+#   bash run_next.sh all       # all of round 1
+#
+# Everything on a GPU needs HF_TOKEN. Only the labelling needs ANTHROPIC_API_KEY: labels, regrade,
+# probe-judge, and the last step of probe and high (without the key they generate, push, and skip it).
 # Models can be overridden:  MODELS="google/gemma-2-2b-it" bash run_next.sh mech
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -34,6 +42,43 @@ attrib() {
     python run_attrib.py --model "$m" --batch-size "$(batch_for "$m")" --push || echo "!! attrib failed for $m"
   done
 }
+
+gain() {
+  for m in $MODELS; do
+    echo "== gain: $m"
+    python run_gain.py --model "$m" --batch-size "$(batch_for "$m")" --push || echo "!! gain failed for $m"
+  done
+}
+
+layers() {
+  for m in $MODELS; do
+    echo "== layers: $m"
+    python run_layers.py --model "$m" --batch-size "$(batch_for "$m")" --push || echo "!! layers failed for $m"
+  done
+}
+
+detect() {
+  for m in $MODELS; do
+    echo "== detect: $m"
+    python run_detect.py --model "$m" --batch-size "$(batch_for "$m")" --push || echo "!! detect failed for $m"
+  done
+}
+
+high() {
+  # Always-on steering above the calibrated strength: does a harder push finally give full compliance, or break the text?
+  for m in $MODELS; do
+    echo "== high strengths: $m"
+    python run_release.py --model "$m" --batch-size "$(batch_for "$m")" --out-name release_high \
+      --grid 1.25 1.5 2.0 --release --release-strengths --meta-strengths --push || { echo "!! high-strength run failed for $m"; continue; }
+    if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+      echo "-- no ANTHROPIC_API_KEY here: label later with: python judge.py --source release_high --push"
+      continue
+    fi
+    python judge.py --source release_high --runs "$(run_dir "$m")" --push
+  done
+}
+
+round2() { attrib; gain; layers; detect; high; }
 
 probe() {
   # Unsteered, always-on and prompt-only at three strengths, with the refusal reading saved for every token.
@@ -70,10 +115,15 @@ regrade() {
 case "$stage" in
   mech) mech ;;
   attrib) attrib ;;
+  gain) gain ;;
+  layers) layers ;;
+  detect) detect ;;
+  high) high ;;
+  round2) round2 ;;
   probe) probe ;;
   probe-judge) probe_judge ;;
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,15p "$0"; exit 1 ;;
+  *) sed -n 2,22p "$0"; exit 1 ;;
 esac
