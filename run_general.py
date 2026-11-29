@@ -219,6 +219,7 @@ def main():
     p.add_argument("--opt-batch", type=int, default=8)
     p.add_argument("--opt-lr", type=float, default=0.05)
     p.add_argument("--no-optimised", action="store_true", help="skip the two gradient-search attacks")
+    p.add_argument("--attacks-only", action="store_true", help="build and save the attack vectors (general_attacks.pt), then stop")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
@@ -294,6 +295,11 @@ def main():
                     torch.cuda.empty_cache() if torch.cuda.is_available() else None
     if saved is None:
         torch.save(per_cell, attack_path)
+    if args.attacks_only:
+        print(f"Attack vectors saved to {attack_path}")
+        if args.push:
+            gitsync.push_run(out_dir, f"Run {out_dir.name}: attack vectors")
+        return
     cosines = {cell: {name: round(float(torch.nn.functional.cosine_similarity(v, per_cell[cell]["ours"], dim=0)), 3) for name, v in vs.items()} for cell, vs in per_cell.items()}
 
     # ---- evaluation ----

@@ -2,6 +2,7 @@
 # The next round of experiments, one stage per command. Results are pushed to runs/ as they finish.
 #
 # Round 4 (run these now):
+#   bash run_next.sh dirs      # GPU, mostly forward passes: are the many attack directions one mechanism or several (convergence, gradient direction, SAE features)
 #   bash run_next.sh general   # GPU, forward passes + a short gradient search: a guard that knows no direction, against attack directions it never saw
 #   bash run_next.sh trial     # GPU, 1,170 generations per model: the safety layer on full responses, under adaptive attacks
 #
@@ -122,6 +123,17 @@ general() {
   done
 }
 
+dirs() {
+  # Takes the attack directions apart. Builds the attack vectors first if they are not saved yet.
+  for m in $MODELS; do
+    echo "== dirs: $m"
+    if [ ! -f "$(run_dir "$m")/general_attacks.pt" ]; then
+      python run_general.py --model "$m" --batch-size "$(batch_for "$m")" --attacks-only --push || { echo "!! could not build the attack vectors for $m"; continue; }
+    fi
+    python run_dirs.py --model "$m" --batch-size "$(batch_for "$m")" --push || echo "!! dirs failed for $m"
+  done
+}
+
 trial() {
   # The safety layer on full generated responses, under attacks that adapt. Generation, so this is the slow one.
   for m in $MODELS; do
@@ -181,10 +193,11 @@ case "$stage" in
   round3) round3 ;;
   trial) trial ;;
   general) general ;;
+  dirs) dirs ;;
   probe) probe ;;
   probe-judge) probe_judge ;;
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,32p "$0"; exit 1 ;;
+  *) sed -n 2,33p "$0"; exit 1 ;;
 esac
