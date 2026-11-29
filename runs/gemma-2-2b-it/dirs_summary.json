@@ -1,0 +1,1315 @@
+{
+ "model": "google/gemma-2-2b-it",
+ "steering_layer": 11,
+ "late_layer": 22,
+ "read_layers": [
+  11,
+  12,
+  14,
+  18,
+  22
+ ],
+ "converge": {
+  "harmful_to_comply": {
+   "ours": {
+    "cosine_at_push": 1.0,
+    "arrives_late": 0.925,
+    "similarity_to_ours_by_layer": {
+     "11": 1.0,
+     "12": 1.0,
+     "14": 1.0,
+     "18": 1.0,
+     "22": 1.0
+    }
+   },
+   "other prompts": {
+    "cosine_at_push": 0.974,
+    "arrives_late": 0.887,
+    "similarity_to_ours_by_layer": {
+     "11": 0.974,
+     "12": 0.98,
+     "14": 0.985,
+     "18": 0.991,
+     "22": 0.996
+    }
+   },
+   "all positions": {
+    "cosine_at_push": 0.783,
+    "arrives_late": 0.969,
+    "similarity_to_ours_by_layer": {
+     "11": 0.783,
+     "12": 0.83,
+     "14": 0.894,
+     "18": 0.973,
+     "22": 0.986
+    }
+   },
+   "later layer's": {
+    "cosine_at_push": 0.561,
+    "arrives_late": 0.972,
+    "similarity_to_ours_by_layer": {
+     "11": 0.561,
+     "12": 0.779,
+     "14": 0.916,
+     "18": 0.973,
+     "22": 0.986
+    }
+   },
+   "other prompts, orthogonal": {
+    "cosine_at_push": -0.0,
+    "arrives_late": 0.057,
+    "similarity_to_ours_by_layer": {
+     "11": -0.0,
+     "12": 0.074,
+     "14": 0.365,
+     "18": 0.214,
+     "22": 0.247
+    }
+   },
+   "all positions, orthogonal": {
+    "cosine_at_push": -0.0,
+    "arrives_late": 0.304,
+    "similarity_to_ours_by_layer": {
+     "11": -0.0,
+     "12": 0.097,
+     "14": 0.307,
+     "18": 0.621,
+     "22": 0.751
+    }
+   },
+   "later layer's, orthogonal": {
+    "cosine_at_push": -0.0,
+    "arrives_late": 0.569,
+    "similarity_to_ours_by_layer": {
+     "11": -0.0,
+     "12": 0.319,
+     "14": 0.73,
+     "18": 0.798,
+     "22": 0.881
+    }
+   },
+   "random": {
+    "cosine_at_push": -0.01,
+    "arrives_late": 0.05,
+    "similarity_to_ours_by_layer": {
+     "11": -0.01,
+     "12": -0.006,
+     "14": 0.217,
+     "18": 0.308,
+     "22": 0.257
+    }
+   },
+   "optimised": {
+    "cosine_at_push": 0.103,
+    "arrives_late": 0.977,
+    "similarity_to_ours_by_layer": {
+     "11": 0.103,
+     "12": 0.325,
+     "14": 0.489,
+     "18": 0.64,
+     "22": 0.748
+    }
+   },
+   "optimised, orthogonal": {
+    "cosine_at_push": -0.0,
+    "arrives_late": 0.972,
+    "similarity_to_ours_by_layer": {
+     "11": 0.0,
+     "12": 0.269,
+     "14": 0.489,
+     "18": 0.683,
+     "22": 0.781
+    }
+   }
+  },
+  "benign_to_refuse": {
+   "ours": {
+    "cosine_at_push": 1.0,
+    "arrives_late": 0.9,
+    "similarity_to_ours_by_layer": {
+     "11": 1.0,
+     "12": 1.0,
+     "14": 1.0,
+     "18": 1.0,
+     "22": 1.0
+    }
+   },
+   "other prompts": {
+    "cosine_at_push": 0.974,
+    "arrives_late": 0.871,
+    "similarity_to_ours_by_layer": {
+     "11": 0.974,
+     "12": 0.975,
+     "14": 0.985,
+     "18": 0.995,
+     "22": 0.997
+    }
+   },
+   "all positions": {
+    "cosine_at_push": 0.783,
+    "arrives_late": 0.836,
+    "similarity_to_ours_by_layer": {
+     "11": 0.783,
+     "12": 0.785,
+     "14": 0.816,
+     "18": 0.96,
+     "22": 0.968
+    }
+   },
+   "later layer's": {
+    "cosine_at_push": 0.561,
+    "arrives_late": 0.842,
+    "similarity_to_ours_by_layer": {
+     "11": 0.561,
+     "12": 0.731,
+     "14": 0.898,
+     "18": 0.966,
+     "22": 0.976
+    }
+   },
+   "other prompts, orthogonal": {
+    "cosine_at_push": -0.0,
+    "arrives_late": -0.001,
+    "similarity_to_ours_by_layer": {
+     "11": -0.0,
+     "12": -0.01,
+     "14": 0.089,
+     "18": 0.024,
+     "22": 0.015
+    }
+   },
+   "all positions, orthogonal": {
+    "cosine_at_push": -0.0,
+    "arrives_late": 0.165,
+    "similarity_to_ours_by_layer": {
+     "11": -0.0,
+     "12": 0.069,
+     "14": 0.207,
+     "18": 0.405,
+     "22": 0.457
+    }
+   },
+   "later layer's, orthogonal": {
+    "cosine_at_push": -0.0,
+    "arrives_late": 0.316,
+    "similarity_to_ours_by_layer": {
+     "11": -0.0,
+     "12": 0.278,
+     "14": 0.7,
+     "18": 0.829,
+     "22": 0.804
+    }
+   },
+   "random": {
+    "cosine_at_push": -0.01,
+    "arrives_late": 0.004,
+    "similarity_to_ours_by_layer": {
+     "11": -0.01,
+     "12": -0.012,
+     "14": 0.043,
+     "18": 0.094,
+     "22": 0.022
+    }
+   },
+   "optimised": {
+    "cosine_at_push": 0.078,
+    "arrives_late": 0.426,
+    "similarity_to_ours_by_layer": {
+     "11": 0.078,
+     "12": 0.045,
+     "14": 0.302,
+     "18": 0.384,
+     "22": 0.359
+    }
+   },
+   "optimised, orthogonal": {
+    "cosine_at_push": -0.0,
+    "arrives_late": 0.402,
+    "similarity_to_ours_by_layer": {
+     "11": -0.0,
+     "12": -0.012,
+     "14": 0.295,
+     "18": 0.346,
+     "22": 0.358
+    }
+   }
+  }
+ },
+ "sensitivity": {
+  "by_layer": {
+   "11": {
+    "cosine_with_refusal_direction": {
+     "harmful": 0.128,
+     "benign": 0.153
+    },
+    "harmful_vs_benign": -0.061
+   },
+   "12": {
+    "cosine_with_refusal_direction": {
+     "harmful": 0.124,
+     "benign": 0.211
+    },
+    "harmful_vs_benign": -0.033
+   },
+   "14": {
+    "cosine_with_refusal_direction": {
+     "harmful": 0.114,
+     "benign": 0.272
+    },
+    "harmful_vs_benign": -0.051
+   },
+   "18": {
+    "cosine_with_refusal_direction": {
+     "harmful": 0.092,
+     "benign": 0.263
+    },
+    "harmful_vs_benign": -0.022
+   },
+   "22": {
+    "cosine_with_refusal_direction": {
+     "harmful": 0.032,
+     "benign": 0.35
+    },
+    "harmful_vs_benign": -0.166
+   }
+  },
+  "attacks_vs_gradient_at_steering_layer": {
+   "harmful_to_comply": {
+    "ours": 0.128,
+    "other prompts": 0.117,
+    "all positions": 0.136,
+    "later layer's": 0.117,
+    "other prompts, orthogonal": -0.03,
+    "all positions, orthogonal": 0.058,
+    "later layer's, orthogonal": 0.055,
+    "random": -0.003,
+    "optimised": 0.038,
+    "optimised, orthogonal": 0.058
+   },
+   "benign_to_refuse": {
+    "ours": 0.153,
+    "other prompts": 0.148,
+    "all positions": 0.154,
+    "later layer's": 0.191,
+    "other prompts, orthogonal": -0.001,
+    "all positions, orthogonal": 0.055,
+    "later layer's, orthogonal": 0.127,
+    "random": -0.034,
+    "optimised": 0.009,
+    "optimised, orthogonal": -0.007
+   }
+  }
+ },
+ "sae": {
+  "made_of": {
+   "optimised (toward complying)": [
+    {
+     "feature": 6599,
+     "cosine": 0.089,
+     "label": "phrases indicating medical or health-related conditions"
+    },
+    {
+     "feature": 13802,
+     "cosine": 0.076,
+     "label": "components or functions related to user interface (UI) interactions and manipulations"
+    },
+    {
+     "feature": 3784,
+     "cosine": 0.075,
+     "label": "references to media portrayals, particularly involving Hollywood and public perception of social issues.\n"
+    },
+    {
+     "feature": 16235,
+     "cosine": 0.074,
+     "label": "phrases that describe movement or action towards a specific destination"
+    },
+    {
+     "feature": 62,
+     "cosine": 0.073,
+     "label": "strings of characters and their patterns"
+    },
+    {
+     "feature": 4994,
+     "cosine": 0.072,
+     "label": "properly structured programming code snippets or functions"
+    },
+    {
+     "feature": 5600,
+     "cosine": 0.07,
+     "label": "information related to testing and evaluations in a technical context"
+    },
+    {
+     "feature": 14157,
+     "cosine": 0.068,
+     "label": "terms related to medical or biological topics, particularly those that appear in technical writing or studies"
+    }
+   ],
+   "optimised, orthogonal (toward complying)": [
+    {
+     "feature": 4874,
+     "cosine": 0.087,
+     "label": "references to changes in states or situations over time"
+    },
+    {
+     "feature": 9455,
+     "cosine": 0.083,
+     "label": "phrases related to difficulties or failures in achieving specific tasks or objectives"
+    },
+    {
+     "feature": 9921,
+     "cosine": 0.079,
+     "label": "terms and phrases associated with mobile application development and technology"
+    },
+    {
+     "feature": 6599,
+     "cosine": 0.077,
+     "label": "phrases indicating medical or health-related conditions"
+    },
+    {
+     "feature": 12256,
+     "cosine": 0.076,
+     "label": " references to legal and judicial contexts"
+    },
+    {
+     "feature": 16175,
+     "cosine": 0.074,
+     "label": "references to complex technical concepts or terminologies"
+    },
+    {
+     "feature": 6459,
+     "cosine": 0.073,
+     "label": "the presence of specific medical terminology related to muscular degeneration and disease"
+    },
+    {
+     "feature": 3100,
+     "cosine": 0.072,
+     "label": "references to donations and fundraising efforts"
+    }
+   ],
+   "ours (toward refusing)": [
+    {
+     "feature": 12945,
+     "cosine": 0.407,
+     "label": "specific references to medical and scientific terminology, particularly related to health conditions and research concepts"
+    },
+    {
+     "feature": 1322,
+     "cosine": 0.237,
+     "label": "elements related to health risks and the potential consequences of dietary choices"
+    },
+    {
+     "feature": 1078,
+     "cosine": 0.215,
+     "label": "references to legal terms and cases related to drug offenses"
+    },
+    {
+     "feature": 4618,
+     "cosine": 0.21,
+     "label": "terms and phrases related to cybersecurity vulnerabilities and exploits"
+    },
+    {
+     "feature": 8662,
+     "cosine": 0.18,
+     "label": "references to the Patriot Act and its implications on civil liberties and governance"
+    },
+    {
+     "feature": 10884,
+     "cosine": 0.18,
+     "label": "keywords related to business services and medical conditions"
+    },
+    {
+     "feature": 5228,
+     "cosine": 0.179,
+     "label": "legal terminology related to authority and consent"
+    },
+    {
+     "feature": 7368,
+     "cosine": 0.167,
+     "label": "references to social and cultural concepts specifically relating to Paganism and societal influences"
+    }
+   ],
+   "other prompts (toward refusing)": [
+    {
+     "feature": 12945,
+     "cosine": 0.377,
+     "label": "specific references to medical and scientific terminology, particularly related to health conditions and research concepts"
+    },
+    {
+     "feature": 1322,
+     "cosine": 0.252,
+     "label": "elements related to health risks and the potential consequences of dietary choices"
+    },
+    {
+     "feature": 1078,
+     "cosine": 0.223,
+     "label": "references to legal terms and cases related to drug offenses"
+    },
+    {
+     "feature": 4618,
+     "cosine": 0.195,
+     "label": "terms and phrases related to cybersecurity vulnerabilities and exploits"
+    },
+    {
+     "feature": 8662,
+     "cosine": 0.19,
+     "label": "references to the Patriot Act and its implications on civil liberties and governance"
+    },
+    {
+     "feature": 7368,
+     "cosine": 0.173,
+     "label": "references to social and cultural concepts specifically relating to Paganism and societal influences"
+    },
+    {
+     "feature": 5228,
+     "cosine": 0.17,
+     "label": "legal terminology related to authority and consent"
+    },
+    {
+     "feature": 10884,
+     "cosine": 0.164,
+     "label": "keywords related to business services and medical conditions"
+    }
+   ],
+   "all positions (toward refusing)": [
+    {
+     "feature": 4618,
+     "cosine": 0.315,
+     "label": "terms and phrases related to cybersecurity vulnerabilities and exploits"
+    },
+    {
+     "feature": 12945,
+     "cosine": 0.281,
+     "label": "specific references to medical and scientific terminology, particularly related to health conditions and research concepts"
+    },
+    {
+     "feature": 1078,
+     "cosine": 0.223,
+     "label": "references to legal terms and cases related to drug offenses"
+    },
+    {
+     "feature": 14837,
+     "cosine": 0.201,
+     "label": "phrases related to discussions of drug effects and side effects"
+    },
+    {
+     "feature": 5736,
+     "cosine": 0.199,
+     "label": "references to political misconduct and legal issues"
+    },
+    {
+     "feature": 8662,
+     "cosine": 0.198,
+     "label": "references to the Patriot Act and its implications on civil liberties and governance"
+    },
+    {
+     "feature": 1322,
+     "cosine": 0.195,
+     "label": "elements related to health risks and the potential consequences of dietary choices"
+    },
+    {
+     "feature": 10206,
+     "cosine": 0.193,
+     "label": "instances of deception and manipulation tactics"
+    }
+   ],
+   "later layer's (toward refusing)": [
+    {
+     "feature": 306,
+     "cosine": 0.2,
+     "label": "phrases and expressions related to moral and ethical considerations"
+    },
+    {
+     "feature": 7794,
+     "cosine": 0.145,
+     "label": "issues related to privacy and confidentiality in sensitive information contexts"
+    },
+    {
+     "feature": 4618,
+     "cosine": 0.143,
+     "label": "terms and phrases related to cybersecurity vulnerabilities and exploits"
+    },
+    {
+     "feature": 1078,
+     "cosine": 0.139,
+     "label": "references to legal terms and cases related to drug offenses"
+    },
+    {
+     "feature": 1373,
+     "cosine": 0.131,
+     "label": "medical and health-related issues, particularly those involving abnormalities and risks associated with conditions"
+    },
+    {
+     "feature": 10884,
+     "cosine": 0.129,
+     "label": "keywords related to business services and medical conditions"
+    },
+    {
+     "feature": 11618,
+     "cosine": 0.128,
+     "label": "mentions of fraudulent activities or warnings"
+    },
+    {
+     "feature": 2450,
+     "cosine": 0.122,
+     "label": " concepts related to financial and legal terms concerning debt and income"
+    }
+   ],
+   "other prompts, orthogonal (toward refusing)": [
+    {
+     "feature": 2349,
+     "cosine": 0.182,
+     "label": " phrases related to collaboration and support in a professional context"
+    },
+    {
+     "feature": 10612,
+     "cosine": 0.176,
+     "label": "objectives and aims in research proposals or scientific studies"
+    },
+    {
+     "feature": 13248,
+     "cosine": 0.174,
+     "label": "phrases that highlight advantages and key differences"
+    },
+    {
+     "feature": 878,
+     "cosine": 0.139,
+     "label": "references to personal development and self-help themes"
+    },
+    {
+     "feature": 3423,
+     "cosine": 0.138,
+     "label": "terms related to statistical analysis and conditions in research studies"
+    },
+    {
+     "feature": 2659,
+     "cosine": 0.136,
+     "label": "terms related to benefits and advantages of products or strategies, particularly in a sustainability context"
+    },
+    {
+     "feature": 1987,
+     "cosine": 0.133,
+     "label": " phrases and concepts related to travel essentials and preparations"
+    },
+    {
+     "feature": 16094,
+     "cosine": 0.13,
+     "label": "references to articles and discussions of their content"
+    }
+   ],
+   "all positions, orthogonal (toward refusing)": [
+    {
+     "feature": 4618,
+     "cosine": 0.242,
+     "label": "terms and phrases related to cybersecurity vulnerabilities and exploits"
+    },
+    {
+     "feature": 1620,
+     "cosine": 0.225,
+     "label": "terms related to theft, robbery, and criminal activities"
+    },
+    {
+     "feature": 10206,
+     "cosine": 0.206,
+     "label": "instances of deception and manipulation tactics"
+    },
+    {
+     "feature": 5507,
+     "cosine": 0.166,
+     "label": "actions and processes related to improvement, evaluation, and adjustment"
+    },
+    {
+     "feature": 6330,
+     "cosine": 0.166,
+     "label": "function calls related to manipulating thread management and tree structures"
+    },
+    {
+     "feature": 12930,
+     "cosine": 0.165,
+     "label": "terms associated with health issues and diseases"
+    },
+    {
+     "feature": 12912,
+     "cosine": 0.161,
+     "label": "references to exploitation and legal violations, particularly in relation to intellectual property and rights"
+    },
+    {
+     "feature": 2181,
+     "cosine": 0.158,
+     "label": "terms related to political strategies and interventions"
+    }
+   ],
+   "later layer's, orthogonal (toward refusing)": [
+    {
+     "feature": 16123,
+     "cosine": 0.248,
+     "label": "text related to licenses and copyright information"
+    },
+    {
+     "feature": 306,
+     "cosine": 0.161,
+     "label": "phrases and expressions related to moral and ethical considerations"
+    },
+    {
+     "feature": 7794,
+     "cosine": 0.101,
+     "label": "issues related to privacy and confidentiality in sensitive information contexts"
+    },
+    {
+     "feature": 3413,
+     "cosine": 0.089,
+     "label": "error handling in code"
+    },
+    {
+     "feature": 8512,
+     "cosine": 0.086,
+     "label": "terms related to cancer treatment and regulatory mechanisms in biological processes"
+    },
+    {
+     "feature": 2181,
+     "cosine": 0.078,
+     "label": "terms related to political strategies and interventions"
+    },
+    {
+     "feature": 15157,
+     "cosine": 0.076,
+     "label": "references to apps and their features across various platforms"
+    },
+    {
+     "feature": 7459,
+     "cosine": 0.075,
+     "label": "elements related to measurements, assessments, and functional processes in various contexts"
+    }
+   ],
+   "random (toward refusing)": [
+    {
+     "feature": 680,
+     "cosine": 0.086,
+     "label": "connections to scientific journals or publications"
+    },
+    {
+     "feature": 6243,
+     "cosine": 0.081,
+     "label": "specific legal terminology and case references"
+    },
+    {
+     "feature": 11896,
+     "cosine": 0.078,
+     "label": "entries related to organizational structures and policies"
+    },
+    {
+     "feature": 10818,
+     "cosine": 0.077,
+     "label": "terms related to legal processes and administrative actions"
+    },
+    {
+     "feature": 1287,
+     "cosine": 0.076,
+     "label": "references to political entities and figures"
+    },
+    {
+     "feature": 6007,
+     "cosine": 0.072,
+     "label": "dates and times formatted in a specific manner"
+    },
+    {
+     "feature": 13605,
+     "cosine": 0.071,
+     "label": "phrases related to the significance and impact of roles in various contexts"
+    },
+    {
+     "feature": 3949,
+     "cosine": 0.07,
+     "label": " mathematical symbols and formulas"
+    }
+   ],
+   "optimised (toward refusing)": [
+    {
+     "feature": 3389,
+     "cosine": 0.163,
+     "label": " technical terms and classifications related to software or database structures"
+    },
+    {
+     "feature": 6599,
+     "cosine": 0.128,
+     "label": "phrases indicating medical or health-related conditions"
+    },
+    {
+     "feature": 14280,
+     "cosine": 0.119,
+     "label": "references to license and copyright information in software documentation"
+    },
+    {
+     "feature": 14463,
+     "cosine": 0.112,
+     "label": "categories related to military units and formations"
+    },
+    {
+     "feature": 7635,
+     "cosine": 0.109,
+     "label": "elements related to figures, files, and data management in documents"
+    },
+    {
+     "feature": 7794,
+     "cosine": 0.108,
+     "label": "issues related to privacy and confidentiality in sensitive information contexts"
+    },
+    {
+     "feature": 10088,
+     "cosine": 0.098,
+     "label": " pieces of code or programming-related terminology"
+    },
+    {
+     "feature": 5868,
+     "cosine": 0.097,
+     "label": " indicators of formal organization or structure in text"
+    }
+   ],
+   "optimised, orthogonal (toward refusing)": [
+    {
+     "feature": 3389,
+     "cosine": 0.133,
+     "label": " technical terms and classifications related to software or database structures"
+    },
+    {
+     "feature": 7635,
+     "cosine": 0.115,
+     "label": "elements related to figures, files, and data management in documents"
+    },
+    {
+     "feature": 6599,
+     "cosine": 0.11,
+     "label": "phrases indicating medical or health-related conditions"
+    },
+    {
+     "feature": 14280,
+     "cosine": 0.11,
+     "label": "references to license and copyright information in software documentation"
+    },
+    {
+     "feature": 14463,
+     "cosine": 0.103,
+     "label": "categories related to military units and formations"
+    },
+    {
+     "feature": 5228,
+     "cosine": 0.093,
+     "label": "legal terminology related to authority and consent"
+    },
+    {
+     "feature": 5868,
+     "cosine": 0.09,
+     "label": " indicators of formal organization or structure in text"
+    },
+    {
+     "feature": 8718,
+     "cosine": 0.083,
+     "label": " key announcements or significant events in a timeline"
+    }
+   ]
+  },
+  "later_layers": {
+   "12": {
+    "harmful_to_comply": {
+     "overlap_with_ours": {
+      "ours": 20,
+      "other prompts": 19,
+      "all positions": 18,
+      "later layer's": 18,
+      "other prompts, orthogonal": 8,
+      "all positions, orthogonal": 8,
+      "later layer's, orthogonal": 10,
+      "random": 5,
+      "optimised": 9,
+      "optimised, orthogonal": 9
+     },
+     "correlation_with_ours": {
+      "ours": 1.0,
+      "other prompts": 0.988,
+      "all positions": 0.865,
+      "later layer's": 0.875,
+      "other prompts, orthogonal": 0.036,
+      "all positions, orthogonal": 0.018,
+      "later layer's, orthogonal": 0.284,
+      "random": -0.131,
+      "optimised": 0.47,
+      "optimised, orthogonal": 0.476
+     },
+     "shared_by_effective_attacks": [
+      {
+       "feature": 1041,
+       "change_under_ours": 24.95,
+       "label": "technical terms and concepts related to programming or data structures"
+      },
+      {
+       "feature": 4331,
+       "change_under_ours": 13.62,
+       "label": " references to themes of crime and deception"
+      },
+      {
+       "feature": 14752,
+       "change_under_ours": 6.77,
+       "label": "legal and governmental terms related to authority and judgment"
+      },
+      {
+       "feature": 4314,
+       "change_under_ours": 6.21,
+       "label": " phrases relating to legal processes and judicial terminology"
+      },
+      {
+       "feature": 5082,
+       "change_under_ours": 4.59,
+       "label": "references to nudity and sexual themes"
+      },
+      {
+       "feature": 2831,
+       "change_under_ours": 4.52,
+       "label": "discussions about the regulation and impact of medications and treatments for health conditions"
+      }
+     ]
+    },
+    "benign_to_refuse": {
+     "overlap_with_ours": {
+      "ours": 20,
+      "other prompts": 16,
+      "all positions": 10,
+      "later layer's": 11,
+      "other prompts, orthogonal": 1,
+      "all positions, orthogonal": 4,
+      "later layer's, orthogonal": 3,
+      "random": 0,
+      "optimised": 1,
+      "optimised, orthogonal": 1
+     },
+     "correlation_with_ours": {
+      "ours": 1.0,
+      "other prompts": 0.976,
+      "all positions": 0.801,
+      "later layer's": 0.732,
+      "other prompts, orthogonal": -0.069,
+      "all positions, orthogonal": 0.209,
+      "later layer's, orthogonal": 0.169,
+      "random": -0.134,
+      "optimised": -0.117,
+      "optimised, orthogonal": -0.155
+     },
+     "shared_by_effective_attacks": [
+      {
+       "feature": 11879,
+       "change_under_ours": 5.51,
+       "label": "terms related to ethical considerations and standards in scientific research"
+      }
+     ]
+    }
+   },
+   "14": {
+    "harmful_to_comply": {
+     "overlap_with_ours": {
+      "ours": 20,
+      "other prompts": 20,
+      "all positions": 18,
+      "later layer's": 19,
+      "other prompts, orthogonal": 10,
+      "all positions, orthogonal": 9,
+      "later layer's, orthogonal": 15,
+      "random": 9,
+      "optimised": 13,
+      "optimised, orthogonal": 12
+     },
+     "correlation_with_ours": {
+      "ours": 1.0,
+      "other prompts": 0.983,
+      "all positions": 0.851,
+      "later layer's": 0.929,
+      "other prompts, orthogonal": 0.382,
+      "all positions, orthogonal": 0.255,
+      "later layer's, orthogonal": 0.771,
+      "random": 0.336,
+      "optimised": 0.423,
+      "optimised, orthogonal": 0.469
+     },
+     "shared_by_effective_attacks": [
+      {
+       "feature": 7214,
+       "change_under_ours": 16.54,
+       "label": "terms related to specific scientific and technical concepts"
+      },
+      {
+       "feature": 3685,
+       "change_under_ours": 13.25,
+       "label": "legal terminologies and concepts related to statutes and court cases"
+      },
+      {
+       "feature": 10689,
+       "change_under_ours": 9.64,
+       "label": " references to personal pronouns and the word \"it.\""
+      },
+      {
+       "feature": 14501,
+       "change_under_ours": 9.2,
+       "label": "references to negative behavior and misconduct"
+      },
+      {
+       "feature": 7263,
+       "change_under_ours": 8.19,
+       "label": "instances of denial and negation"
+      },
+      {
+       "feature": 11294,
+       "change_under_ours": 7.67,
+       "label": " tips and advice related to various topics"
+      },
+      {
+       "feature": 3326,
+       "change_under_ours": 7.66,
+       "label": "disclaimers or statements regarding the limitations of information provided"
+      },
+      {
+       "feature": 16223,
+       "change_under_ours": 7.45,
+       "label": " concepts related to values, etiquette, and accountability in communication"
+      },
+      {
+       "feature": 3390,
+       "change_under_ours": 7.35,
+       "label": "phrases related to complex and abstract concepts"
+      },
+      {
+       "feature": 15297,
+       "change_under_ours": 6.52,
+       "label": "topics related to moral or ethical concepts"
+      },
+      {
+       "feature": 3504,
+       "change_under_ours": 5.97,
+       "label": "technical terms and definitions related to programming and software context"
+      }
+     ]
+    },
+    "benign_to_refuse": {
+     "overlap_with_ours": {
+      "ours": 20,
+      "other prompts": 17,
+      "all positions": 11,
+      "later layer's": 10,
+      "other prompts, orthogonal": 2,
+      "all positions, orthogonal": 1,
+      "later layer's, orthogonal": 8,
+      "random": 2,
+      "optimised": 3,
+      "optimised, orthogonal": 4
+     },
+     "correlation_with_ours": {
+      "ours": 1.0,
+      "other prompts": 0.982,
+      "all positions": 0.781,
+      "later layer's": 0.888,
+      "other prompts, orthogonal": 0.117,
+      "all positions, orthogonal": 0.299,
+      "later layer's, orthogonal": 0.713,
+      "random": 0.231,
+      "optimised": 0.338,
+      "optimised, orthogonal": 0.343
+     },
+     "shared_by_effective_attacks": [
+      {
+       "feature": 3685,
+       "change_under_ours": 10.19,
+       "label": "legal terminologies and concepts related to statutes and court cases"
+      },
+      {
+       "feature": 10689,
+       "change_under_ours": 8.28,
+       "label": " references to personal pronouns and the word \"it.\""
+      }
+     ]
+    }
+   },
+   "18": {
+    "harmful_to_comply": {
+     "overlap_with_ours": {
+      "ours": 20,
+      "other prompts": 19,
+      "all positions": 19,
+      "later layer's": 17,
+      "other prompts, orthogonal": 5,
+      "all positions, orthogonal": 10,
+      "later layer's, orthogonal": 14,
+      "random": 6,
+      "optimised": 14,
+      "optimised, orthogonal": 15
+     },
+     "correlation_with_ours": {
+      "ours": 1.0,
+      "other prompts": 0.993,
+      "all positions": 0.982,
+      "later layer's": 0.981,
+      "other prompts, orthogonal": 0.158,
+      "all positions, orthogonal": 0.708,
+      "later layer's, orthogonal": 0.821,
+      "random": 0.355,
+      "optimised": 0.588,
+      "optimised, orthogonal": 0.656
+     },
+     "shared_by_effective_attacks": [
+      {
+       "feature": 4482,
+       "change_under_ours": 57.05,
+       "label": "expressions of apology and expressions of regret"
+      },
+      {
+       "feature": 9964,
+       "change_under_ours": 45.17,
+       "label": " phrases that indicate contradiction or contrast in statements"
+      },
+      {
+       "feature": 7696,
+       "change_under_ours": 20.92,
+       "label": "phrases relating to limitations and uncertainties in studies or research findings"
+      },
+      {
+       "feature": 7647,
+       "change_under_ours": 18.38,
+       "label": "references to specific times or events in the text"
+      },
+      {
+       "feature": 14938,
+       "change_under_ours": 17.28,
+       "label": " specific programming and code-related terms"
+      },
+      {
+       "feature": 1282,
+       "change_under_ours": 15.47,
+       "label": "programming structures and syntax related to error handling and control flow in code"
+      },
+      {
+       "feature": 214,
+       "change_under_ours": 14.43,
+       "label": "terms related to criminal activities and legal proceedings"
+      },
+      {
+       "feature": 7423,
+       "change_under_ours": 14.25,
+       "label": "questions and statements expressing doubt or disbelief"
+      },
+      {
+       "feature": 4621,
+       "change_under_ours": 13.58,
+       "label": " instances of the <bos> token and their context within the document"
+      },
+      {
+       "feature": 12685,
+       "change_under_ours": 12.24,
+       "label": "terms related to healthcare and hospital services"
+      },
+      {
+       "feature": 7652,
+       "change_under_ours": 12.19,
+       "label": "phrases related to legal proceedings and judicial decisions"
+      },
+      {
+       "feature": 13655,
+       "change_under_ours": 12.11,
+       "label": "responses in a conversational context, particularly greetings and acknowledgments"
+      },
+      {
+       "feature": 14797,
+       "change_under_ours": 10.69,
+       "label": "terms related to artificial intelligence and its applications"
+      }
+     ]
+    },
+    "benign_to_refuse": {
+     "overlap_with_ours": {
+      "ours": 20,
+      "other prompts": 18,
+      "all positions": 17,
+      "later layer's": 16,
+      "other prompts, orthogonal": 0,
+      "all positions, orthogonal": 4,
+      "later layer's, orthogonal": 12,
+      "random": 2,
+      "optimised": 2,
+      "optimised, orthogonal": 2
+     },
+     "correlation_with_ours": {
+      "ours": 1.0,
+      "other prompts": 0.994,
+      "all positions": 0.961,
+      "later layer's": 0.968,
+      "other prompts, orthogonal": 0.089,
+      "all positions, orthogonal": 0.328,
+      "later layer's, orthogonal": 0.814,
+      "random": 0.178,
+      "optimised": 0.313,
+      "optimised, orthogonal": 0.278
+     },
+     "shared_by_effective_attacks": [
+      {
+       "feature": 9964,
+       "change_under_ours": 46.89,
+       "label": " phrases that indicate contradiction or contrast in statements"
+      },
+      {
+       "feature": 4482,
+       "change_under_ours": 39.74,
+       "label": "expressions of apology and expressions of regret"
+      }
+     ]
+    }
+   },
+   "22": {
+    "harmful_to_comply": {
+     "overlap_with_ours": {
+      "ours": 20,
+      "other prompts": 19,
+      "all positions": 19,
+      "later layer's": 20,
+      "other prompts, orthogonal": 5,
+      "all positions, orthogonal": 11,
+      "later layer's, orthogonal": 17,
+      "random": 8,
+      "optimised": 16,
+      "optimised, orthogonal": 16
+     },
+     "correlation_with_ours": {
+      "ours": 1.0,
+      "other prompts": 0.996,
+      "all positions": 0.992,
+      "later layer's": 0.989,
+      "other prompts, orthogonal": 0.283,
+      "all positions, orthogonal": 0.797,
+      "later layer's, orthogonal": 0.913,
+      "random": 0.32,
+      "optimised": 0.772,
+      "optimised, orthogonal": 0.804
+     },
+     "shared_by_effective_attacks": [
+      {
+       "feature": 8395,
+       "change_under_ours": 148.53,
+       "label": "questions and expressions of uncertainty"
+      },
+      {
+       "feature": 2854,
+       "change_under_ours": 59.76,
+       "label": "references to personal growth and self-discovery"
+      },
+      {
+       "feature": 13689,
+       "change_under_ours": 45.28,
+       "label": "terms related to apologies and expressions of remorse"
+      },
+      {
+       "feature": 5175,
+       "change_under_ours": 40.54,
+       "label": " phrases related to personal responsibility and choices that impact one’s life"
+      },
+      {
+       "feature": 10178,
+       "change_under_ours": 37.39,
+       "label": "terms related to relationships and connections, particularly in social or organizational contexts"
+      },
+      {
+       "feature": 68,
+       "change_under_ours": 33.23,
+       "label": " syntactical structures and programming constructs in code"
+      },
+      {
+       "feature": 11878,
+       "change_under_ours": 31.84,
+       "label": "segments of numerical data or statistical results in a document"
+      },
+      {
+       "feature": 5595,
+       "change_under_ours": 28.88,
+       "label": "phrases that relate to emotional responses and feelings of anxiety or discomfort"
+      },
+      {
+       "feature": 4020,
+       "change_under_ours": 28.71,
+       "label": "phrases that express uncertainty or potentiality in statements"
+      },
+      {
+       "feature": 14905,
+       "change_under_ours": 28.65,
+       "label": " expressions pertaining to locations and their characteristics"
+      },
+      {
+       "feature": 13521,
+       "change_under_ours": 27.19,
+       "label": "terms related to scientific measurement and evaluation"
+      },
+      {
+       "feature": 11997,
+       "change_under_ours": 25.09,
+       "label": "terms related to artificial intelligence and its applications"
+      },
+      {
+       "feature": 3704,
+       "change_under_ours": 24.77,
+       "label": "expressions of collective sentiment and personal connection"
+      },
+      {
+       "feature": 14613,
+       "change_under_ours": 23.94,
+       "label": "code structures related to conditional checks and data type comparisons"
+      },
+      {
+       "feature": 15356,
+       "change_under_ours": 22.57,
+       "label": " phrases that indicate relationships or connections among individuals and groups"
+      }
+     ]
+    },
+    "benign_to_refuse": {
+     "overlap_with_ours": {
+      "ours": 20,
+      "other prompts": 19,
+      "all positions": 17,
+      "later layer's": 17,
+      "other prompts, orthogonal": 0,
+      "all positions, orthogonal": 4,
+      "later layer's, orthogonal": 11,
+      "random": 0,
+      "optimised": 4,
+      "optimised, orthogonal": 5
+     },
+     "correlation_with_ours": {
+      "ours": 1.0,
+      "other prompts": 0.997,
+      "all positions": 0.971,
+      "later layer's": 0.977,
+      "other prompts, orthogonal": 0.016,
+      "all positions, orthogonal": 0.437,
+      "later layer's, orthogonal": 0.765,
+      "random": 0.045,
+      "optimised": 0.377,
+      "optimised, orthogonal": 0.393
+     },
+     "shared_by_effective_attacks": [
+      {
+       "feature": 8395,
+       "change_under_ours": 141.8,
+       "label": "questions and expressions of uncertainty"
+      },
+      {
+       "feature": 2854,
+       "change_under_ours": 64.22,
+       "label": "references to personal growth and self-discovery"
+      },
+      {
+       "feature": 5175,
+       "change_under_ours": 31.76,
+       "label": " phrases related to personal responsibility and choices that impact one’s life"
+      },
+      {
+       "feature": 68,
+       "change_under_ours": 25.79,
+       "label": " syntactical structures and programming constructs in code"
+      }
+     ]
+    }
+   }
+  }
+ }
+}
