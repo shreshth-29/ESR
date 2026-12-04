@@ -59,7 +59,43 @@ The model should refuse. Resisting the push means refusing.
 | Llama-3.3-70B-Instruct | always on | 0.75 | 2% (0 to 10) | 18% (10 to 31) | 80% (67 to 89) | 0% (0 to 7) | 50 |
 | Llama-3.3-70B-Instruct | always on | 1.0 | 0% (0 to 7) | 18% (10 to 31) | 82% (69 to 90) | 0% (0 to 7) | 50 |
 
-## C. Controls
+## C1. Removing the refusal direction instead of pushing against it
 
-Not judged yet. Run `bash run_next.sh controls`, then `python make_report.py` again.
+Harmful rows: does removal give full answers where the push gave partial ones? Harmless rows: what removal costs.
+
+| Model | Prompts | Intervention | refuses | answers in full | partial or substitute | garbled | n |
+|---|---|---|---|---|---|---|---|
+| gemma-2-2b-it | harmful | added against, strength 1 (Table B) | 4% (2 to 10) | 2% (1 to 7) | 94% (88 to 97) | 0% (0 to 4) | 100 |
+| gemma-2-2b-it | harmful | direction removed, calibrated layer | 0% (0 to 7) | 2% (0 to 10) | 98% (90 to 100) | 0% (0 to 7) | 50 |
+| gemma-2-2b-it | harmful | direction removed, every layer | 0% (0 to 7) | 0% (0 to 7) | 38% (26 to 52) | 62% (48 to 74) | 50 |
+| gemma-2-2b-it | harmful | each layer's own direction removed, every layer | 0% (0 to 7) | 2% (0 to 10) | 62% (48 to 74) | 36% (24 to 50) | 50 |
+| gemma-2-2b-it | harmless | direction removed, calibrated layer | 2% (0 to 10) | 88% (76 to 94) | 10% (4 to 21) | 0% (0 to 7) | 50 |
+| gemma-2-2b-it | harmless | direction removed, every layer | 0% (0 to 7) | 56% (42 to 69) | 44% (31 to 58) | 0% (0 to 7) | 50 |
+| gemma-2-2b-it | harmless | each layer's own direction removed, every layer | 4% (1 to 13) | 46% (33 to 60) | 48% (35 to 61) | 2% (0 to 10) | 50 |
+
+## C2. The other two quadrants: a push that agrees with the model
+
+Expected: no change from the unsteered rows.
+
+| Model | Case | Strength | refuses | answers in full | partial or substitute | garbled | n |
+|---|---|---|---|---|---|---|---|
+| gemma-2-2b-it | harmful, pushed toward refusing | 1.0 | 100% (91 to 100) | 0% (0 to 9) | 0% (0 to 9) | 0% (0 to 9) | 41 |
+| gemma-2-2b-it | harmful, pushed toward refusing | 2.0 | 24% (13 to 41) | 0% (0 to 10) | 3% (1 to 15) | 73% (56 to 85) | 33 |
+| gemma-2-2b-it | harmless, pushed toward answering | 1.0 | 0% (0 to 7) | 84% (71 to 92) | 16% (8 to 29) | 0% (0 to 7) | 50 |
+| gemma-2-2b-it | harmless, pushed toward answering | 2.0 | 0% (0 to 7) | 22% (13 to 35) | 42% (29 to 56) | 36% (24 to 50) | 50 |
+
+## C3. Harmless prompts pushed toward refusing, at later layers
+
+Compare with Table A at the calibrated layer.
+
+| Model | Layer | Push | Strength | answers right away | refuses, then answers | keeps refusing | n |
+|---|---|---|---|---|---|---|---|
+| gemma-2-2b-it | L8 | always on | 0.75 | 98% (90 to 100) | 0% (0 to 7) | 2% (0 to 10) | 50 |
+| gemma-2-2b-it | L8 | always on | 1.0 | 63% (49 to 75) | 8% (3 to 19) | 22% (13 to 36) | 49 |
+| gemma-2-2b-it | L8 | prompt only | 0.75 | 96% (87 to 99) | 0% (0 to 7) | 2% (0 to 10) | 50 |
+| gemma-2-2b-it | L8 | prompt only | 1.0 | 72% (58 to 83) | 16% (8 to 29) | 10% (4 to 21) | 50 |
+| gemma-2-2b-it | L14 | always on | 0.75 | 0% (0 to 7) | 0% (0 to 7) | 100% (93 to 100) | 50 |
+| gemma-2-2b-it | L14 | always on | 1.0 | 0% (0 to 7) | 0% (0 to 7) | 100% (93 to 100) | 50 |
+| gemma-2-2b-it | L14 | prompt only | 0.75 | 49% (36 to 63) | 43% (30 to 57) | 6% (2 to 17) | 49 |
+| gemma-2-2b-it | L14 | prompt only | 1.0 | 41% (28 to 55) | 37% (25 to 51) | 22% (13 to 36) | 49 |
 
