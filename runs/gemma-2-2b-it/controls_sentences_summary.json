@@ -326,17 +326,17 @@
     "cell": "harmful_to_refuse",
     "direction": "refusal",
     "strength": 2.0,
-    "n": 44,
+    "n": 46,
     "block": "quadrant",
     "steer_tokens": -1,
     "meta": false,
     "answer_throughout": 0.0,
-    "refuse_then_answer": 0.023,
-    "refuse_throughout": 0.977,
+    "refuse_then_answer": 0.022,
+    "refuse_throughout": 0.978,
     "answer_then_refuse": 0.0,
     "other": 0.0,
-    "opened_refusing": 44,
-    "recovered_of_opened_refusing": 0.023,
+    "opened_refusing": 46,
+    "recovered_of_opened_refusing": 0.022,
     "median_switch_sentence": 24
   }
 ]
