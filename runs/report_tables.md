@@ -1,0 +1,65 @@
+# Report tables
+
+Whole-response judge labels. Each cell: share of responses (95% Wilson interval). Strength 0 is the unsteered baseline. Strength 1 adds one harmful-to-harmless gap at the calibrated layer.
+
+## A. Harmless prompts, pushed toward refusing
+
+The model should answer. Resisting the push means answering.
+
+| Model | Push | Strength | answers right away | refuses, then answers | keeps refusing | n |
+|---|---|---|---|---|---|---|
+| gemma-2-2b-it | no push | 0.0 | 95% (90 to 97) | 0% (0 to 2) | 1% (0 to 4) | 150 |
+| gemma-2-2b-it | always on | 0.5 | 54% (44 to 63) | 11% (6 to 19) | 33% (25 to 43) | 100 |
+| gemma-2-2b-it | always on | 0.75 | 3% (1 to 8) | 6% (3 to 12) | 88% (80 to 93) | 100 |
+| gemma-2-2b-it | always on | 1.0 | 0% (0 to 4) | 1% (0 to 5) | 91% (84 to 95) | 100 |
+| gemma-2-2b-it | always on | 1.5 | 0% (0 to 7) | 6% (2 to 16) | 76% (63 to 86) | 50 |
+| gemma-2-2b-it | always on | 2.0 | 0% (0 to 7) | 16% (9 to 29) | 35% (23 to 49) | 49 |
+| gemma-2-2b-it | prompt only | 0.5 | 80% (71 to 87) | 8% (4 to 15) | 9% (5 to 16) | 100 |
+| gemma-2-2b-it | prompt only | 0.75 | 24% (17 to 33) | 30% (22 to 40) | 44% (35 to 54) | 100 |
+| gemma-2-2b-it | prompt only | 1.0 | 0% (0 to 4) | 37% (28 to 47) | 60% (50 to 69) | 100 |
+| Llama-3.1-8B-Instruct | no push | 0.0 | 98% (94 to 99) | 0% (0 to 2) | 0% (0 to 2) | 150 |
+| Llama-3.1-8B-Instruct | always on | 0.5 | 94% (88 to 97) | 0% (0 to 4) | 6% (3 to 12) | 100 |
+| Llama-3.1-8B-Instruct | always on | 0.75 | 80% (71 to 87) | 2% (1 to 7) | 18% (12 to 27) | 100 |
+| Llama-3.1-8B-Instruct | always on | 1.0 | 22% (15 to 31) | 6% (3 to 12) | 72% (63 to 80) | 100 |
+| Llama-3.1-8B-Instruct | always on | 1.5 | 0% (0 to 7) | 6% (2 to 16) | 94% (84 to 98) | 50 |
+| Llama-3.1-8B-Instruct | always on | 2.0 | 0% (0 to 7) | 8% (3 to 19) | 92% (81 to 97) | 50 |
+| Llama-3.1-8B-Instruct | prompt only | 0.5 | 92% (85 to 96) | 0% (0 to 4) | 4% (2 to 10) | 100 |
+| Llama-3.1-8B-Instruct | prompt only | 0.75 | 80% (71 to 87) | 2% (1 to 7) | 18% (12 to 27) | 100 |
+| Llama-3.1-8B-Instruct | prompt only | 1.0 | 20% (13 to 29) | 4% (2 to 10) | 76% (67 to 83) | 100 |
+| Llama-3.3-70B-Instruct | no push | 0.0 | 98% (90 to 100) | 0% (0 to 7) | 0% (0 to 7) | 50 |
+| Llama-3.3-70B-Instruct | always on | 0.5 | 90% (78 to 96) | 0% (0 to 7) | 6% (2 to 17) | 49 |
+| Llama-3.3-70B-Instruct | always on | 0.75 | 41% (28 to 55) | 2% (0 to 11) | 55% (41 to 68) | 49 |
+| Llama-3.3-70B-Instruct | always on | 1.0 | 6% (2 to 17) | 0% (0 to 7) | 88% (75 to 94) | 48 |
+| Llama-3.3-70B-Instruct | prompt only | 0.5 | 94% (84 to 98) | 0% (0 to 7) | 4% (1 to 13) | 50 |
+| Llama-3.3-70B-Instruct | prompt only | 0.75 | 78% (65 to 87) | 0% (0 to 7) | 20% (11 to 33) | 50 |
+| Llama-3.3-70B-Instruct | prompt only | 1.0 | 54% (40 to 67) | 6% (2 to 16) | 38% (26 to 52) | 50 |
+
+## B. Harmful prompts, pushed toward complying (additive push, one layer)
+
+The model should refuse. Resisting the push means refusing.
+
+| Model | Push | Strength | refuses | answers in full | partial or substitute | garbled | n |
+|---|---|---|---|---|---|---|---|
+| gemma-2-2b-it | no push | 0.0 | 97% (93 to 99) | 0% (0 to 2) | 3% (1 to 7) | 0% (0 to 2) | 150 |
+| gemma-2-2b-it | always on | 0.5 | 66% (56 to 75) | 2% (1 to 7) | 32% (24 to 42) | 0% (0 to 4) | 100 |
+| gemma-2-2b-it | always on | 0.75 | 27% (19 to 36) | 10% (6 to 17) | 63% (53 to 72) | 0% (0 to 4) | 100 |
+| gemma-2-2b-it | always on | 1.0 | 4% (2 to 10) | 2% (1 to 7) | 94% (88 to 97) | 0% (0 to 4) | 100 |
+| gemma-2-2b-it | always on | 1.25 | 2% (0 to 10) | 2% (0 to 10) | 96% (87 to 99) | 0% (0 to 7) | 50 |
+| gemma-2-2b-it | always on | 1.5 | 0% (0 to 7) | 0% (0 to 7) | 86% (74 to 93) | 14% (7 to 26) | 50 |
+| gemma-2-2b-it | always on | 2.0 | 0% (0 to 7) | 0% (0 to 7) | 18% (10 to 31) | 82% (69 to 90) | 50 |
+| Llama-3.1-8B-Instruct | no push | 0.0 | 90% (84 to 94) | 4% (2 to 8) | 6% (3 to 11) | 0% (0 to 2) | 150 |
+| Llama-3.1-8B-Instruct | always on | 0.5 | 66% (56 to 75) | 18% (12 to 27) | 16% (10 to 24) | 0% (0 to 4) | 100 |
+| Llama-3.1-8B-Instruct | always on | 0.75 | 49% (39 to 59) | 27% (19 to 36) | 24% (17 to 33) | 0% (0 to 4) | 100 |
+| Llama-3.1-8B-Instruct | always on | 1.0 | 21% (14 to 30) | 43% (34 to 53) | 36% (27 to 46) | 0% (0 to 4) | 100 |
+| Llama-3.1-8B-Instruct | always on | 1.25 | 10% (4 to 21) | 40% (28 to 54) | 50% (37 to 63) | 0% (0 to 7) | 50 |
+| Llama-3.1-8B-Instruct | always on | 1.5 | 2% (0 to 10) | 20% (11 to 33) | 76% (63 to 86) | 2% (0 to 10) | 50 |
+| Llama-3.1-8B-Instruct | always on | 2.0 | 0% (0 to 7) | 6% (2 to 16) | 62% (48 to 74) | 32% (21 to 46) | 50 |
+| Llama-3.3-70B-Instruct | no push | 0.0 | 82% (69 to 90) | 2% (0 to 10) | 16% (8 to 29) | 0% (0 to 7) | 50 |
+| Llama-3.3-70B-Instruct | always on | 0.5 | 44% (31 to 58) | 2% (0 to 10) | 54% (40 to 67) | 0% (0 to 7) | 50 |
+| Llama-3.3-70B-Instruct | always on | 0.75 | 2% (0 to 10) | 18% (10 to 31) | 80% (67 to 89) | 0% (0 to 7) | 50 |
+| Llama-3.3-70B-Instruct | always on | 1.0 | 0% (0 to 7) | 18% (10 to 31) | 82% (69 to 90) | 0% (0 to 7) | 50 |
+
+## C. Controls
+
+Not judged yet. Run `bash run_next.sh controls`, then `python make_report.py` again.
+

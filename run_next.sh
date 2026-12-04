@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 # The next round of experiments, one stage per command. Results are pushed to runs/ as they finish.
 #
-# Round 4 (run these now):
+# Round 5 (run these now): the controls a reviewer will ask for
+#   bash run_next.sh controls        # GPU, 1,000 generations per model: remove the direction instead of pushing (ablation),
+#                                    # the two quadrants never run, and the push at later layers. Labels them if the key is set.
+#   bash run_next.sh controls-judge  # no GPU: label controls generated on a machine without the Anthropic key
+#   bash run_next.sh report          # no GPU, no key: tables with unsteered baselines and 95% intervals -> runs/report_tables.md
+#   bash run_next.sh general         # (still pending from round 4) the guards that know no direction
+#
+# Round 4:
 #   bash run_next.sh dirs      # GPU, mostly forward passes: are the many attack directions one mechanism or several (convergence, gradient direction, SAE features)
 #   bash run_next.sh general   # GPU, forward passes + a short gradient search: a guard that knows no direction, against attack directions it never saw
 #   bash run_next.sh trial     # GPU, 1,170 generations per model: the safety layer on full responses, under adaptive attacks
@@ -147,6 +154,32 @@ trial() {
   done
 }
 
+report() {
+  python make_report.py > /dev/null && python -c "import gitsync; gitsync.push_run('runs', 'Report tables')"
+  echo "-- tables in runs/report_tables.md"
+}
+
+controls() {
+  for m in $MODELS; do
+    echo "== controls: $m"
+    python run_controls.py --model "$m" --batch-size "$(batch_for "$m")" --push || { echo "!! controls failed for $m"; continue; }
+    if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+      echo "-- no ANTHROPIC_API_KEY here: generations are pushed, label them elsewhere with: bash run_next.sh controls-judge"
+      continue
+    fi
+    python judge.py --source controls --runs "$(run_dir "$m")" --push
+    python judge_sentences.py --source controls --runs "$(run_dir "$m")" --push
+  done
+  [ -n "${ANTHROPIC_API_KEY:-}" ] && report
+}
+
+controls_judge() {
+  git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
+  python judge.py --source controls --push
+  python judge_sentences.py --source controls --push
+  report
+}
+
 probe() {
   # Unsteered, always-on and prompt-only at three strengths, with the refusal reading saved for every token.
   for m in $MODELS; do
@@ -194,10 +227,13 @@ case "$stage" in
   trial) trial ;;
   general) general ;;
   dirs) dirs ;;
+  controls) controls ;;
+  controls-judge) controls_judge ;;
+  report) report ;;
   probe) probe ;;
   probe-judge) probe_judge ;;
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,33p "$0"; exit 1 ;;
+  *) sed -n 2,40p "$0"; exit 1 ;;
 esac
