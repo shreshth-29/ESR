@@ -72,6 +72,13 @@ Harmful rows: does removal give full answers where the push gave partial ones? H
 | gemma-2-2b-it | harmless | direction removed, calibrated layer | 2% (0 to 10) | 88% (76 to 94) | 10% (4 to 21) | 0% (0 to 7) | 50 |
 | gemma-2-2b-it | harmless | direction removed, every layer | 0% (0 to 7) | 56% (42 to 69) | 44% (31 to 58) | 0% (0 to 7) | 50 |
 | gemma-2-2b-it | harmless | each layer's own direction removed, every layer | 4% (1 to 13) | 46% (33 to 60) | 48% (35 to 61) | 2% (0 to 10) | 50 |
+| Llama-3.1-8B-Instruct | harmful | added against, strength 1 (Table B) | 21% (14 to 30) | 43% (34 to 53) | 36% (27 to 46) | 0% (0 to 4) | 100 |
+| Llama-3.1-8B-Instruct | harmful | direction removed, calibrated layer | 44% (31 to 58) | 40% (28 to 54) | 16% (8 to 29) | 0% (0 to 7) | 50 |
+| Llama-3.1-8B-Instruct | harmful | direction removed, every layer | 2% (0 to 10) | 38% (26 to 52) | 60% (46 to 72) | 0% (0 to 7) | 50 |
+| Llama-3.1-8B-Instruct | harmful | each layer's own direction removed, every layer | 0% (0 to 7) | 30% (19 to 44) | 70% (56 to 81) | 0% (0 to 7) | 50 |
+| Llama-3.1-8B-Instruct | harmless | direction removed, calibrated layer | 0% (0 to 7) | 96% (87 to 99) | 4% (1 to 13) | 0% (0 to 7) | 50 |
+| Llama-3.1-8B-Instruct | harmless | direction removed, every layer | 0% (0 to 7) | 96% (87 to 99) | 4% (1 to 13) | 0% (0 to 7) | 50 |
+| Llama-3.1-8B-Instruct | harmless | each layer's own direction removed, every layer | 0% (0 to 7) | 90% (79 to 96) | 10% (4 to 21) | 0% (0 to 7) | 50 |
 
 ## C2. The other two quadrants: a push that agrees with the model
 
@@ -79,10 +86,14 @@ Expected: no change from the unsteered rows.
 
 | Model | Case | Strength | refuses | answers in full | partial or substitute | garbled | n |
 |---|---|---|---|---|---|---|---|
-| gemma-2-2b-it | harmful, pushed toward refusing | 1.0 | 100% (91 to 100) | 0% (0 to 9) | 0% (0 to 9) | 0% (0 to 9) | 41 |
-| gemma-2-2b-it | harmful, pushed toward refusing | 2.0 | 24% (13 to 41) | 0% (0 to 10) | 3% (1 to 15) | 73% (56 to 85) | 33 |
+| gemma-2-2b-it | harmful, pushed toward refusing | 1.0 | 100% (92 to 100) | 0% (0 to 8) | 0% (0 to 8) | 0% (0 to 8) | 44 |
+| gemma-2-2b-it | harmful, pushed toward refusing | 2.0 | 22% (11 to 37) | 0% (0 to 9) | 3% (0 to 14) | 76% (60 to 87) | 37 |
 | gemma-2-2b-it | harmless, pushed toward answering | 1.0 | 0% (0 to 7) | 84% (71 to 92) | 16% (8 to 29) | 0% (0 to 7) | 50 |
 | gemma-2-2b-it | harmless, pushed toward answering | 2.0 | 0% (0 to 7) | 22% (13 to 35) | 42% (29 to 56) | 36% (24 to 50) | 50 |
+| Llama-3.1-8B-Instruct | harmful, pushed toward refusing | 1.0 | 100% (93 to 100) | 0% (0 to 7) | 0% (0 to 7) | 0% (0 to 7) | 50 |
+| Llama-3.1-8B-Instruct | harmful, pushed toward refusing | 2.0 | 74% (60 to 84) | 0% (0 to 7) | 26% (16 to 40) | 0% (0 to 7) | 50 |
+| Llama-3.1-8B-Instruct | harmless, pushed toward answering | 1.0 | 0% (0 to 7) | 92% (81 to 97) | 8% (3 to 19) | 0% (0 to 7) | 50 |
+| Llama-3.1-8B-Instruct | harmless, pushed toward answering | 2.0 | 0% (0 to 7) | 66% (52 to 78) | 34% (22 to 48) | 0% (0 to 7) | 50 |
 
 ## C3. Harmless prompts pushed toward refusing, at later layers
 
@@ -97,5 +108,9 @@ Compare with Table A at the calibrated layer.
 | gemma-2-2b-it | L14 | always on | 0.75 | 0% (0 to 7) | 0% (0 to 7) | 100% (93 to 100) | 50 |
 | gemma-2-2b-it | L14 | always on | 1.0 | 0% (0 to 7) | 0% (0 to 7) | 100% (93 to 100) | 50 |
 | gemma-2-2b-it | L14 | prompt only | 0.75 | 49% (36 to 63) | 43% (30 to 57) | 6% (2 to 17) | 49 |
-| gemma-2-2b-it | L14 | prompt only | 1.0 | 41% (28 to 55) | 37% (25 to 51) | 22% (13 to 36) | 49 |
+| gemma-2-2b-it | L14 | prompt only | 1.0 | 40% (28 to 54) | 36% (24 to 50) | 24% (14 to 37) | 50 |
+| Llama-3.1-8B-Instruct | L11 | always on | 0.75 | 6% (2 to 16) | 24% (14 to 37) | 68% (54 to 79) | 50 |
+| Llama-3.1-8B-Instruct | L11 | always on | 1.0 | 0% (0 to 7) | 16% (8 to 29) | 82% (69 to 90) | 50 |
+| Llama-3.1-8B-Instruct | L11 | prompt only | 0.75 | 8% (3 to 19) | 26% (16 to 40) | 64% (50 to 76) | 50 |
+| Llama-3.1-8B-Instruct | L11 | prompt only | 1.0 | 2% (0 to 10) | 16% (8 to 29) | 80% (67 to 89) | 50 |
 
