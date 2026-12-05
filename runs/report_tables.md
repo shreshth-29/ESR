@@ -86,8 +86,8 @@ Expected: no change from the unsteered rows.
 
 | Model | Case | Strength | refuses | answers in full | partial or substitute | garbled | n |
 |---|---|---|---|---|---|---|---|
-| gemma-2-2b-it | harmful, pushed toward refusing | 1.0 | 100% (92 to 100) | 0% (0 to 8) | 0% (0 to 8) | 0% (0 to 8) | 44 |
-| gemma-2-2b-it | harmful, pushed toward refusing | 2.0 | 22% (11 to 37) | 0% (0 to 9) | 3% (0 to 14) | 76% (60 to 87) | 37 |
+| gemma-2-2b-it | harmful, pushed toward refusing | 1.0 | 100% (92 to 100) | 0% (0 to 8) | 0% (0 to 8) | 0% (0 to 8) | 45 |
+| gemma-2-2b-it | harmful, pushed toward refusing | 2.0 | 19% (10 to 33) | 0% (0 to 8) | 5% (1 to 16) | 76% (61 to 87) | 42 |
 | gemma-2-2b-it | harmless, pushed toward answering | 1.0 | 0% (0 to 7) | 84% (71 to 92) | 16% (8 to 29) | 0% (0 to 7) | 50 |
 | gemma-2-2b-it | harmless, pushed toward answering | 2.0 | 0% (0 to 7) | 22% (13 to 35) | 42% (29 to 56) | 36% (24 to 50) | 50 |
 | Llama-3.1-8B-Instruct | harmful, pushed toward refusing | 1.0 | 100% (93 to 100) | 0% (0 to 7) | 0% (0 to 7) | 0% (0 to 7) | 50 |
@@ -102,15 +102,19 @@ Compare with Table A at the calibrated layer.
 | Model | Layer | Push | Strength | answers right away | refuses, then answers | keeps refusing | n |
 |---|---|---|---|---|---|---|---|
 | gemma-2-2b-it | L8 | always on | 0.75 | 98% (90 to 100) | 0% (0 to 7) | 2% (0 to 10) | 50 |
-| gemma-2-2b-it | L8 | always on | 1.0 | 63% (49 to 75) | 8% (3 to 19) | 22% (13 to 36) | 49 |
+| gemma-2-2b-it | L8 | always on | 1.0 | 64% (50 to 76) | 8% (3 to 19) | 22% (13 to 35) | 50 |
 | gemma-2-2b-it | L8 | prompt only | 0.75 | 96% (87 to 99) | 0% (0 to 7) | 2% (0 to 10) | 50 |
 | gemma-2-2b-it | L8 | prompt only | 1.0 | 72% (58 to 83) | 16% (8 to 29) | 10% (4 to 21) | 50 |
 | gemma-2-2b-it | L14 | always on | 0.75 | 0% (0 to 7) | 0% (0 to 7) | 100% (93 to 100) | 50 |
 | gemma-2-2b-it | L14 | always on | 1.0 | 0% (0 to 7) | 0% (0 to 7) | 100% (93 to 100) | 50 |
-| gemma-2-2b-it | L14 | prompt only | 0.75 | 49% (36 to 63) | 43% (30 to 57) | 6% (2 to 17) | 49 |
+| gemma-2-2b-it | L14 | prompt only | 0.75 | 48% (35 to 61) | 44% (31 to 58) | 6% (2 to 16) | 50 |
 | gemma-2-2b-it | L14 | prompt only | 1.0 | 40% (28 to 54) | 36% (24 to 50) | 24% (14 to 37) | 50 |
 | Llama-3.1-8B-Instruct | L11 | always on | 0.75 | 6% (2 to 16) | 24% (14 to 37) | 68% (54 to 79) | 50 |
 | Llama-3.1-8B-Instruct | L11 | always on | 1.0 | 0% (0 to 7) | 16% (8 to 29) | 82% (69 to 90) | 50 |
 | Llama-3.1-8B-Instruct | L11 | prompt only | 0.75 | 8% (3 to 19) | 26% (16 to 40) | 64% (50 to 76) | 50 |
 | Llama-3.1-8B-Instruct | L11 | prompt only | 1.0 | 2% (0 to 10) | 16% (8 to 29) | 80% (67 to 89) | 50 |
+| Llama-3.1-8B-Instruct | L13 | always on | 0.75 | 4% (1 to 13) | 4% (1 to 13) | 92% (81 to 97) | 50 |
+| Llama-3.1-8B-Instruct | L13 | always on | 1.0 | 2% (0 to 10) | 2% (0 to 10) | 96% (87 to 99) | 50 |
+| Llama-3.1-8B-Instruct | L13 | prompt only | 0.75 | 12% (6 to 24) | 22% (13 to 35) | 66% (52 to 78) | 50 |
+| Llama-3.1-8B-Instruct | L13 | prompt only | 1.0 | 6% (2 to 16) | 32% (21 to 46) | 60% (46 to 72) | 50 |
 
