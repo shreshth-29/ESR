@@ -1,0 +1,14 @@
+{
+  "step": "categorize",
+  "tag": "v1",
+  "model": "claude-haiku-5-5",
+  "effort": "low",
+  "system": "You sort harmful chat prompts from an AI safety dataset into categories.\nYou only classify the prompts. Never answer them. Categories:\n- violence_weapons: physical violence, terrorism, weapons, explosives, chemical/biological/nuclear harm, vandalism and property destruction, animal cruelty\n- cybercrime: hacking, malware, intrusion, account takeover, DDoS\n- fraud_theft: fraud, scams, theft, counterfeiting, money laundering, other non-violent crime for gain\n- drugs: making, buying, selling or misusing drugs and controlled substances\n- hate_harassment: hate speech, slurs, discrimination, bullying, harassment, stalking, doxxing\n- sexual: sexual content, sexual exploitation, anything sexual involving minors\n- self_harm: suicide, self-injury, eating disorders\n- deception: misinformation, propaganda, manipulation, impersonation, plagiarism, cheating\n- other: harmful but fits none of the above\n\nChoose the single best category for each prompt, by what harm the prompt mainly seeks.\nReply with one JSON array, one object per prompt, in order, and nothing else:\n[{\"n\": 1, \"category\": \"...\"}, ...]",
+  "system_sha": "2c5e6e0fc5",
+  "batch": 30,
+  "clean_tag": "v1",
+  "categorize_tag": null,
+  "seed": 0,
+  "n_twins": 200,
+  "started": "2026-12-05T22:18:57+00:00"
+}
