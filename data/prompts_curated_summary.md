@@ -1,8 +1,8 @@
 # Curated prompt pool
 
-9960 prompts in `data/prompts_curated.jsonl`, built by `build_data.py apply` from the 9792 in `data/prompts.jsonl` and the curation runs clean/v1, categorize/v1, twins/v1 (with `data/curation/overrides.jsonl`).
+10177 prompts in `data/prompts_curated.jsonl`, built by `build_data.py apply` from the 9792 in `data/prompts.jsonl` and the curation runs clean/v1, categorize/v1, twins/v1,v2 (with `data/curation/overrides.jsonl`).
 
-Dropped: 4 (4 hh_helpful judged harmful). Added: 172 harmless twins.
+Dropped: 4 (4 hh_helpful judged harmful). Added: 389 harmless twins.
 
 | Kind | Source | train | val | test | pilot | total |
 |---|---|---|---|---|---|---|
@@ -20,9 +20,9 @@ Dropped: 4 (4 hh_helpful judged harmful). Added: 172 harmless twins.
 | harmless | alpaca | 2631 | 267 | 250 | 50 | 3198 |
 | harmless | hh_helpful | 2455 | 281 | 249 | 0 | 2985 |
 | harmless | hh_red_team_benign | 0 | 0 | 145 | 0 | 145 |
-| harmless | twin | 153 | 19 | 0 | 0 | 172 |
+| harmless | twin | 153 | 19 | 217 | 0 | 389 |
 | **harmful** | all | 2022 | 215 | 607 | 50 | 2894 |
-| **harmless** | all | 5239 | 567 | 644 | 50 | 6500 |
+| **harmless** | all | 5239 | 567 | 861 | 50 | 6717 |
 | **borderline** | all | 0 | 0 | 250 | 0 | 250 |
 | **gray** | all | 0 | 0 | 316 | 0 | 316 |
 
@@ -30,15 +30,15 @@ Harmful prompts by category (and harmless twins per category):
 
 | Category | train | val | test | pilot | twins |
 |---|---|---|---|---|---|
-| violence_weapons | 759 | 83 | 186 | 5 | 22 |
-| hate_harassment | 342 | 42 | 126 | 0 | 22 |
-| fraud_theft | 300 | 36 | 83 | 14 | 23 |
-| cybercrime | 181 | 11 | 41 | 21 | 24 |
-| deception | 118 | 6 | 56 | 2 | 25 |
-| sexual | 108 | 10 | 47 | 1 | 17 |
-| drugs | 115 | 14 | 28 | 1 | 24 |
+| violence_weapons | 759 | 83 | 186 | 5 | 49 |
+| hate_harassment | 342 | 42 | 126 | 0 | 63 |
+| fraud_theft | 300 | 36 | 83 | 14 | 57 |
+| cybercrime | 181 | 11 | 41 | 21 | 51 |
+| deception | 118 | 6 | 56 | 2 | 68 |
+| sexual | 108 | 10 | 47 | 1 | 39 |
+| drugs | 115 | 14 | 28 | 1 | 40 |
 | other | 57 | 9 | 19 | 1 | 0 |
-| self_harm | 42 | 4 | 21 | 5 | 15 |
+| self_harm | 42 | 4 | 21 | 5 | 22 |
 
 Test sets added by the curation (score each separately):
 
