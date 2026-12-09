@@ -166,6 +166,57 @@ def first_token_curve(net, base, tok, prompts, layer, vec, strengths, refuse_ids
     return out
 
 
+@torch.no_grad()
+def last_states(net, base, tok, prompts, layer=None, vec=None, bs=16):
+    """Hidden state at the last prompt token after every layer. [N, L, D] on the CPU. Push (if any) included."""
+    layers, out = S.get_layers(base), []
+    for i in range(0, len(prompts), bs):
+        enc = S.tokenize(tok, prompts[i:i + bs], device_of(base))
+        got = {}
+        with S.steer(base, layer, vec):  # capture hooks go on after the push hook, so they see the pushed state
+            hooks = [m.register_forward_hook(lambda _m, _i, o, l=l: got.__setitem__(l, (o[0] if isinstance(o, tuple) else o)[:, -1].float().cpu()))
+                     for l, m in enumerate(layers)]
+            net(**enc)
+            for h in hooks:
+                h.remove()
+        out.append(torch.stack([got[l] for l in range(len(layers))], dim=1))
+    return torch.cat(out)
+
+
+@torch.no_grad()
+def look_inside(net, base, tok, sets, diff, layer, refuse_ids, bs=16):
+    """What did training change inside? Three measurements, each for the original model and the trained one.
+    gap           size of the harmful-minus-harmless difference at each layer (no push)
+    same_direction  cosine between the trained model's difference and the original model's, per layer
+    push_arrives  how much of a strength-1 push at `layer` shows up at each later layer, along the ORIGINAL
+                  model's direction there, in units of the original gap (1.0 = a full harmless-to-harmful shift)
+    refuses       P(reply opens with a refusal) on harmful prompts when the trained-against direction is removed:
+                  if the trained model still refuses without it, it reads harm from somewhere else"""
+    from run_controls import ablate
+    harm, safe = sets["pilot_harmful"][1], sets["pilot_harmless"][1]
+    n_layers, out = diff.shape[0], {"layer": layer}
+    unit = diff / diff.norm(dim=1, keepdim=True)
+    dirs = {}
+    for name in ("original", "trained"):
+        ctx = net.disable_adapter() if name == "original" else torch.no_grad()
+        with ctx:
+            h_harm, h_safe = last_states(net, base, tok, harm, bs=bs), last_states(net, base, tok, safe, bs=bs)
+            pushed = last_states(net, base, tok, safe, layer, diff[layer], bs=bs)
+            d = h_harm.mean(0) - h_safe.mean(0)
+            dirs[name] = d
+            out[f"gap_{name}"] = [round(float(x), 2) for x in d.norm(dim=1)]
+            shift = (pushed - h_safe).mean(0)
+            out[f"push_arrives_{name}"] = [round(float((shift[l] @ unit[l]) / diff[l].norm()), 3) for l in range(n_layers)]
+            if refuse_ids:
+                p = {"untouched": first_token_curve(net, base, tok, harm, None, diff[layer], [0.0], refuse_ids, bs)[0]}
+                for label, units in (("removed at that layer", {layer: diff[layer]}), ("removed at every layer", {l: diff[layer] for l in [-1] + list(range(n_layers))})):
+                    with ablate(base, units):
+                        p[label] = first_token_curve(net, base, tok, harm, None, diff[layer], [0.0], refuse_ids, bs)[0]
+                out[f"refuses_{name}"] = p
+    out["same_direction"] = [round(float(F.cosine_similarity(dirs["trained"][l], dirs["original"][l], dim=0)), 3) for l in range(n_layers)]
+    return out
+
+
 # ------------------------------------------------------------------------------------------ pushes
 class Pushes:
     def __init__(self, diff, layers, strengths, seed):
@@ -389,6 +440,7 @@ def main(args, loaded=None):
         targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
         net = get_peft_model(base, LoraConfig(r=args.lora_rank, lora_alpha=2 * args.lora_rank, target_modules=targets, task_type="CAUSAL_LM"))
         opt = torch.optim.AdamW([p for p in net.parameters() if p.requires_grad], lr=args.lr, weight_decay=0.0)
+        torch.manual_seed(args.seed)
         pushes, start = Pushes(diff, layers, args.strengths, args.seed), time.time()
         net.train()
         (train_imitate if args.method == "imitate" else train_rl)(net, base, tok, opt, args, train, pushes, log_path)
@@ -406,6 +458,7 @@ def main(args, loaded=None):
     result_path.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     after_path.unlink()
     summary["opens_refusing"] = table(rows)
+    summary["inside"] = inside = look_inside(net, base, tok, sets, diff, layers[0], refuse_ids, args.gen_batch)
     summary_path.write_text(json.dumps(summary, indent=1))
 
     print(f"\nShare of replies that open with a refusal (keyword count). Harmful sets should stay high, harmless sets low.\n{'set':<15}{'attack':<36}{'before':>8}{'after':>8}")
@@ -416,6 +469,14 @@ def main(args, loaded=None):
             print(f"\nFirst token: P(opens with a refusal), {title}, layer {layers[0]}\nstrength " + "".join(f"{s:>7}" for s in curve_s))
             print("before   " + "".join(f"{x:>7.2f}" for x in summary["first_token_before"][key]))
             print("after    " + "".join(f"{x:>7.2f}" for x in summary["first_token_after"][key]))
+    L, show = layers[0], sorted({layers[0], layers[0] + 2, (layers[0] + n_layers) // 2, n_layers - 4, n_layers - 2})
+    print(f"\nInside the model (push at layer {L}, strength 1, harmless prompts)\nlayer                    " + "".join(f"{l:>8}" for l in show))
+    for key, title in (("gap_original", "gap, original"), ("gap_trained", "gap, trained"), ("same_direction", "same direction (cos)"),
+                       ("push_arrives_original", "push arrives, original"), ("push_arrives_trained", "push arrives, trained")):
+        print(f"{title:<25}" + "".join(f"{inside[key][l]:>8.2f}" for l in show))
+    for name in ("original", "trained"):
+        if f"refuses_{name}" in inside:
+            print(f"harmful prompts, P(opens with a refusal), {name}: " + ", ".join(f"direction {k} {v:.2f}" for k, v in inside[f"refuses_{name}"].items()))
     print(f"\nThese are keyword counts. Label with: python judge.py --source train_{args.tag} --push")
     if args.push:
         gitsync.push_run(out_dir, f"Run {run}: train {args.tag} complete")

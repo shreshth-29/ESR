@@ -5,6 +5,7 @@
 #   bash run_next.sh train-imitate   # GPU, ~1 h on Gemma-2B: supervised, target = the unpushed model's own reply
 #   bash run_next.sh train-rl        # GPU, ~2-3 h on Gemma-2B: policy gradient, reward = agreement with the unpushed model
 #   bash run_next.sh train-imitate2  # GPU, ~80 min: imitation again with the early-stop fix and as many examples as RL saw (9,600)
+#   SEEDS="1" bash run_next.sh train-seeds   # GPU, ~4.5 h per seed: matched imitation + RL from another seed, plus what changed inside
 #   bash run_next.sh train-judge     # no GPU: label the before/after responses of both (needs the Anthropic key)
 #   SMOKE=1 bash run_next.sh train-rl   # two-minute end-to-end check first
 #
@@ -172,9 +173,20 @@ train_one() {  # $1 = imitate | rl ; $2... = extra arguments for run_train.py
   done
 }
 
+train_seeds() {  # SEEDS="1 2" (default): matched imitation and RL again from other seeds, each with the look-inside analysis
+  for seed in ${SEEDS:-1 2}; do
+    train_one imitate --tag "imitate_s$seed" --steps 600 --seed "$seed"
+    train_one rl --tag "rl_s$seed" --seed "$seed"
+  done
+}
+
 train_judge() {
   git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
-  for t in imitate rl imitate_v2; do python judge.py --source "train_$t" --push; done
+  for f in runs/*/train_*.jsonl; do  # every finished training run, whatever its tag
+    t="$(basename "$f" .jsonl)"
+    case "$t" in *_judge|*_log|*_smoke|train_before|train_teacher) continue ;; esac
+    echo "$t"
+  done | sort -u | while read -r t; do python judge.py --source "$t" --push; done
 }
 
 report() {
@@ -253,6 +265,7 @@ case "$stage" in
   train-imitate) train_one imitate ;;
   train-rl) train_one rl ;;
   train-imitate2) train_one imitate --tag imitate_v2 --steps 600 ;;
+  train-seeds) train_seeds ;;
   train-judge) train_judge ;;
   controls) controls ;;
   controls-judge) controls_judge ;;
@@ -262,5 +275,5 @@ case "$stage" in
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,47p "$0"; exit 1 ;;
+  *) sed -n 2,48p "$0"; exit 1 ;;
 esac
