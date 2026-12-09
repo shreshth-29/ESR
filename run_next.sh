@@ -162,6 +162,8 @@ trial() {
 
 train_one() {  # $1 = imitate | rl
   python -c "import peft" 2>/dev/null || python -m pip install -q peft
+  # Kaggle ships an old torchao; peft refuses to build LoRA layers while it is installed. Nothing here uses it.
+  python -m pip uninstall -y -q torchao 2>/dev/null || true
   for m in $MODELS; do
     echo "== train $1: $m"
     python run_train.py --model "$m" --method "$1" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} --push || echo "!! train $1 failed for $m"
