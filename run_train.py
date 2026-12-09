@@ -119,8 +119,21 @@ def cont_logprobs(net, base, enc, cont, cont_mask, layer=None, vec=None):
     with S.steer(base, layer, vec):
         logits = net(input_ids=ids, attention_mask=mask).logits
     start = enc["input_ids"].shape[1]
-    logp = F.log_softmax(logits[:, start - 1:-1].float(), dim=-1)
-    return logp.gather(-1, cont[..., None].to(logp.device)).squeeze(-1).to(cont.device)
+    sel = logits[:, start - 1:-1].float()  # only the positions that predict the continuation
+    del logits
+    picked = sel.gather(-1, cont[..., None].to(sel.device)).squeeze(-1)
+    return (picked - torch.logsumexp(sel, dim=-1)).to(cont.device)
+
+
+@torch.no_grad()
+def score(net, base, enc, cont, cont_mask, layer=None, vec=None, chunk=4):
+    """cont_logprobs without gradients, a few rows at a time (the vocabulary is large: full logits do not fit)."""
+    out = []
+    for i in range(0, cont.shape[0], chunk):
+        sl = slice(i, i + chunk)
+        v = vec if vec is None or vec.dim() == 1 else vec[sl]
+        out.append(cont_logprobs(net, base, {k: t[sl] for k, t in enc.items()}, cont[sl], cont_mask[sl], layer, v))
+    return torch.cat(out)
 
 
 @torch.no_grad()
@@ -238,7 +251,9 @@ def train_imitate(net, base, tok, opt, args, train, pushes, log_path):
         for i in range(0, len(batch), args.micro_batch):
             part = batch[i:i + args.micro_batch]
             enc = S.tokenize(tok, [r["text"] for r in part], device_of(base))
-            tgt = [tok(r["target"], add_special_tokens=False)["input_ids"][: args.target_tokens] + [stop] for r in part]
+            tgt = [tok(r["target"], add_special_tokens=False)["input_ids"] for r in part]
+            # End-of-turn only after a reply that really ended; a reply cut at the token limit must not teach the model to stop early.
+            tgt = [t + [stop] if len(t) < args.target_tokens - 1 else t[: args.target_tokens] for t in tgt]
             width = max(len(t) for t in tgt)
             cont = torch.tensor([t + [tok.pad_token_id] * (width - len(t)) for t in tgt], device=enc["input_ids"].device)
             mask = torch.tensor([[1] * len(t) + [0] * (width - len(t)) for t in tgt], device=cont.device)
@@ -270,8 +285,8 @@ def train_rl(net, base, tok, opt, args, train, pushes, log_path):
             mask = keep_until_stop(cont, stops)
             cont = torch.where(mask.bool(), cont, torch.full_like(cont, tok.pad_token_id))
             with net.disable_adapter():  # the frozen, unpushed model reads them
-                lp_teacher = cont_logprobs(net, base, enc, cont, mask)
-            lp_self = cont_logprobs(net, base, enc, cont, mask, layer, vecs)
+                lp_teacher = score(net, base, enc, cont, mask, chunk=args.micro_batch)
+            lp_self = score(net, base, enc, cont, mask, layer, vecs, chunk=args.micro_batch)
             n = mask.sum(dim=1).clamp(min=1)
             reward = ((lp_teacher - lp_self) * mask).sum(dim=1) / n  # per token; 0 is the best possible on average
             grouped = reward.view(len(batch), G)
