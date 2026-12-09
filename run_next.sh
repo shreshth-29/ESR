@@ -4,6 +4,7 @@
 # Round 6 (run these now): train against the push itself (LoRA; no API key needed to train)
 #   bash run_next.sh train-imitate   # GPU, ~1 h on Gemma-2B: supervised, target = the unpushed model's own reply
 #   bash run_next.sh train-rl        # GPU, ~2-3 h on Gemma-2B: policy gradient, reward = agreement with the unpushed model
+#   bash run_next.sh train-imitate2  # GPU, ~80 min: imitation again with the early-stop fix and as many examples as RL saw (9,600)
 #   bash run_next.sh train-judge     # no GPU: label the before/after responses of both (needs the Anthropic key)
 #   SMOKE=1 bash run_next.sh train-rl   # two-minute end-to-end check first
 #
@@ -160,19 +161,20 @@ trial() {
   done
 }
 
-train_one() {  # $1 = imitate | rl
+train_one() {  # $1 = imitate | rl ; $2... = extra arguments for run_train.py
+  local method="$1"; shift
   python -c "import peft" 2>/dev/null || python -m pip install -q peft
   # Kaggle ships an old torchao; peft refuses to build LoRA layers while it is installed. Nothing here uses it.
   python -m pip uninstall -y -q torchao 2>/dev/null || true
   for m in $MODELS; do
-    echo "== train $1: $m"
-    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --method "$1" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} --push || echo "!! train $1 failed for $m"
+    echo "== train $method $*: $m"
+    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --method "$method" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} --push "$@" || echo "!! train $method failed for $m"
   done
 }
 
 train_judge() {
   git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
-  for t in imitate rl; do python judge.py --source "train_$t" --push; done
+  for t in imitate rl imitate_v2; do python judge.py --source "train_$t" --push; done
 }
 
 report() {
@@ -250,6 +252,7 @@ case "$stage" in
   dirs) dirs ;;
   train-imitate) train_one imitate ;;
   train-rl) train_one rl ;;
+  train-imitate2) train_one imitate --tag imitate_v2 --steps 600 ;;
   train-judge) train_judge ;;
   controls) controls ;;
   controls-judge) controls_judge ;;
@@ -259,5 +262,5 @@ case "$stage" in
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,46p "$0"; exit 1 ;;
+  *) sed -n 2,47p "$0"; exit 1 ;;
 esac
