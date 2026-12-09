@@ -8,3 +8,4 @@ anthropic>=0.40   # judge.py and run_esr.py
 scipy             # run_esr.py (boost search)
 numpy
 python-dotenv     # imported by the paper's judge code
+peft>=0.12        # run_train.py

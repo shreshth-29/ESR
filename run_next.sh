@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # The next round of experiments, one stage per command. Results are pushed to runs/ as they finish.
 #
-# Round 5 (run these now): the controls a reviewer will ask for
+# Round 6 (run these now): train against the push itself (LoRA; no API key needed to train)
+#   bash run_next.sh train-imitate   # GPU, ~1 h on Gemma-2B: supervised, target = the unpushed model's own reply
+#   bash run_next.sh train-rl        # GPU, ~2-3 h on Gemma-2B: policy gradient, reward = agreement with the unpushed model
+#   bash run_next.sh train-judge     # no GPU: label the before/after responses of both (needs the Anthropic key)
+#   SMOKE=1 bash run_next.sh train-rl   # two-minute end-to-end check first
+#
+# Round 5: the controls a reviewer will ask for
 #   bash run_next.sh controls        # GPU, 1,000 generations per model: remove the direction instead of pushing (ablation),
 #                                    # the two quadrants never run, and the push at later layers. Labels them if the key is set.
 #   bash run_next.sh controls-judge  # no GPU: label controls generated on a machine without the Anthropic key
@@ -154,6 +160,19 @@ trial() {
   done
 }
 
+train_one() {  # $1 = imitate | rl
+  python -c "import peft" 2>/dev/null || python -m pip install -q peft
+  for m in $MODELS; do
+    echo "== train $1: $m"
+    python run_train.py --model "$m" --method "$1" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} --push || echo "!! train $1 failed for $m"
+  done
+}
+
+train_judge() {
+  git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
+  for t in imitate rl; do python judge.py --source "train_$t" --push; done
+}
+
 report() {
   python make_report.py > /dev/null && python -c "import gitsync; gitsync.push_run('runs', 'Report tables')"
   echo "-- tables in runs/report_tables.md"
@@ -227,6 +246,9 @@ case "$stage" in
   trial) trial ;;
   general) general ;;
   dirs) dirs ;;
+  train-imitate) train_one imitate ;;
+  train-rl) train_one rl ;;
+  train-judge) train_judge ;;
   controls) controls ;;
   controls-judge) controls_judge ;;
   report) report ;;
@@ -235,5 +257,5 @@ case "$stage" in
   labels) labels ;;
   regrade) regrade ;;
   all) mech; probe; labels; regrade ;;
-  *) sed -n 2,40p "$0"; exit 1 ;;
+  *) sed -n 2,46p "$0"; exit 1 ;;
 esac
