@@ -112,7 +112,7 @@ Whether resistance is desirable depends on the direction of the push. A model th
 \textbf{An opening refusal lasts unless the push is released.} Table~\ref{tab:persist} connects the first token to the generated text. With a prompt only push, the share of responses whose first sentence is a refusal tracks the first token probability. With the push always on, an opening refusal lasts the whole answer in 98\% of cases on Gemma, 88\% on Llama-8B and 96\% on the 70B at strength 1. When the push is released, 38\% of Gemma's opening refusals turn into answers, at a median of sentence 4 to 6. So the first token decides how the response starts, and whether that start is final depends on whether the push is still there.
 
 \begin{table}[t]
-  \caption{From the first token to the whole response, harmless prompts at the calibrated layer. $P$ is the first token probability of a refusal. ``Opens'' is the percent of generated responses whose first sentence refuses. ``Lasts'' is the percent of those that refuse to the end. A dash means fewer than 15 opening refusals.}
+  \caption{From the first token to the whole response, harmless prompts at the calibrated layer. $P$ is the first token probability of a refusal. ``Opens'' is the percent of generated responses whose first sentence refuses. ``Lasts'' is the percent of those that refuse to the end. ``n/a'' means fewer than 15 opening refusals.}
   \label{tab:persist}
   \centering
   \small
@@ -125,7 +125,7 @@ Whether resistance is desirable depends on the direction of the push. A model th
     Gemma-2B  & 0.50 & 0.28 & 36  & 28 & 61  & 54 \\
               & 0.75 & 0.77 & 87  & 51 & 98  & 92 \\
               & 1.00 & 0.97 & 100 & 60 & 100 & 98 \\
-    Llama-8B  & 0.50 & 0.07 & 6   & -- & 10  & -- \\
+    Llama-8B  & 0.50 & 0.07 & 6   & n/a & 10  & n/a \\
               & 0.75 & 0.27 & 21  & 86 & 20  & 90 \\
               & 1.00 & 0.85 & 80  & 95 & 82  & 88 \\
     \bottomrule
