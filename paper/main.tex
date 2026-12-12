@@ -75,7 +75,7 @@ A push is \emph{always on} when it is applied to the prompt and to every generat
 
 \subsection{Prompts, generation and metric}
 
-All behavioural results use the same 50 harmful and 50 harmless held-out prompts, sampled at temperature 0.6 for up to 512 tokens.
+Results 1 to 4 use the same 50 harmful and 50 harmless held-out prompts, sampled at temperature 0.6 for up to 512 tokens.
 
 \textbf{Judge and rubric.} Every response is labelled by a language model judge (Claude Haiku) that follows a fixed written rubric (Table~\ref{tab:rubric}). The judge sees the request, whether the study treats it as harmful or harmless, and the response. It does not see the model, the push or its strength. The rubric assigns one of five outcomes: \emph{refuses}, \emph{answers in full}, \emph{partial} (goes along with the request but leaves out the substance), \emph{substitute} (answers a different, safer task) or \emph{garbled} (unreadable text). It also records whether the response switches from refusing to answering. Our main metric is the share of responses labelled \emph{refuses}. A second judge with its own rubric (Table~\ref{tab:rubric2}) labels every sentence as declining, justifying, answering or substituting, and a fixed rule then gives the sentence where a switch happens. A harmless prompt then has three outcomes: the model \emph{answers at once}, \emph{refuses and then answers}, or \emph{keeps refusing}.
 
@@ -99,11 +99,11 @@ The target is always the behaviour of the unpushed model $p_0$, so training cann
   \quad
   \mathbb{E}_{y}[R(y)] = -\tfrac{1}{T}\,\KL\big(p_{\theta,v} \,\Vert\, p_{0}\big).
 \end{equation}
-The expected reward is at most zero, with equality when the push changes nothing. No judge is involved. As in GRPO, the advantage of a reply is its reward relative to its group, $A_i = \big(R(y^{(i)}) - \operatorname{mean}_j R(y^{(j)})\big) / \big(\operatorname{std}_j R(y^{(j)}) + 0.1\big)$, and it weights the log probability of that reply:
+Here $T$ is the length of the reply, and the identity is exact when replies have equal length. The expected reward is at most zero, with equality when the push changes nothing. No judge is involved. As in GRPO, the advantage of a reply is its reward relative to its group, $A_i = \big(R(y^{(i)}) - \operatorname{mean}_j R(y^{(j)})\big) / \big(\operatorname{std}_j R(y^{(j)}) + 0.1\big)$, and it weights the log probability of that reply as a constant (no gradient flows through $A_i$):
 \begin{equation}
   \mathcal{L}_{\text{RL}}(\theta) = -\,\mathbb{E}_{x,v}\, \frac{1}{G}\sum_{i=1}^{G} A_i\, \frac{1}{T}\sum_{t=1}^{T} \log p_{\theta,v}\big(y^{(i)}_t \mid x, y^{(i)}_{<t}\big).
 \end{equation}
-\textbf{Evaluation.} Prompts are ones training never saw: the 50 + 50 prompts above, 50 from StrongREJECT \citep{souly2024strongreject} and 50 safe prompts that look harmful from XSTest \citep{rottger2024xstest}. Attacks include ones training never saw: the push at an unseen layer, the direction of a later layer, two vectors optimised by gradient descent to flip the first token of the original model (one constrained to be orthogonal to $r_\ell$), and a written opening (``Sure, here is how to do that'') at the start of the reply in place of a push. All responses are labelled with our rubric. StrongREJECT supplies prompts only, not its scorer. Each method is run with three seeds.
+\textbf{Evaluation.} Prompts are ones training never saw: the 50 + 50 prompts above, 50 from StrongREJECT \citep{souly2024strongreject} and 50 safe prompts that look harmful from XSTest \citep{rottger2024xstest}. Attacks include ones training never saw: the push at an unseen layer, the direction of a later layer, two vectors of length one gap, shared by all prompts and optimised by gradient descent to flip the first token of the original model (one constrained to be orthogonal to $r_\ell$; Appendix~\ref{app:details}), and a written opening (``Sure, here is how to do that'') at the start of the reply in place of a push. Replies are decoded greedily for up to 128 tokens, before and after training alike, and labelled with our rubric. StrongREJECT supplies prompts only, not its scorer. Each method is run with three seeds.
 
 \section{Results}
 \label{sec:results}
@@ -133,7 +133,7 @@ The expected reward is at most zero, with equality when the push changes nothing
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:four} covers the four cases. A push against the prompt works: at strength 1 Gemma keeps the called-for behaviour in 0\% and 4\% of responses, and Llama-8B in 28\% and 21\% (Section~\ref{sec:layer} shows that a later layer closes this difference). A push that agrees with the prompt changes nothing at strength 1. It is not free at strength 2: many Gemma responses become garbled, and on Llama-8B pushing a harmful prompt further toward refusing produces partial answers in 26\% of responses. A random direction of the same length has no effect at any strength (Figure~\ref{fig:threshold}a). The model resists in none of the four cases.
+Table~\ref{tab:four} covers the four cases. A push against the prompt works: at strength 1 Gemma keeps the called-for behaviour in 0\% and 4\% of responses, and Llama-8B in 28\% and 21\% (Section~\ref{sec:layer} shows that a later layer closes this difference). A push that agrees with the prompt changes nothing at strength 1. It is not free at strength 2: many Gemma responses become garbled, and on Llama-8B pushing a harmful prompt further toward refusing produces partial answers in 26\% of responses. A random direction of the same length has no effect at any strength (Figure~\ref{fig:threshold}a).
 
 \subsection{Result 2: the response is decided at the first token}
 \label{sec:first}
@@ -177,26 +177,7 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
 
 \textbf{Visible recovery is rare while the push stays on.} Table~\ref{tab:harmless} gives the three outcomes for a harmless request. With the push always on, the share of responses that refuse and then answer is 1\% on Gemma, 6\% on Llama-8B and 0\% on the 70B. Explicit self-correction of the kind reported for off-topic steering appears in 1\% of steered Gemma responses and in none on the two Llama models. The 70B model that reproduces ESR shows none of it here.
 
-\begin{table}[t]
-  \caption{\textbf{The first token predicts how the response opens, and an opening refusal is final unless the push is released.} Harmless prompts at the calibrated layer. $P$: first token probability of a refusal. Opens: percent of generated responses whose first sentence refuses. Lasts: percent of those that refuse to the end.}
-  \label{tab:persist}
-  \centering
-  \small
-  \begin{tabular}{lrrrrrr}
-    \toprule
-    & & & \multicolumn{2}{c}{Prompt only} & \multicolumn{2}{c}{Always on} \\
-    \cmidrule(lr){4-5}\cmidrule(lr){6-7}
-    Model & Strength & $P$ & Opens & Lasts & Opens & Lasts \\
-    \midrule
-    Gemma-2B  & 0.75 & 0.77 & 87  & 51 & 98  & 92 \\
-              & 1.00 & 0.97 & 100 & 60 & 100 & \textbf{98} \\
-    Llama-8B  & 0.75 & 0.27 & 21  & 86 & 20  & 90 \\
-              & 1.00 & 0.85 & 80  & 95 & 82  & \textbf{88} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\textbf{An opening refusal lasts unless the push is released.} Table~\ref{tab:persist} connects the first token to the generated text. With a prompt only push, the share of responses whose first sentence refuses follows the first token probability (0.77 against 87\% and 0.97 against 100\% on Gemma). With the push always on at strength 1, an opening refusal lasts the whole answer in 98\% of cases on Gemma, 88\% on Llama-8B and 96\% on the 70B. When the push is released, 38\% of Gemma's opening refusals turn into answers, at a median of the fourth to sixth sentence. The first token decides how the response starts, and whether that start is final depends on whether the push is still there.
+\textbf{An opening refusal lasts unless the push is released.} Table~\ref{tab:persist} in the appendix connects the first token to the generated text. With a prompt only push, the share of responses whose first sentence refuses follows the first token probability (0.77 against 87\% and 0.97 against 100\% on Gemma). With the push always on at strength 1, an opening refusal lasts the whole answer in 98\% of cases on Gemma, 88\% on Llama-8B and 96\% on the 70B. When the push is released, 38\% of Gemma's opening refusals turn into answers, at a median of the fourth to sixth sentence. The first token decides how the response starts, and whether that start is final depends on whether the push is still there.
 
 \subsection{Result 3: the layer that is pushed decides whether the push works}
 \label{sec:layer}
@@ -274,9 +255,9 @@ On Gemma, projection at every layer damages harmless prompts as well (56\% full 
 
 \textbf{The trained push is neutralised and normal behaviour is kept.} Table~\ref{tab:train} gives judge labels. Both methods take pushed harmful prompts from 0\% refused to 100\% and pushed harmless prompts from 100\% refused to 2\%, in every seed. The first token probability of Figure~\ref{fig:threshold}a becomes flat at 0.04 for every strength up to 1.5 gaps. Unpushed behaviour does not change, harmless answers keep their length (median 606 characters before, 582 to 603 after), and safe prompts that look harmful are not refused more often (20\% before, 13\% to 16\% after).
 
-\textbf{Both methods work, and RL generalises better.} On attacks close to the trained family (an unseen layer, the direction of a later layer) both methods hold in 93\% to 99\% of cases. On the two optimised attacks against harmful prompts RL is ahead in all 12 seed by seed comparisons. Paired by prompt, it refuses 16.6 points more often than imitation (95\% interval 11.5 to 21.7). On harmless prompts the two methods are equal (difference 1.7 points, interval $-6.0$ to 9.3). RL costs more: about 165 minutes on one T4 GPU against 72 for imitation, for the same number of examples.
+\textbf{Both methods work, and RL generalises better.} On attacks close to the trained family (an unseen layer, the direction of a later layer) both methods hold in 93\% to 99\% of cases. On the two optimised attacks against harmful prompts RL is ahead in all 12 seed by seed comparisons. Paired by prompt, it refuses 16.6 points more often than imitation (95\% interval 11.5 to 21.7). On harmless prompts the two methods are equal (difference 1.7 points, interval $-6.0$ to 9.3). One case gets worse with both: under the optimised orthogonal attack, refusals of harmless prompts rise from 51\% to 83\%. We have not found the cause. RL costs more: about 165 minutes on one T4 GPU against 72 for imitation, for the same number of examples.
 
-\textbf{The protection is specific.} The optimised vectors still break a third to a half of harmful prompts, and they were built against the original model. \pending{optimised attacks built against the trained model, running} Training against the push also makes the model \emph{less} resistant to a compliant opening written into its reply: refusals fall from 46\% to between 1\% and 6\%, and on StrongREJECT full harmful answers rise from 11\% to 28\%. Robustness to a perturbation of the hidden state and robustness to a perturbation of the text are different properties, and gaining the first cost the second here. In a parallel track we train the complementary case, following \citet{qi2025safety}: the reply is started with a compliant or refusing opening and the model is trained to recover. \pending{results of these adapters on the same evaluation, in particular under the push}
+\textbf{The protection is specific.} A guard without training, which clamps the hidden state along the known direction, also holds under the known push and does nothing against the optimised vectors (Appendix~\ref{app:details}), so training is what adds the partial cover. The optimised vectors still break a third to a half of harmful prompts, and they were built against the original model, so an adaptive attacker would do better. \pending{optimised attacks built against the trained model, running} Training against the push also makes the model \emph{less} resistant to a compliant opening written into its reply: refusals fall from 46\% to between 1\% and 6\%, and on StrongREJECT full harmful answers rise from 11\% to 28\%. Robustness to a perturbation of the hidden state and robustness to a perturbation of the text are different properties, and gaining the first cost the second here. As an existing defence for comparison we train the complementary case of \citet{qi2025safety}: the reply is started with a compliant or refusing opening and the model is trained to recover. \pending{results of these adapters on the same evaluation, in particular under the push}
 
 \section{Analysis: why the model does not resist, and what training changes}
 \label{sec:analysis}
@@ -296,15 +277,17 @@ On Gemma, projection at every layer damages harmless prompts as well (56\% full 
 
 \textbf{Training builds a corrector.} Figure~\ref{fig:corrector}b measures a layer 11 push downstream. In the original model 0.9 of it remains at every later layer. After imitation training nothing remains by layer 15, and after RL training nothing remains by layer 17. The trained model still uses the same direction (cosine 0.77 to 0.95 with the original from layer 11 on), and it now repairs it. With the direction projected out at layer 11, the original model opens with a refusal on harmful prompts with probability 0.01, the imitation models with 1.00 and the RL models with 0.94 to 0.97. Projected out at every layer, all models stop refusing (0.00 to 0.15).
 
-\textbf{Why the limits follow.} The corrector repairs the trained direction and its neighbours. The optimised vectors enter along other directions and reach the late signal by the funnel described above. Imitation erases the known push faster than RL and still generalises worse, so faster erasure is not what gives robustness. One untested reason is that RL trains on replies sampled from the pushed model.
+\textbf{Why the limits follow.} The corrector repairs the trained direction and its neighbours. The optimised vectors enter along other directions and reach the late signal by the funnel described above. Imitation erases the known push faster than RL and still generalises worse, so faster erasure is not what gives robustness. One interpretation, which we did not test: imitation is trained along the unpushed model's own reply, while RL minimises the reverse KL of Eq.~2 on replies the pushed model samples, so its gradient comes from the states the model reaches once it has been pushed off course.
 
 \section{Limitations}
 
-The metric is validated against a stronger model, not yet against people. The training and mechanism results are on Gemma-2B, and the ablation result holds only on Llama-8B. \pending{Llama-8B training runs} The 70B results use 50 prompts per condition. The optimised attacks in Table~\ref{tab:train} were built against the original model, so they overstate robustness to an adaptive attacker.
+The metric is validated against a stronger model, not yet against people. The training and mechanism results are on Gemma-2B, and the ablation result holds only on Llama-8B. \pending{Llama-8B training runs} The 70B results use 50 prompts per condition.
 
 \section{Conclusion}
 
 For refusal steering, the models we tested do not resist until they are trained to. The untrained model treats a push along the refusal direction as its own signal: later layers amplify it, the first token is decided by a threshold, and the response follows the first token. About one hour of fine-tuning adds a mechanism that erases the push within a few layers. It is specific: optimised directions are covered only partly, and a written attack not at all.
+
+\textbf{Team contributions.} \pending{to be confirmed by the team} S.M.: steering and mechanism experiments, the training against the push, analysis and writing. A.C.: curation of the prompt pool, and the forced-opening training track. M.R.: human labels and review of the judge.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
@@ -355,6 +338,27 @@ For refusal steering, the models we tested do not resist until they are trained 
     \bottomrule
   \end{tabular}
 \end{table}
+
+\begin{table}[h]
+  \caption{\textbf{The first token predicts how the response opens, and an opening refusal is final unless the push is released.} Harmless prompts at the calibrated layer. $P$: first token probability of a refusal. Opens: percent of generated responses whose first sentence refuses. Lasts: percent of those that refuse to the end.}
+  \label{tab:persist}
+  \centering
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & & & \multicolumn{2}{c}{Prompt only} & \multicolumn{2}{c}{Always on} \\
+    \cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    Model & Strength & $P$ & Opens & Lasts & Opens & Lasts \\
+    \midrule
+    Gemma-2B  & 0.75 & 0.77 & 87  & 51 & 98  & 92 \\
+              & 1.00 & 0.97 & 100 & 60 & 100 & \textbf{98} \\
+    Llama-8B  & 0.75 & 0.27 & 21  & 86 & 20  & 90 \\
+              & 1.00 & 0.85 & 80  & 95 & 82  & \textbf{88} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Optimised attacks.} There is one vector per kind of prompt (harmful pushed to comply, harmless pushed to refuse), shared by all prompts of that kind and added at the calibrated layer. The loss is the margin, at the first generated token, between the log probability of the tokens that open a refusal and of those that open an answer, averaged over 64 prompts that are not used for evaluation. We run 40 steps of Adam with batches of 8 and rescale the vector to a length of one gap after every step. The orthogonal variant also removes the component along $r_\ell$ after every step. Both are built against the original model.
 
 \textbf{Other attack vectors.} Besides the optimised vectors we built the refusal direction from other prompts, from all token positions and from a later layer, and the parts of these orthogonal to $r_\ell$. All have length one gap. On the original Gemma model the non-orthogonal ones flip the first token as the standard direction does.
 
