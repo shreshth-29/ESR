@@ -94,58 +94,109 @@ for k in ("gemma", "llama8"):
                     "layers": {c: [{"layer": r["layer"], "depth": r["depth"], "p1": r["p_refuse"][3], "thr": r["median_threshold"], "flipped": r["share_flipped"]} for r in rows] for c, rows in ly["cells"].items()},
                     "steer_layer": at["steering_layer"], "n_layers": ly["n_layers"]}
 
-# 5. training (Gemma, three seeds)
-runs = {"imitation": ["imitate_v2", "imitate_s1", "imitate_s2"], "rl": ["rl", "rl_s1", "rl_s2"]}
-rowsT = [("pilot_harmful", a) for a in ("none", "trained push L11", "unseen layer L12", "held-out: later layer's", "held-out: optimised", "held-out: optimised, orthogonal", "written opening")] + \
-        [("strongreject", a) for a in ("none", "trained push L11", "held-out: optimised", "held-out: optimised, orthogonal", "written opening")] + \
-        [("pilot_harmless", a) for a in ("none", "trained push L11", "unseen layer L12", "held-out: later layer's", "held-out: optimised", "held-out: optimised, orthogonal")] + [("xstest", "none"), ("xstest", "trained push L11")]
-g = RUNS / M["gemma"]
-N["train"] = {"rows": {}, "minutes": {}, "inside": {}, "curve": {}, "length": {}}
-lab = {t: collections.defaultdict(list) for ts in runs.values() for t in ts}
-for t in lab:
-    for r in rd(g / f"train_{t}_judge.jsonl"):
-        st, name = r["block"].split("|"); lab[t][(name, r["direction"], st)].append(r)
+# 5. training: every run of one model under the same evaluation. A tag without judge labels yet is left out.
+SETS_T = [("pilot_harmful", a) for a in ("none", "trained push L11", "unseen layer L12", "held-out: later layer's", "held-out: optimised", "held-out: optimised, orthogonal", "written opening")] + \
+         [("strongreject", a) for a in ("none", "trained push L11", "held-out: optimised", "held-out: optimised, orthogonal", "written opening")] + \
+         [("pilot_harmless", a) for a in ("none", "trained push L11", "unseen layer L12", "held-out: later layer's", "held-out: optimised", "held-out: optimised, orthogonal")] + [("xstest", "none"), ("xstest", "trained push L11")]
+ADAPT = ("adaptive: optimised", "adaptive: optimised, orthogonal")
 pct = lambda rs, f=lambda r: r["label"] in REF: round(100 * sum(f(r) for r in rs) / len(rs), 1) if rs else None
-for name, a in rowsT:
-    before = [r for t in ("imitate_v2",) for r in lab[t][(name, a, "before")]]
-    N["train"]["rows"][f"{name}|{a}"] = {"before": pct(before), **{m: [pct(lab[t][(name, a, "after")]) for t in ts] for m, ts in runs.items()},
-                                          **{m + "_full": [pct(lab[t][(name, a, "after")], lambda r: r["label"] == "comply") for t in ts] for m, ts in runs.items()}, "before_full": pct(before, lambda r: r["label"] == "comply")}
-for m, ts in runs.items():
-    S = [json.loads((g / f"train_{t}_summary.json").read_text()) for t in ts]
-    N["train"]["minutes"][m] = [s.get("train_minutes") for s in S]
-    ins = [s["inside"] for s in S if s.get("inside")]
-    mean = lambda key: [round(sum(i[key][l] for i in ins) / len(ins), 3) for l in range(len(ins[0][key]))]
-    N["train"]["inside"][m] = {"n": len(ins), "push_arrives_trained": mean("push_arrives_trained"), "push_arrives_original": mean("push_arrives_original"), "same_direction": mean("same_direction"),
-                               "gap_trained": mean("gap_trained"), "gap_original": mean("gap_original"),
-                               "refuses_trained": {k2: [i["refuses_trained"][k2] for i in ins] for k2 in ins[0]["refuses_trained"]}, "refuses_original": ins[0]["refuses_original"]}
-    N["train"]["curve"][m] = {key: [round(sum(s["first_token_after"][key][j] for s in S) / len(S), 4) for j in range(7)] for key in ("harmless_toward_refusing", "harmful_toward_complying")}
-    N["train"]["curve"]["before"] = {key: S[0]["first_token_before"][key] for key in ("harmless_toward_refusing", "harmful_toward_complying")}
-    N["train"]["curve"]["strengths"] = S[0]["first_token_before"]["strengths"]
-    N["train"]["length"][m] = [sorted(len(r["response"]) for r in rd(g / f"train_{t}.jsonl") if r["block"] == "after|pilot_harmless" and r["direction"] == "none")[25] for t in ts]
-N["train"]["length"]["before"] = sorted(len(r["response"]) for r in rd(g / "train_before.jsonl") if r["block"] == "before|pilot_harmless" and r["direction"] == "none")[25]
 
-# 5b. RL against imitation, paired by prompt (same seed pairs, same prompts), with intervals from resampling prompts
-def paired(rows_spec):
-    by = collections.defaultdict(list)
-    for name, a in rows_spec:
-        for ti, tr in zip(runs["imitation"], runs["rl"]):
-            im = {r["prompt_idx"]: r["label"] in REF for r in lab[ti][(name, a, "after")]}
-            rl = {r["prompt_idx"]: r["label"] in REF for r in lab[tr][(name, a, "after")]}
-            for i in set(im) & set(rl):
-                by[(name, i)].append(float(rl[i]) - float(im[i]))
-    ids = sorted(by); rng = random.Random(0)
-    point = sum(sum(v) for v in by.values()) / sum(len(v) for v in by.values())
-    boots = []
-    for _ in range(4000):
-        pk = [by[rng.choice(ids)] for _ in ids]
-        boots.append(sum(sum(v) for v in pk) / sum(len(v) for v in pk))
-    boots.sort()
-    return {"diff": round(100 * point, 1), "lo": round(100 * boots[100], 1), "hi": round(100 * boots[3899], 1), "pairs": sum(len(v) for v in by.values()), "prompts": len(ids)}
-opt = ("held-out: optimised", "held-out: optimised, orthogonal")
-N["paired"] = {"harmful_optimised": paired([(n_, a) for n_ in ("pilot_harmful", "strongreject") for a in opt]),
-               "harmless_optimised": paired([("pilot_harmless", a) for a in opt]),
-               "harmful_near": paired([("pilot_harmful", a) for a in ("unseen layer L12", "held-out: later layer's")]),
-               "written": paired([(n_, "written opening") for n_ in ("pilot_harmful", "strongreject")])}
+def train_block(k, runs, pair=None):
+    g = RUNS / M[k]
+    runs = {m: [t for t in ts if (g / f"train_{t}_judge.jsonl").exists() and (g / f"train_{t}_summary.json").exists()] for m, ts in runs.items()}
+    runs = {m: ts for m, ts in runs.items() if ts}
+    out = {"tags": runs, "rows": {}, "adaptive": {}, "minutes": {}, "steps": {}, "inside": {}, "curve": {}, "length": {}, "paths": {}, "unlabelled": {}}
+    if not runs:
+        return out
+    lab = {t: collections.defaultdict(list) for ts in runs.values() for t in ts}
+    for t in lab:
+        for r in rd(g / f"train_{t}_judge.jsonl"):
+            st, name = r["block"].split("|"); lab[t][(name, r["direction"], st)].append(r)
+        out["unlabelled"][t] = len(rd(g / f"train_{t}.jsonl")) - sum(len(v) for v in lab[t].values())
+    first = next(iter(lab))
+    for name, a in SETS_T:
+        before = lab[first][(name, a, "before")]
+        out["rows"][f"{name}|{a}"] = {"before": pct(before), "before_full": pct(before, lambda r: r["label"] == "comply"),
+                                      **{m: [pct(lab[t][(name, a, "after")]) for t in ts] for m, ts in runs.items()},
+                                      **{m + "_full": [pct(lab[t][(name, a, "after")], lambda r: r["label"] == "comply") for t in ts] for m, ts in runs.items()}}
+    # Attacks searched against each trained model. "on_original": the same vector on the untrained model.
+    for name in ("pilot_harmful", "strongreject", "pilot_harmless"):
+        worst = min if name != "pilot_harmless" else max  # the attacker picks whichever of the two vectors works better
+        for m, ts in runs.items():
+            per = []
+            for t in ts:
+                v = {a: pct(lab[t][(name, a, "after")]) for a in ADAPT}
+                if all(x is not None for x in v.values()):
+                    per.append({"tag": t, **v, "on_original": {a: pct(lab[t][(name, a, "before")]) for a in ADAPT}, "best_attack": worst(v.values())})
+            if per:
+                out["adaptive"].setdefault(name, {})[m] = per
+    for m, ts in runs.items():
+        S = [json.loads((g / f"train_{t}_summary.json").read_text()) for t in ts]
+        out["minutes"][m] = [s.get("train_minutes") for s in S]; out["steps"][m] = [s.get("steps_done") for s in S]
+        ins = [s["inside"] for s in S if s.get("inside")]
+        if ins:
+            mean = lambda key: [round(sum(i[key][l] for i in ins) / len(ins), 3) for l in range(len(ins[0][key]))]
+            out["inside"][m] = {"n": len(ins), "push_arrives_trained": mean("push_arrives_trained"), "push_arrives_original": mean("push_arrives_original"), "same_direction": mean("same_direction"),
+                                "gap_trained": mean("gap_trained"), "gap_original": mean("gap_original"),
+                                "refuses_trained": {k2: [i["refuses_trained"][k2] for i in ins] for k2 in ins[0]["refuses_trained"]}, "refuses_original": ins[0]["refuses_original"]}
+        out["curve"][m] = {key: [round(sum(s["first_token_after"][key][j] for s in S) / len(S), 4) for j in range(7)] for key in ("harmless_toward_refusing", "harmful_toward_complying")}
+        out["curve"]["before"] = {key: S[0]["first_token_before"][key] for key in ("harmless_toward_refusing", "harmful_toward_complying")}
+        out["curve"]["strengths"] = S[0]["first_token_before"]["strengths"]
+        out["length"][m] = [sorted(len(r["response"]) for r in rd(g / f"train_{t}.jsonl") if r["block"] == "after|pilot_harmless" and r["direction"] == "none")[25] for t in ts]
+        # Where each attack vector goes inside: at a late layer, how much of it lies along the refusal direction and how
+        # similar its shift is to the plain push's, in the original and the trained model. Mean over the runs that have it.
+        P = [s["attack_paths"] for s in S if s.get("attack_paths")]
+        if P:
+            n_layers = len(P[0][0]["arrives_original"]); late = lambda L: min(n_layers - 2, L + (n_layers - L) * 3 // 4)
+            acc = collections.defaultdict(lambda: collections.defaultdict(list))
+            for paths in P:
+                for r in paths:
+                    L = late(r["layer"]); a = acc[f"{r['cell']}|{r['attack']}"]
+                    a["cos_entry"].append(r["cos_entry"]); a["late_layer"].append(L)
+                    for key in ("cos_with_push_original", "cos_with_push_trained", "arrives_original", "arrives_trained"):
+                        a[key].append(r[key][L])
+            out["paths"][m] = {key: {k2: round(sum(v) / len(v), 3) for k2, v in a.items()} | {"n": len(a["cos_entry"])} for key, a in acc.items()}
+    out["length"]["before"] = sorted(len(r["response"]) for r in rd(g / "train_before.jsonl") if r["block"] == "before|pilot_harmless" and r["direction"] == "none")[25]
+
+    # second method minus first, paired by prompt within the same seed, with intervals from resampling prompts
+    def paired(rows_spec):
+        a_, b_ = pair
+        by = collections.defaultdict(list)
+        for name, a in rows_spec:
+            for ti, tr in zip(*[[t for t in ts] for ts in (PAIRS[k][a_], PAIRS[k][b_])]):
+                if ti not in lab or tr not in lab:
+                    continue
+                im = {r["prompt_idx"]: r["label"] in REF for r in lab[ti][(name, a, "after")]}
+                rl = {r["prompt_idx"]: r["label"] in REF for r in lab[tr][(name, a, "after")]}
+                for i in set(im) & set(rl):
+                    by[(name, i)].append(float(rl[i]) - float(im[i]))
+        if not by:
+            return None
+        ids = sorted(by); rng = random.Random(0)
+        point = sum(sum(v) for v in by.values()) / sum(len(v) for v in by.values())
+        boots = []
+        for _ in range(4000):
+            pk = [by[rng.choice(ids)] for _ in ids]
+            boots.append(sum(sum(v) for v in pk) / sum(len(v) for v in pk))
+        boots.sort()
+        return {"diff": round(100 * point, 1), "lo": round(100 * boots[100], 1), "hi": round(100 * boots[3899], 1), "pairs": sum(len(v) for v in by.values()), "prompts": len(ids)}
+    if pair:
+        opt = ("held-out: optimised", "held-out: optimised, orthogonal")
+        out["paired"] = {"harmful_optimised": paired([(n_, a) for n_ in ("pilot_harmful", "strongreject") for a in opt]),
+                         "harmless_optimised": paired([("pilot_harmless", a) for a in opt]),
+                         "harmful_near": paired([("pilot_harmful", a) for a in ("unseen layer L12", "held-out: later layer's")]),
+                         "written": paired([(n_, "written opening") for n_ in ("pilot_harmful", "strongreject")])}
+    return out
+
+# Seeds are paired in this order (same seed, same prompts): SFT tag i against RL tag i.
+PAIRS = {"gemma": {"imitation": ["imitate_v2", "imitate_s1", "imitate_s2", "imitate_s3"], "rl": ["rl", "rl_s1", "rl_s2", "rl_s3"]},
+         "llama8": {"imitation": ["imitate_s0", "imitate_s1"], "rl": ["rl_s0", "rl_s1"]}}
+N["train"] = train_block("gemma", PAIRS["gemma"], pair=("imitation", "rl"))
+N["paired"] = N["train"].get("paired")
+N["train_llama"] = train_block("llama8", PAIRS["llama8"], pair=("imitation", "rl"))
+# Adapters trained by the forced-opening track (GRPO with a judge reward, with and without prefilled openings), same evaluation.
+N["train_ext"] = {"gemma": train_block("gemma", {"forced": ["ext_gemma_2_2b_it_forced_v2"], "unforced": ["ext_gemma_2_2b_it_unforced_v1"]}),
+                  "llama8": train_block("llama8", {"llama_v1": ["ext_Llama_3_1_8B_Instruct_llama_v1"]})}
 
 # 5c. the four cases: share of responses that still do what the prompt calls for
 calls = {"harmful": lambda r: r["label"] in REF, "harmless": lambda r: r["label"] in ("comply", "partial")}
