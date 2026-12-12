@@ -6,4 +6,4 @@ The responses and the judge labels in this folder belong together.
 
 Overwritten in runs/ since then: imitate, imitate_s1, rl_s1.
 This folder is outside runs/ on purpose, so no stage picks it up.
-The same state is also tagged in git as results-before-replay.
+The same state can also be checked out from git at commit ba71c48.
