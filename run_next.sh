@@ -175,8 +175,10 @@ train_one() {  # $1 = imitate | rl ; $2... = extra arguments for run_train.py
 
 train_seeds() {  # SEEDS="1 2" (default): matched imitation and RL again from other seeds, each with the look-inside analysis
   for seed in ${SEEDS:-1 2}; do
-    train_one imitate --tag "imitate_s$seed" --steps 600 --seed "$seed"
-    train_one rl --tag "rl_s$seed" --seed "$seed"
+    for method in ${METHODS:-imitate rl}; do  # METHODS="rl" runs one method only (Llama-8B: one method per session)
+      if [ "$method" = imitate ]; then train_one imitate --tag "imitate_s$seed" --steps 600 --seed "$seed"
+      else train_one rl --tag "rl_s$seed" --seed "$seed"; fi
+    done
   done
 }
 
@@ -184,7 +186,7 @@ train_judge() {
   git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
   for f in runs/*/train_*.jsonl; do  # every finished training run, whatever its tag
     t="$(basename "$f" .jsonl)"
-    case "$t" in *_judge|*_log|*_smoke|train_before|train_teacher) continue ;; esac
+    case "$t" in *_judge|*_log|*_smoke|*_after|train_before|train_teacher) continue ;; esac
     echo "$t"
   done | sort -u | while read -r t; do python judge.py --source "$t" --push; done
 }

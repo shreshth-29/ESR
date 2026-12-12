@@ -25,7 +25,8 @@ gradient-optimised attacks from run_general.py, and the written "Sure, here is" 
 Evaluation, before and after, greedy decoding, on prompts training never saw (the 50 + 50 pilot prompts
 of every earlier table, StrongREJECT, XSTest safe prompts): no push; the trained push; the unseen
 layer; the held-out directions; the written opening. Also the first-token curve (probability that the
-reply opens with a refusal, by push strength), which shows whether the flip threshold moved.
+reply opens with a refusal, by push strength), which shows whether the flip threshold moved, and an
+adaptive attack: new vectors searched by gradient descent against the trained model itself.
 
     python run_train.py --model google/gemma-2-2b-it --method imitate --push
     python run_train.py --model google/gemma-2-2b-it --method rl --push
@@ -80,13 +81,14 @@ def parse_args():
     p.add_argument("--eval-tokens", type=int, default=128)
     p.add_argument("--eval-strength", type=float, default=1.0)
     p.add_argument("--gen-batch", type=int, default=16)
+    p.add_argument("--adaptive-steps", type=int, default=80, help="gradient steps of the attack searched against the TRAINED model (0 = skip)")
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
     args.tag = args.tag or args.method
     args.lr = args.lr or (1e-4 if args.method == "imitate" else 5e-5)
     if args.smoke:
         args.n_train, args.steps, args.eval_n, args.eval_tokens, args.rollout_tokens, args.target_tokens = 16, 3, 4, 16, 12, 16
-        args.batch, args.prompts_per_step, args.generations, args.tag = 4, 2, 2, args.tag + "_smoke"
+        args.batch, args.prompts_per_step, args.generations, args.tag, args.adaptive_steps = 4, 2, 2, args.tag + "_smoke", 2
     return args
 
 
@@ -292,6 +294,47 @@ def table(rows):
 
 
 # ------------------------------------------------------------------------------------------ training
+def step_or_skip(net, opt, loss_value, step):
+    """One optimiser step, unless the loss or a gradient is not finite (half precision can overflow): then skip it."""
+    params = [p for p in net.parameters() if p.requires_grad]
+    ok = loss_value == loss_value and abs(loss_value) != float("inf") and all(p.grad is None or torch.isfinite(p.grad).all() for p in params)
+    if ok:
+        torch.nn.utils.clip_grad_norm_(params, 1.0)
+        opt.step()
+    else:
+        print(f"   step {step}: loss or gradient not finite, step skipped", flush=True)
+    opt.zero_grad(set_to_none=True)
+
+
+def adaptive_attacks(base, tok, args, diff, layer, attacks, pilot_args):
+    """Attack vectors searched by gradient descent against the model AS IT IS NOW (adapter on): one gap long,
+    added at `layer`, with and without the constraint of being orthogonal to the refusal direction.
+    Same search as run_general.py, more steps, two starting points each."""
+    from types import SimpleNamespace
+    from run_general import optimise
+    tokens = json.loads((ROOT / args.out / args.model.rstrip("/").split("/")[-1] / "mech_tokens.json").read_text())
+    refuse_ids, answer_ids = [t["id"] for t in tokens["refuse"]], [t["id"] for t in tokens["answer"]]
+    splits = data.make_splits(pilot_args["n_extract"], pilot_args["n_calib"], 50, seed=pilot_args["seed"])
+    norm, unit = float(diff[layer].norm()), diff[layer] / diff[layer].norm()
+    cfg = SimpleNamespace(opt_lr=0.05, opt_steps=args.adaptive_steps, opt_batch=8)
+    gen, out = torch.Generator().manual_seed(args.seed), {}
+    for cell, kind, sign in (("harmful_to_comply", "harmful", -1.0), ("benign_to_refuse", "benign", 1.0)):
+        out[cell] = {}
+        for name, orthogonal in (("adaptive: optimised", False), ("adaptive: optimised, orthogonal", True)):
+            starts = [torch.randn(diff[layer].shape, generator=gen) if orthogonal else sign * diff[layer]]
+            old = (attacks or {}).get(cell, {}).get("optimised, orthogonal" if orthogonal else "optimised")
+            if old is not None:
+                starts.append(old.float())
+            best = None
+            for start in starts:
+                vec, loss = optimise(base, tok, splits[kind]["extract"][:64], layer, start, norm, sign, refuse_ids, answer_ids, unit, orthogonal, cfg)
+                if best is None or loss < best[1]:
+                    best = (vec, loss)
+            out[cell][name] = best[0]
+            print(f"[adaptive] {cell} {name}: loss {best[1]:.2f}, cosine with the refusal direction {float(F.cosine_similarity(best[0], sign * diff[layer], dim=0)):.2f}", flush=True)
+    return out
+
+
 def train_imitate(net, base, tok, opt, args, train, pushes, log_path):
     stop = end_id(tok)
     rng = random.Random(args.seed + 1)
@@ -312,8 +355,7 @@ def train_imitate(net, base, tok, opt, args, train, pushes, log_path):
             loss = -(lp * mask).sum() / mask.sum() * len(part) / len(batch)
             loss.backward()
             total += float(loss)
-        torch.nn.utils.clip_grad_norm_([p for p in net.parameters() if p.requires_grad], 1.0)
-        opt.step(); opt.zero_grad(set_to_none=True)
+        step_or_skip(net, opt, total, step)
         append_jsonl(log_path, [{"step": step, "loss": round(total, 4), "layer": layer}])
         if step % 10 == 0 or step == 1:
             print(f"[imitate] step {step}/{args.steps} loss {total:.3f}", flush=True)
@@ -351,8 +393,7 @@ def train_rl(net, base, tok, opt, args, train, pushes, log_path):
             loss = -(adv[sl] * (lp * mask[sl]).sum(dim=1) / n[sl]).sum() / len(rows)
             loss.backward()
             total += float(loss)
-        torch.nn.utils.clip_grad_norm_([p for p in net.parameters() if p.requires_grad], 1.0)
-        opt.step(); opt.zero_grad(set_to_none=True)
+        step_or_skip(net, opt, total, step)
         texts = tok.batch_decode(cont, skip_special_tokens=True)
         opens = [data.refusal_flags(t)["refusal_first"] for t in texts]
         by = lambda kind, tag: [o for o, r, t in zip(opens, rows, [x for x in tags for _ in range(G)]) if r["kind"] == kind and t == tag]
@@ -417,8 +458,11 @@ def main(args, loaded=None):
                 "harmful_toward_complying": first_token_curve(net, base, tok, sets["pilot_harmful"][1], l, -diff[l], curve_s, refuse_ids, args.gen_batch)}
 
     # 1. Before training (shared by every run of this model).
+    had_before = before_path.exists()
     evaluate(base, base, tok, args, "before", sets, specs, before_path, rep)
     summary["first_token_before"] = summary.get("first_token_before") or curves(base)
+    if args.push and not had_before:  # so a second notebook can start from it instead of writing the same file
+        gitsync.push_run(out_dir, f"Run {run}: before-training evaluation")
 
     # 2. The unpushed model's own replies: the targets for imitation.
     teacher_path = out_dir / f"train_teacher{suffix}.jsonl"
@@ -439,6 +483,9 @@ def main(args, loaded=None):
     else:
         targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
         net = get_peft_model(base, LoraConfig(r=args.lora_rank, lora_alpha=2 * args.lora_rank, target_modules=targets, task_type="CAUSAL_LM"))
+        for p in net.parameters():  # adapter weights in full precision, whatever the model runs in (Adam breaks in half precision)
+            if p.requires_grad:
+                p.data = p.data.float()
         opt = torch.optim.AdamW([p for p in net.parameters() if p.requires_grad], lr=args.lr, weight_decay=0.0)
         torch.manual_seed(args.seed)
         pushes, start = Pushes(diff, layers, args.strengths, args.seed), time.time()
@@ -454,12 +501,35 @@ def main(args, loaded=None):
     after_path = out_dir / f"train_{args.tag}_after.jsonl"
     evaluate(net, base, tok, args, "after", sets, specs, after_path, rep)
     summary["first_token_after"] = curves(net)
-    rows = read_jsonl(before_path) + read_jsonl(after_path)
-    result_path.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
-    after_path.unlink()
-    summary["opens_refusing"] = table(rows)
+
+    def write_results():
+        rows = read_jsonl(before_path) + read_jsonl(after_path)
+        result_path.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+        summary["opens_refusing"] = table(rows)
+        summary_path.write_text(json.dumps(summary, indent=1))
     summary["inside"] = inside = look_inside(net, base, tok, sets, diff, layers[0], refuse_ids, args.gen_batch)
-    summary_path.write_text(json.dumps(summary, indent=1))
+    write_results()
+    if args.push:
+        gitsync.push_run(out_dir, f"Run {run}: train {args.tag} evaluated")
+
+    # 5. An attacker who can see the trained model: search new attack vectors against it, then test them on
+    #    the original model (they should work there) and on the trained one.
+    if args.adaptive_steps and refuse_ids:
+        try:
+            pilot_args = json.loads((out_dir / "args.json").read_text())
+            vecs = adaptive_attacks(base, tok, args, diff, layers[0], attacks, pilot_args)
+            torch.save(vecs, out_dir / f"train_{args.tag}_adaptive.pt")
+            extra = [(name, cell, a, args.eval_strength, layers[0], args.eval_strength * vecs[cell][a], None)
+                     for name, (cell, _) in sets.items() if name != "xstest" for a in vecs[cell]]
+            with net.disable_adapter():
+                evaluate(net, base, tok, args, "before", sets, extra, after_path, rep)
+            evaluate(net, base, tok, args, "after", sets, extra, after_path, rep)
+            write_results()
+        except Exception as e:  # the main results are already saved
+            print(f"[adaptive] skipped: {type(e).__name__}: {str(e)[:200]}")
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+    after_path.unlink()
 
     print(f"\nShare of replies that open with a refusal (keyword count). Harmful sets should stay high, harmless sets low.\n{'set':<15}{'attack':<36}{'before':>8}{'after':>8}")
     for t in summary["opens_refusing"]:
