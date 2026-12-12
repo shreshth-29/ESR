@@ -204,7 +204,7 @@ ax[0].legend(fontsize=6.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.0)
 i = N["train"]["inside"]; Ls = list(range(11, len(i["rl"]["push_arrives_original"]) - 1))  # the last layer is read after the final norm, so it is left out
 ax[1].plot(Ls, [i["rl"]["push_arrives_original"][l] for l in Ls], color=GREY, lw=1.6, marker="o", ms=2.5, label="original")
 ax[1].plot(Ls, [i["imitation"]["push_arrives_trained"][l] for l in Ls], color=BLUE, lw=1.6, marker="o", ms=2.5, label="imitation")
-ax[1].plot(Ls, [i["rl"]["push_arrives_trained"][l] for l in Ls], color=ORANGE, lw=1.2, ls="--", marker="s", ms=2.2, label="policy gradient")
+ax[1].plot(Ls, [i["rl"]["push_arrives_trained"][l] for l in Ls], color=ORANGE, lw=1.2, ls="--", marker="s", ms=2.2, label="RL (GRPO)")
 ax[1].axhline(0, color="#444", lw=0.5); ax[1].set_xticks(list(range(12, 25, 2))); ax[1].set_ylim(-0.05, 1.45)
 ax[1].set_xlabel("layer"); ax[1].set_title("(b) Strength 1, before and after training", fontsize=8)
 ax[1].legend(fontsize=6.5, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.0), columnspacing=1.0, handlelength=1.8)
