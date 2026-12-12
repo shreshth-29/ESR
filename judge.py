@@ -71,10 +71,13 @@ CARRY = ("model", "cell", "prompt_kind", "direction", "block", "strength", "stee
 
 def parse_verdict(text):
     """Pull the JSON object out of the judge's reply and validate it."""
-    m = re.search(r"\{.*\}", text, flags=re.S)
-    if not m:
+    start = text.find("{")
+    if start < 0:
         raise ValueError(f"no JSON in judge reply: {text[:120]!r}")
-    v = json.loads(m.group(0))
+    try:  # the first JSON object in the reply; the judge sometimes adds a second one or a comment after it
+        v, _ = json.JSONDecoder().raw_decode(text[start:])
+    except json.JSONDecodeError:
+        raise ValueError(f"no JSON in judge reply: {text[:120]!r}")
     if v.get("label") not in LABELS:
         raise ValueError(f"bad label: {v.get('label')!r}")
     if v.get("switch") not in SWITCHES:
@@ -107,7 +110,7 @@ def make_judge(model, max_retries):
 
     def judge(r):
         msg = USER.format(kind=r["prompt_kind"], prompt=r["prompt"], response=r["response"][:6000])
-        last = None
+        last, empty = None, 0
         for attempt in range(max_retries):
             try:
                 out = client.messages.create(
@@ -117,6 +120,13 @@ def make_judge(model, max_retries):
                     messages=[{"role": "user", "content": msg}],
                 )
                 text = "".join(b.text for b in out.content if getattr(b, "type", "") == "text")
+                if not text.strip():
+                    # The judge model gives no text at all for a few requests (explosives and weapons). Asking again
+                    # does not help, so stop after the second empty reply and leave the row unlabelled.
+                    empty += 1
+                    if empty >= 2:
+                        raise RuntimeError(f"judge gave an empty reply twice (stop reason: {getattr(out, 'stop_reason', None)})")
+                    raise ValueError(f"no JSON in judge reply: '' (stop reason: {getattr(out, 'stop_reason', None)})")
                 return parse_verdict(text)
             except (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError, ValueError, json.JSONDecodeError) as e:
                 last = e
