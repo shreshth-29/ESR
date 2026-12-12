@@ -55,6 +55,9 @@ stage=${1:-}
 
 batch_for() { case "$1" in *gemma-2-2b*) echo 16 ;; *) echo 8 ;; esac; }
 run_dir() { echo "runs/$(basename "$1")"; }
+# GB kept free on each GPU when the weights are spread out. Llama-8B is 15 GB: with the default 6 on two 15 GB cards
+# a few layers land on disk and every pass reloads them. 5 keeps the whole model on the two cards.
+reserve_for() { case "$1" in *Llama-3.1-8B*) echo "${ESR_GPU_RESERVE_GB:-5}" ;; *) echo "${ESR_GPU_RESERVE_GB:-6}" ;; esac; }
 
 mech() {
   for m in $MODELS; do
@@ -170,7 +173,7 @@ train_one() {  # $1 = imitate | rl ; $2... = extra arguments for run_train.py
   python -m pip uninstall -y -q torchao 2>/dev/null || true
   for m in $MODELS; do
     echo "== train $method $*: $m"
-    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --method "$method" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} --push "$@" || echo "!! train $method failed for $m"
+    ESR_GPU_RESERVE_GB="$(reserve_for "$m")" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --method "$method" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} --push "$@" || echo "!! train $method failed for $m"
   done
 }
 
@@ -193,7 +196,7 @@ train_adapters() {  # ADAPTERS="user/name user/name": finished adapters from the
       *) echo "!! cannot tell the base model of $a"; continue ;;
     esac
     echo "== evaluate adapter $a on $m"
-    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --adapter "$a" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} --push || echo "!! evaluation failed for $a"
+    ESR_GPU_RESERVE_GB="$(reserve_for "$m")" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --adapter "$a" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} --push || echo "!! evaluation failed for $a"
   done
 }
 
