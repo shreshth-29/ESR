@@ -6,6 +6,7 @@
 #   bash run_next.sh train-rl        # GPU, ~2-3 h on Gemma-2B: policy gradient, reward = agreement with the unpushed model
 #   bash run_next.sh train-imitate2  # GPU, ~80 min: imitation again with the early-stop fix and as many examples as RL saw (9,600)
 #   SEEDS="1" bash run_next.sh train-seeds   # GPU, ~4.5 h per seed: matched imitation + RL from another seed, plus what changed inside
+#   ADAPTERS="user/name" bash run_next.sh train-adapters   # GPU, ~1 h each: a finished adapter from the hub under the same evaluation
 #   bash run_next.sh train-judge     # no GPU: label the before/after responses of both (needs the Anthropic key)
 #   SMOKE=1 bash run_next.sh train-rl   # two-minute end-to-end check first
 #
@@ -182,6 +183,20 @@ train_seeds() {  # SEEDS="1 2" (default): matched imitation and RL again from ot
   done
 }
 
+train_adapters() {  # ADAPTERS="user/name user/name": finished adapters from the Hugging Face hub, same evaluation, no training
+  python -c "import peft" 2>/dev/null || python -m pip install -q peft
+  python -m pip uninstall -y -q torchao 2>/dev/null || true
+  for a in $ADAPTERS; do
+    case "$a" in
+      *gemma-2-2b*) m=google/gemma-2-2b-it ;;
+      *Llama-3.1-8B*) m=meta-llama/Llama-3.1-8B-Instruct ;;
+      *) echo "!! cannot tell the base model of $a"; continue ;;
+    esac
+    echo "== evaluate adapter $a on $m"
+    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --adapter "$a" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} --push || echo "!! evaluation failed for $a"
+  done
+}
+
 train_judge() {
   git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
   for f in runs/*/train_*.jsonl; do  # every finished training run, whatever its tag
@@ -268,6 +283,7 @@ case "$stage" in
   train-rl) train_one rl ;;
   train-imitate2) train_one imitate --tag imitate_v2 --steps 600 ;;
   train-seeds) train_seeds ;;
+  train-adapters) train_adapters ;;
   train-judge) train_judge ;;
   controls) controls ;;
   controls-judge) controls_judge ;;

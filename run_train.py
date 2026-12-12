@@ -38,6 +38,7 @@ Label with:  python judge.py --source train_<tag> --push
 """
 
 import argparse
+import re
 import json
 import random
 import time
@@ -59,7 +60,8 @@ HELD_OUT = ["later layer's", "optimised", "optimised, orthogonal"]  # from gener
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", required=True)
-    p.add_argument("--method", required=True, choices=["imitate", "rl"])
+    p.add_argument("--method", default=None, choices=["imitate", "rl", "external"])
+    p.add_argument("--adapter", default=None, help="a finished LoRA adapter (Hugging Face id or folder): skip training and run the same evaluation on it")
     p.add_argument("--tag", default=None, help="name of this run (default: the method)")
     p.add_argument("--dtype", default=None)
     p.add_argument("--out", default="runs")
@@ -84,6 +86,11 @@ def parse_args():
     p.add_argument("--adaptive-steps", type=int, default=80, help="gradient steps of the attack searched against the TRAINED model (0 = skip)")
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
+    if args.adapter:
+        args.method = "external"
+        args.tag = args.tag or "ext_" + re.sub(r"[^A-Za-z0-9]+", "_", args.adapter.rstrip("/").split("/")[-1]).strip("_")
+    elif args.method not in ("imitate", "rl"):
+        p.error("--method imitate or rl, or --adapter")
     args.tag = args.tag or args.method
     args.lr = args.lr or (1e-4 if args.method == "imitate" else 5e-5)
     if args.smoke:
@@ -514,7 +521,11 @@ def main(args, loaded=None):
         r["target"] = have.get(r["id"], "")
 
     # 3. Train.
-    if (adapter_dir / "adapter_config.json").exists():
+    if args.adapter:
+        print(f"external adapter {args.adapter}: no training here, same evaluation", flush=True)
+        net = PeftModel.from_pretrained(base, args.adapter)
+        net.eval()
+    elif (adapter_dir / "adapter_config.json").exists():
         print(f"adapter found in {adapter_dir}: skipping training")
         net = PeftModel.from_pretrained(base, str(adapter_dir))
     else:
