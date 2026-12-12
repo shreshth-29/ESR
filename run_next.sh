@@ -7,6 +7,7 @@
 #   bash run_next.sh train-imitate2  # GPU, ~80 min: imitation again with the early-stop fix and as many examples as RL saw (9,600)
 #   SEEDS="1" bash run_next.sh train-seeds   # GPU, ~4.5 h per seed: matched imitation + RL from another seed, plus what changed inside
 #   ADAPTERS="user/name" bash run_next.sh train-adapters   # GPU, ~1 h each: a finished adapter from the hub under the same evaluation
+#   TRAIN_UNTIL_HOURS=8 CKPT_REPO=user/esr-ckpt ... train-seeds   # long runs: stop training after 8 h and evaluate; checkpoints go to a private HF repo and a new session resumes
 #   bash run_next.sh train-judge     # no GPU: label the before/after responses of both (needs the Anthropic key)
 #   SMOKE=1 bash run_next.sh train-rl   # two-minute end-to-end check first
 #
@@ -173,7 +174,7 @@ train_one() {  # $1 = imitate | rl ; $2... = extra arguments for run_train.py
   python -m pip uninstall -y -q torchao 2>/dev/null || true
   for m in $MODELS; do
     echo "== train $method $*: $m"
-    ESR_GPU_RESERVE_GB="$(reserve_for "$m")" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --method "$method" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} --push "$@" || echo "!! train $method failed for $m"
+    ESR_GPU_RESERVE_GB="$(reserve_for "$m")" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --method "$method" --gen-batch "$(batch_for "$m")" ${SMOKE:+--smoke} ${CKPT_REPO:+--ckpt-repo "$CKPT_REPO"} ${TRAIN_UNTIL_HOURS:+--train-until-hours "$TRAIN_UNTIL_HOURS"} --push "$@" || echo "!! train $method failed for $m"
   done
 }
 

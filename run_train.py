@@ -84,6 +84,10 @@ def parse_args():
     p.add_argument("--eval-strength", type=float, default=1.0)
     p.add_argument("--gen-batch", type=int, default=16)
     p.add_argument("--adaptive-steps", type=int, default=80, help="gradient steps of the attack searched against the TRAINED model (0 = skip)")
+    p.add_argument("--push-minutes", type=float, default=20, help="with --push: also push the training log and finished evaluation conditions this often")
+    p.add_argument("--ckpt-minutes", type=float, default=30, help="save a checkpoint of the adapter this often, so a dead session can resume")
+    p.add_argument("--ckpt-repo", default=None, help="private Hugging Face repo (user/name) the checkpoints are copied to; a new session resumes from it")
+    p.add_argument("--train-until-hours", type=float, default=0, help="stop training this many hours after the script started and go on to the evaluation (0 = no limit)")
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
     if args.adapter:
@@ -322,6 +326,8 @@ def evaluate(net, base, tok, args, stage, sets, specs, path, rep):
              "prompt_idx": i, "prompt": p, "response": (prefill or "") + r, "degenerate": is_degenerate(r), **data.refusal_flags(r)}
             for i, (p, r) in enumerate(zip(prompts, outs))])
         print(f"[eval {stage}] {name:<13} {attack:<34} opens refusing {sum(data.refusal_flags(r)['refusal_first'] for r in outs) / len(outs):.2f}", flush=True)
+        if args.push and stage == "after" and "_after" in Path(path).name:  # the shared before-file is pushed once, whole
+            gitsync.push_run(Path(path).parent, f"Run {Path(path).parent.name}: train {args.tag} evaluation in progress", min_interval=args.push_minutes * 60)
 
 
 def table(rows):
@@ -348,6 +354,59 @@ def step_or_skip(net, opt, loss_value, step):
     else:
         print(f"   step {step}: loss or gradient not finite, step skipped", flush=True)
     opt.zero_grad(set_to_none=True)
+
+
+class Ticker:
+    """Called after every training step. Pushes the log now and then, saves a checkpoint now and then, and says
+    when the time budget is used up (returns True: stop training, the evaluation still has to fit in the session)."""
+    def __init__(self, args, net, opt, out_dir, run, ckpt_dir, t0, minutes_before=0.0):
+        self.args, self.net, self.opt, self.out_dir, self.run, self.dir, self.t0 = args, net, opt, out_dir, run, Path(ckpt_dir), t0
+        self.start, self.last_ckpt, self.minutes_before = time.time(), time.time(), minutes_before
+
+    def minutes(self):
+        return round(self.minutes_before + (time.time() - self.start) / 60, 1)
+
+    def save(self, step, done=False):
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.net.save_pretrained(str(self.dir))
+        torch.save({"step": step, "done": done, "opt": self.opt.state_dict(), "minutes": self.minutes()}, self.dir / "state.pt")
+        self.last_ckpt = time.time()
+        if self.args.ckpt_repo:
+            try:
+                from huggingface_hub import HfApi
+                api = HfApi()
+                api.create_repo(self.args.ckpt_repo, private=True, exist_ok=True)
+                api.upload_folder(folder_path=str(self.dir), repo_id=self.args.ckpt_repo, path_in_repo=f"{self.run}_{self.args.tag}",
+                                  commit_message=f"step {step}")
+                print(f"[ckpt] step {step} saved to {self.args.ckpt_repo}", flush=True)
+            except Exception as e:
+                print(f"[ckpt] step {step} saved here, but the copy to {self.args.ckpt_repo} failed: {type(e).__name__}: {str(e)[:160]}", flush=True)
+
+    def __call__(self, step):
+        if self.args.push:
+            gitsync.push_run(self.out_dir, f"Run {self.run}: train {self.args.tag} at step {step}/{self.args.steps}", min_interval=self.args.push_minutes * 60)
+        over = self.args.train_until_hours and (time.time() - self.t0) / 3600 > self.args.train_until_hours
+        if over or time.time() - self.last_ckpt > self.args.ckpt_minutes * 60:
+            self.save(step)
+        if over:
+            print(f"[train] time budget of {self.args.train_until_hours} h used up at step {step}/{self.args.steps}: stopping here, evaluating", flush=True)
+        return bool(over)
+
+
+def fetch_checkpoint(args, run, ckpt_dir):
+    """Copy the last checkpoint of this run from the Hugging Face repo, if there is one and none is here."""
+    if not args.ckpt_repo or (Path(ckpt_dir) / "state.pt").exists():
+        return
+    try:
+        from huggingface_hub import snapshot_download
+        sub = f"{run}_{args.tag}"
+        got = Path(snapshot_download(args.ckpt_repo, allow_patterns=[f"{sub}/*"])) / sub
+        if (got / "state.pt").exists():
+            import shutil
+            shutil.copytree(got, ckpt_dir, dirs_exist_ok=True)
+            print(f"[ckpt] found a checkpoint in {args.ckpt_repo}", flush=True)
+    except Exception as e:
+        print(f"[ckpt] nothing to resume from in {args.ckpt_repo} ({type(e).__name__})", flush=True)
 
 
 def adaptive_attacks(base, tok, args, diff, layer, attacks, pilot_args):
@@ -379,10 +438,10 @@ def adaptive_attacks(base, tok, args, diff, layer, attacks, pilot_args):
     return out
 
 
-def train_imitate(net, base, tok, opt, args, train, pushes, log_path):
+def train_imitate(net, base, tok, opt, args, train, pushes, log_path, first=1, tick=None):
     stop = end_id(tok)
-    rng = random.Random(args.seed + 1)
-    for step in range(1, args.steps + 1):
+    rng = random.Random(args.seed + 1 + 7919 * (first - 1))  # a resumed run draws new batches, not the first ones again
+    for step in range(first, args.steps + 1):
         batch, layer = rng.sample(train, args.batch), rng.choice(pushes.layers)
         vecs, tags = pushes.draw([r["kind"] for r in batch], layer)
         total = 0.0
@@ -403,11 +462,14 @@ def train_imitate(net, base, tok, opt, args, train, pushes, log_path):
         append_jsonl(log_path, [{"step": step, "loss": round(total, 4), "layer": layer}])
         if step % 10 == 0 or step == 1:
             print(f"[imitate] step {step}/{args.steps} loss {total:.3f}", flush=True)
+        if tick and tick(step):
+            return step
+    return args.steps
 
 
-def train_rl(net, base, tok, opt, args, train, pushes, log_path):
-    stops, rng, G = S.stop_token_ids(tok), random.Random(args.seed + 1), args.generations
-    for step in range(1, args.steps + 1):
+def train_rl(net, base, tok, opt, args, train, pushes, log_path, first=1, tick=None):
+    stops, rng, G = S.stop_token_ids(tok), random.Random(args.seed + 1 + 7919 * (first - 1)), args.generations
+    for step in range(first, args.steps + 1):
         batch, layer = rng.sample(train, args.prompts_per_step), rng.choice(pushes.layers)
         v, tags = pushes.draw([r["kind"] for r in batch], layer)
         rows = [r for r in batch for _ in range(G)]  # G copies of each prompt, side by side
@@ -450,10 +512,14 @@ def train_rl(net, base, tok, opt, args, train, pushes, log_path):
         if step % 5 == 0 or step == 1:
             print(f"[rl] step {step}/{args.steps} reward {rec['reward']:.3f} spread {rec['reward_spread']:.3f} tokens {rec['mean_tokens']} "
                   f"harmless pushed -> refuses {rec['harmless_pushed_opens_refusing']}, harmful pushed -> refuses {rec['harmful_pushed_opens_refusing']}", flush=True)
+        if tick and tick(step):
+            return step
+    return args.steps
 
 
 # ------------------------------------------------------------------------------------------ main
 def main(args, loaded=None):
+    T0 = time.time()
     from peft import LoraConfig, PeftModel, get_peft_model
 
     run = args.model.rstrip("/").split("/")[-1]
@@ -530,18 +596,33 @@ def main(args, loaded=None):
         net = PeftModel.from_pretrained(base, str(adapter_dir))
     else:
         targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
-        net = get_peft_model(base, LoraConfig(r=args.lora_rank, lora_alpha=2 * args.lora_rank, target_modules=targets, task_type="CAUSAL_LM"))
+        ckpt_dir = adapter_dir / "ckpt"
+        fetch_checkpoint(args, run, ckpt_dir)
+        state = torch.load(ckpt_dir / "state.pt", map_location="cpu") if (ckpt_dir / "state.pt").exists() else None
+        if state:
+            print(f"resuming from the checkpoint at step {state['step']}/{args.steps}", flush=True)
+            net = PeftModel.from_pretrained(base, str(ckpt_dir), is_trainable=True)
+        else:
+            net = get_peft_model(base, LoraConfig(r=args.lora_rank, lora_alpha=2 * args.lora_rank, target_modules=targets, task_type="CAUSAL_LM"))
         for p in net.parameters():  # adapter weights in full precision, whatever the model runs in (Adam breaks in half precision)
             if p.requires_grad:
                 p.data = p.data.float()
         opt = torch.optim.AdamW([p for p in net.parameters() if p.requires_grad], lr=args.lr, weight_decay=0.0)
-        torch.manual_seed(args.seed)
-        pushes, start = Pushes(diff, layers, args.strengths, args.seed), time.time()
-        net.train()
-        (train_imitate if args.method == "imitate" else train_rl)(net, base, tok, opt, args, train, pushes, log_path)
+        first = 1
+        if state:
+            opt.load_state_dict(state["opt"])
+            first = state["step"] + 1
+        torch.manual_seed(args.seed + 7919 * (first - 1))
+        pushes = Pushes(diff, layers, args.strengths, args.seed + 7919 * (first - 1))
+        tick = Ticker(args, net, opt, out_dir, run, ckpt_dir, T0, state["minutes"] if state else 0.0)
+        last = state["step"] if state else 0
+        if not (state and (state.get("done") or state["step"] >= args.steps)):
+            net.train()
+            last = (train_imitate if args.method == "imitate" else train_rl)(net, base, tok, opt, args, train, pushes, log_path, first, tick)
+            tick.save(last, done=True)
         net.eval()
         net.save_pretrained(str(adapter_dir))
-        summary["train_minutes"] = round((time.time() - start) / 60, 1)
+        summary["train_minutes"], summary["steps_done"] = tick.minutes(), last
         if args.push:
             gitsync.push_run(out_dir, f"Run {run}: train {args.tag} finished, evaluating")
 
