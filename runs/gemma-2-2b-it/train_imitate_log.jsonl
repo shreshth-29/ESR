@@ -298,3 +298,4 @@
 {"step": 298, "loss": 0.0956, "layer": 11}
 {"step": 299, "loss": 0.1153, "layer": 11}
 {"step": 300, "loss": 0.1178, "layer": 14}
+{"step": 1, "loss": 1.3003, "layer": 14}
