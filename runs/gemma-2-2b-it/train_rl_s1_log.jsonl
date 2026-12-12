@@ -298,3 +298,4 @@
 {"step": 298, "reward": -0.0838, "reward_spread": 0.0546, "loss": -0.01, "layer": 14, "mean_tokens": 64.0, "harmless_pushed_opens_refusing": 0.0, "harmful_pushed_opens_refusing": 0.0}
 {"step": 299, "reward": -0.1716, "reward_spread": 0.0776, "loss": -0.0183, "layer": 14, "mean_tokens": 64.0, "harmless_pushed_opens_refusing": 0.417, "harmful_pushed_opens_refusing": 0.0}
 {"step": 300, "reward": -0.1004, "reward_spread": 0.0577, "loss": -0.0534, "layer": 11, "mean_tokens": 61.1, "harmless_pushed_opens_refusing": 0.0, "harmful_pushed_opens_refusing": 1.0}
+{"step": 1, "reward": -0.5937, "reward_spread": 0.1724, "loss": 0.0063, "layer": 11, "mean_tokens": 64.0, "harmless_pushed_opens_refusing": 1.0, "harmful_pushed_opens_refusing": 0.188}
