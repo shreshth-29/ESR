@@ -219,6 +219,43 @@ def look_inside(net, base, tok, sets, diff, layer, refuse_ids, bs=16):
     return out
 
 
+@torch.no_grad()
+def attack_paths(net, base, tok, sets, diff, layer, named, bs=16):
+    """Where does each attack vector go inside? For the original model and the trained one, per layer:
+    cos_entry      cosine of the vector with the refusal direction at `layer`, signed the attack's way (1 = it IS the push)
+    cos_with_push  cosine of the shift the vector causes at each later layer with the shift the plain refusal push
+                   causes in the ORIGINAL model (high = it ends in the same late signal)
+    arrives        how much of that shift lies along the original direction at each layer, in gaps, signed the attack's way
+    named: list of (cell, attack name, vector at strength 1, layer it is added at; None = `layer`)."""
+    out, n_layers = [], diff.shape[0]
+    unit = diff / diff.norm(dim=1, keepdim=True)
+    prompts = {"harmful_to_comply": sets["pilot_harmful"][1], "benign_to_refuse": sets["pilot_harmless"][1]}
+    sign = {"harmful_to_comply": -1.0, "benign_to_refuse": 1.0}
+    clean, ref = {}, {}
+    for cell, ps in prompts.items():
+        with net.disable_adapter():
+            clean[(cell, "original")] = last_states(net, base, tok, ps, bs=bs)
+            for at in sorted({a if a is not None else layer for c, _, _, a in named if c == cell}):
+                ref[(cell, at)] = (last_states(net, base, tok, ps, at, sign[cell] * diff[at], bs=bs) - clean[(cell, "original")]).mean(0)
+        clean[(cell, "trained")] = last_states(net, base, tok, ps, bs=bs)
+    for cell, name, vec, at in named:
+        vec, layer = vec.float().cpu(), (at if at is not None else layer)
+        rec = {"cell": cell, "attack": name, "layer": layer,
+               "cos_entry": round(float(F.cosine_similarity(vec, sign[cell] * diff[layer], dim=0)), 3)}
+        for model in ("original", "trained"):
+            ctx = net.disable_adapter() if model == "original" else torch.no_grad()
+            with ctx:
+                shift = (last_states(net, base, tok, prompts[cell], layer, vec, bs=bs) - clean[(cell, model)]).mean(0)
+            rec[f"cos_with_push_{model}"] = [round(float(F.cosine_similarity(shift[l], ref[(cell, layer)][l], dim=0)), 3) if l >= layer else None for l in range(n_layers)]
+            rec[f"arrives_{model}"] = [round(float(sign[cell] * (shift[l] @ unit[l]) / diff[l].norm()), 3) if l >= layer else None for l in range(n_layers)]
+        out.append(rec)
+        late = min(n_layers - 1, layer + (n_layers - layer) * 3 // 4)
+        print(f"[paths] {cell} {name}: entry cosine {rec['cos_entry']:.2f}; at layer {late} cosine with the push's shift "
+              f"{rec['cos_with_push_original'][late]:.2f} original, {rec['cos_with_push_trained'][late]:.2f} trained; "
+              f"arrives {rec['arrives_original'][late]:.2f} original, {rec['arrives_trained'][late]:.2f} trained", flush=True)
+    return out
+
+
 # ------------------------------------------------------------------------------------------ pushes
 class Pushes:
     def __init__(self, diff, layers, strengths, seed):
@@ -524,6 +561,12 @@ def main(args, loaded=None):
             with net.disable_adapter():
                 evaluate(net, base, tok, args, "before", sets, extra, after_path, rep)
             evaluate(net, base, tok, args, "after", sets, extra, after_path, rep)
+            write_results()
+            # Which way do the attacks go inside: the refusal push, the old optimised vectors, and the new ones.
+            named = [(c, "refusal push", (-1.0 if c == "harmful_to_comply" else 1.0) * diff[layers[0]], layers[0]) for c in vecs]
+            named += [(c, f"held-out: {a}", attacks[c][a], cal_layer) for c in vecs for a in ("optimised", "optimised, orthogonal") if attacks and a in attacks.get(c, {})]
+            named += [(c, a, vecs[c][a], layers[0]) for c in vecs for a in vecs[c]]
+            summary["attack_paths"] = attack_paths(net, base, tok, sets, diff, layers[0], named, args.gen_batch)
             write_results()
         except Exception as e:  # the main results are already saved
             print(f"[adaptive] skipped: {type(e).__name__}: {str(e)[:200]}")
