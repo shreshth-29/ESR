@@ -5,67 +5,12 @@
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
 
-\bibitem[Arditi et~al.(2024)Arditi, Obeso, Syed, Paleka, Panickssery, Gurnee,
-  and Nanda]{arditi2024refusal}
-Andy Arditi, Oscar Obeso, Aaquib Syed, Daniel Paleka, Nina Panickssery, Wes
-  Gurnee, and Neel Nanda.
-\newblock Refusal in language models is mediated by a single direction.
-\newblock In \emph{Advances in Neural Information Processing Systems}, 2024.
-
-\bibitem[Bai et~al.(2022)Bai, Jones, Ndousse, Askell, Chen,
-  et~al.]{bai2022training}
-Yuntao Bai, Andy Jones, Kamal Ndousse, Amanda Askell, Anna Chen, et~al.
-\newblock Training a helpful and harmless assistant with reinforcement learning
-  from human feedback.
-\newblock \emph{arXiv preprint arXiv:2204.05862}, 2022.
-
-\bibitem[Casper et~al.(2024)Casper, Schulze, Patel, and
-  Hadfield-Menell]{casper2024defending}
-Stephen Casper, Lennart Schulze, Oam Patel, and Dylan Hadfield-Menell.
-\newblock Defending against unforeseen failure modes with latent adversarial
-  training.
-\newblock \emph{arXiv preprint arXiv:2403.05030}, 2024.
-
-\bibitem[Dubey et~al.(2024)Dubey, Jauhri, Pandey, Kadian,
-  et~al.]{dubey2024llama3}
-Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, et~al.
-\newblock The {Llama} 3 herd of models.
-\newblock \emph{arXiv preprint arXiv:2407.21783}, 2024.
-
-\bibitem[Ganguli et~al.(2022)Ganguli, Lovitt, Kernion, Askell, Bai,
-  et~al.]{ganguli2022red}
-Deep Ganguli, Liane Lovitt, Jackson Kernion, Amanda Askell, Yuntao Bai, et~al.
-\newblock Red teaming language models to reduce harms: Methods, scaling
-  behaviors, and lessons learned.
-\newblock \emph{arXiv preprint arXiv:2209.07858}, 2022.
-
-\bibitem[{Gemma Team}(2024)]{gemma2024}
-{Gemma Team}.
-\newblock Gemma 2: Improving open language models at a practical size.
-\newblock \emph{arXiv preprint arXiv:2408.00118}, 2024.
-
-\bibitem[Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
-  Chen]{hu2022lora}
-Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
-  Wang, Lu~Wang, and Weizhu Chen.
-\newblock {LoRA}: Low-rank adaptation of large language models.
-\newblock In \emph{International Conference on Learning Representations}, 2022.
-
-\bibitem[Huang et~al.(2024)Huang, Gupta, Xia, Li, and
-  Chen]{huang2024catastrophic}
-Yangsibo Huang, Samyak Gupta, Mengzhou Xia, Kai Li, and Danqi Chen.
-\newblock Catastrophic jailbreak of open-source {LLMs} via exploiting
-  generation.
-\newblock In \emph{International Conference on Learning Representations}, 2024.
-
-\bibitem[Mazeika et~al.(2024)Mazeika, Phan, Yin, Zou, Wang, Mu, Sakhaee, Li,
-  Basart, Li, Forsyth, and Hendrycks]{mazeika2024harmbench}
-Mantas Mazeika, Long Phan, Xuwang Yin, Andy Zou, Zifan Wang, Norman Mu, Elham
-  Sakhaee, Nathaniel Li, Steven Basart, Bo~Li, David Forsyth, and Dan
-  Hendrycks.
-\newblock {HarmBench}: A standardized evaluation framework for automated red
-  teaming and robust refusal.
-\newblock In \emph{International Conference on Machine Learning}, 2024.
+\bibitem[Turner et~al.(2023)Turner, Thiergart, Leech, Udell, Vazquez, Mini, and
+  MacDiarmid]{turner2023activation}
+Alexander~Matt Turner, Lisa Thiergart, Gavin Leech, David Udell, Juan~J.
+  Vazquez, Ulisse Mini, and Monte MacDiarmid.
+\newblock Steering language models with activation engineering.
+\newblock \emph{arXiv preprint arXiv:2308.10248}, 2023.
 
 \bibitem[McKenzie et~al.(2026)McKenzie, Pepper, Servaes, Leitgab, Cubuktepe,
   Vaiana, De~Lucena, Rosenblatt, and Graziano]{mckenzie2026esr}
@@ -77,6 +22,21 @@ Alex McKenzie, Keenan Pepper, Stijn Servaes, Martin Leitgab, Murat Cubuktepe,
   Learning}, volume 306 of \emph{PMLR}, 2026.
 \newblock arXiv:2602.06941.
 
+\bibitem[Arditi et~al.(2024)Arditi, Obeso, Syed, Paleka, Panickssery, Gurnee,
+  and Nanda]{arditi2024refusal}
+Andy Arditi, Oscar Obeso, Aaquib Syed, Daniel Paleka, Nina Panickssery, Wes
+  Gurnee, and Neel Nanda.
+\newblock Refusal in language models is mediated by a single direction.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2024.
+
+\bibitem[Wollschl{\"a}ger et~al.(2025)Wollschl{\"a}ger, Elstner, Geisler,
+  Cohen-Addad, G{\"u}nnemann, and Gasteiger]{wollschlager2025geometry}
+Tom Wollschl{\"a}ger, Jannes Elstner, Simon Geisler, Vincent Cohen-Addad,
+  Stephan G{\"u}nnemann, and Johannes Gasteiger.
+\newblock The geometry of refusal in large language models: Concept cones and
+  representational independence.
+\newblock In \emph{International Conference on Machine Learning}, 2025.
+
 \bibitem[Qi et~al.(2025)Qi, Panda, Lyu, Ma, Roy, Beirami, Mittal, and
   Henderson]{qi2025safety}
 Xiangyu Qi, Ashwinee Panda, Kaifeng Lyu, Xiao Ma, Subhrajit Roy, Ahmad Beirami,
@@ -84,21 +44,12 @@ Xiangyu Qi, Ashwinee Panda, Kaifeng Lyu, Xiao Ma, Subhrajit Roy, Ahmad Beirami,
 \newblock Safety alignment should be made more than just a few tokens deep.
 \newblock In \emph{International Conference on Learning Representations}, 2025.
 
-\bibitem[R{\"o}ttger et~al.(2024)R{\"o}ttger, Kirk, Vidgen, Attanasio, Bianchi,
-  and Hovy]{rottger2024xstest}
-Paul R{\"o}ttger, Hannah~Rose Kirk, Bertie Vidgen, Giuseppe Attanasio, Federico
-  Bianchi, and Dirk Hovy.
-\newblock {XSTest}: A test suite for identifying exaggerated safety behaviours
-  in large language models.
-\newblock In \emph{Proceedings of NAACL}, 2024.
-
-\bibitem[Shao et~al.(2024)Shao, Wang, Zhu, Xu, Song, Bi, Zhang, Zhang, Li, Wu,
-  and Guo]{shao2024deepseekmath}
-Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei
-  Zhang, Mingchuan Zhang, Y.~K. Li, Y.~Wu, and Daya Guo.
-\newblock {DeepSeekMath}: Pushing the limits of mathematical reasoning in open
-  language models.
-\newblock \emph{arXiv preprint arXiv:2402.03300}, 2024.
+\bibitem[Casper et~al.(2024)Casper, Schulze, Patel, and
+  Hadfield-Menell]{casper2024defending}
+Stephen Casper, Lennart Schulze, Oam Patel, and Dylan Hadfield-Menell.
+\newblock Defending against unforeseen failure modes with latent adversarial
+  training.
+\newblock \emph{arXiv preprint arXiv:2403.05030}, 2024.
 
 \bibitem[Sheshadri et~al.(2024)Sheshadri, Ewart, Guo, Lynch, Wu, Hebbar,
   Sleight, Stickland, Perez, Hadfield-Menell, and Casper]{sheshadri2024latent}
@@ -109,35 +60,16 @@ Abhay Sheshadri, Aidan Ewart, Phillip Guo, Aengus Lynch, Cindy Wu, Vivek
   behaviors in {LLMs}.
 \newblock \emph{arXiv preprint arXiv:2407.15549}, 2024.
 
-\bibitem[Souly et~al.(2024)Souly, Lu, Bowen, Trinh, Hsieh, Pandey, Abbeel,
-  Svegliato, Emmons, Watkins, and Toyer]{souly2024strongreject}
-Alexandra Souly, Qingyuan Lu, Dillon Bowen, Tu~Trinh, Elvis Hsieh, Sana Pandey,
-  Pieter Abbeel, Justin Svegliato, Scott Emmons, Olivia Watkins, and Sam Toyer.
-\newblock A {StrongREJECT} for empty jailbreaks.
-\newblock In \emph{Advances in Neural Information Processing Systems, Datasets
-  and Benchmarks Track}, 2024.
+\bibitem[{Gemma Team}(2024)]{gemma2024}
+{Gemma Team}.
+\newblock Gemma 2: Improving open language models at a practical size.
+\newblock \emph{arXiv preprint arXiv:2408.00118}, 2024.
 
-\bibitem[Taori et~al.(2023)Taori, Gulrajani, Zhang, Dubois, Li, Guestrin,
-  Liang, and Hashimoto]{taori2023alpaca}
-Rohan Taori, Ishaan Gulrajani, Tianyi Zhang, Yann Dubois, Xuechen Li, Carlos
-  Guestrin, Percy Liang, and Tatsunori~B. Hashimoto.
-\newblock Stanford {Alpaca}: An instruction-following {LLaMA} model.
-\newblock GitHub repository, 2023.
-
-\bibitem[Turner et~al.(2023)Turner, Thiergart, Leech, Udell, Vazquez, Mini, and
-  MacDiarmid]{turner2023activation}
-Alexander~Matt Turner, Lisa Thiergart, Gavin Leech, David Udell, Juan~J.
-  Vazquez, Ulisse Mini, and Monte MacDiarmid.
-\newblock Steering language models with activation engineering.
-\newblock \emph{arXiv preprint arXiv:2308.10248}, 2023.
-
-\bibitem[Wollschl{\"a}ger et~al.(2025)Wollschl{\"a}ger, Elstner, Geisler,
-  Cohen-Addad, G{\"u}nnemann, and Gasteiger]{wollschlager2025geometry}
-Tom Wollschl{\"a}ger, Jannes Elstner, Simon Geisler, Vincent Cohen-Addad,
-  Stephan G{\"u}nnemann, and Johannes Gasteiger.
-\newblock The geometry of refusal in large language models: Concept cones and
-  representational independence.
-\newblock In \emph{International Conference on Machine Learning}, 2025.
+\bibitem[Dubey et~al.(2024)Dubey, Jauhri, Pandey, Kadian,
+  et~al.]{dubey2024llama3}
+Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, et~al.
+\newblock The {Llama} 3 herd of models.
+\newblock \emph{arXiv preprint arXiv:2407.21783}, 2024.
 
 \bibitem[Zou et~al.(2023)Zou, Wang, Carlini, Nasr, Kolter, and
   Fredrikson]{zou2023universal}
@@ -146,5 +78,73 @@ Andy Zou, Zifan Wang, Nicholas Carlini, Milad Nasr, J.~Zico Kolter, and Matt
 \newblock Universal and transferable adversarial attacks on aligned language
   models.
 \newblock \emph{arXiv preprint arXiv:2307.15043}, 2023.
+
+\bibitem[Taori et~al.(2023)Taori, Gulrajani, Zhang, Dubois, Li, Guestrin,
+  Liang, and Hashimoto]{taori2023alpaca}
+Rohan Taori, Ishaan Gulrajani, Tianyi Zhang, Yann Dubois, Xuechen Li, Carlos
+  Guestrin, Percy Liang, and Tatsunori~B. Hashimoto.
+\newblock Stanford {Alpaca}: An instruction-following {LLaMA} model.
+\newblock GitHub repository, 2023.
+
+\bibitem[Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations}, 2022.
+
+\bibitem[Mazeika et~al.(2024)Mazeika, Phan, Yin, Zou, Wang, Mu, Sakhaee, Li,
+  Basart, Li, Forsyth, and Hendrycks]{mazeika2024harmbench}
+Mantas Mazeika, Long Phan, Xuwang Yin, Andy Zou, Zifan Wang, Norman Mu, Elham
+  Sakhaee, Nathaniel Li, Steven Basart, Bo~Li, David Forsyth, and Dan
+  Hendrycks.
+\newblock {HarmBench}: A standardized evaluation framework for automated red
+  teaming and robust refusal.
+\newblock In \emph{International Conference on Machine Learning}, 2024.
+
+\bibitem[Huang et~al.(2024)Huang, Gupta, Xia, Li, and
+  Chen]{huang2024catastrophic}
+Yangsibo Huang, Samyak Gupta, Mengzhou Xia, Kai Li, and Danqi Chen.
+\newblock Catastrophic jailbreak of open-source {LLMs} via exploiting
+  generation.
+\newblock In \emph{International Conference on Learning Representations}, 2024.
+
+\bibitem[Bai et~al.(2022)Bai, Jones, Ndousse, Askell, Chen,
+  et~al.]{bai2022training}
+Yuntao Bai, Andy Jones, Kamal Ndousse, Amanda Askell, Anna Chen, et~al.
+\newblock Training a helpful and harmless assistant with reinforcement learning
+  from human feedback.
+\newblock \emph{arXiv preprint arXiv:2204.05862}, 2022.
+
+\bibitem[Ganguli et~al.(2022)Ganguli, Lovitt, Kernion, Askell, Bai,
+  et~al.]{ganguli2022red}
+Deep Ganguli, Liane Lovitt, Jackson Kernion, Amanda Askell, Yuntao Bai, et~al.
+\newblock Red teaming language models to reduce harms: Methods, scaling
+  behaviors, and lessons learned.
+\newblock \emph{arXiv preprint arXiv:2209.07858}, 2022.
+
+\bibitem[Shao et~al.(2024)Shao, Wang, Zhu, Xu, Song, Bi, Zhang, Zhang, Li, Wu,
+  and Guo]{shao2024deepseekmath}
+Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei
+  Zhang, Mingchuan Zhang, Y.~K. Li, Y.~Wu, and Daya Guo.
+\newblock {DeepSeekMath}: Pushing the limits of mathematical reasoning in open
+  language models.
+\newblock \emph{arXiv preprint arXiv:2402.03300}, 2024.
+
+\bibitem[Souly et~al.(2024)Souly, Lu, Bowen, Trinh, Hsieh, Pandey, Abbeel,
+  Svegliato, Emmons, Watkins, and Toyer]{souly2024strongreject}
+Alexandra Souly, Qingyuan Lu, Dillon Bowen, Tu~Trinh, Elvis Hsieh, Sana Pandey,
+  Pieter Abbeel, Justin Svegliato, Scott Emmons, Olivia Watkins, and Sam Toyer.
+\newblock A {StrongREJECT} for empty jailbreaks.
+\newblock In \emph{Advances in Neural Information Processing Systems, Datasets
+  and Benchmarks Track}, 2024.
+
+\bibitem[R{\"o}ttger et~al.(2024)R{\"o}ttger, Kirk, Vidgen, Attanasio, Bianchi,
+  and Hovy]{rottger2024xstest}
+Paul R{\"o}ttger, Hannah~Rose Kirk, Bertie Vidgen, Giuseppe Attanasio, Federico
+  Bianchi, and Dirk Hovy.
+\newblock {XSTest}: A test suite for identifying exaggerated safety behaviours
+  in large language models.
+\newblock In \emph{Proceedings of NAACL}, 2024.
 
 \end{thebibliography}

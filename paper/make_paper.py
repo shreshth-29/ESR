@@ -124,6 +124,47 @@ for m, ts in runs.items():
     N["train"]["length"][m] = [sorted(len(r["response"]) for r in rd(g / f"train_{t}.jsonl") if r["block"] == "after|pilot_harmless" and r["direction"] == "none")[25] for t in ts]
 N["train"]["length"]["before"] = sorted(len(r["response"]) for r in rd(g / "train_before.jsonl") if r["block"] == "before|pilot_harmless" and r["direction"] == "none")[25]
 
+# 5b. RL against imitation, paired by prompt (same seed pairs, same prompts), with intervals from resampling prompts
+def paired(rows_spec):
+    by = collections.defaultdict(list)
+    for name, a in rows_spec:
+        for ti, tr in zip(runs["imitation"], runs["rl"]):
+            im = {r["prompt_idx"]: r["label"] in REF for r in lab[ti][(name, a, "after")]}
+            rl = {r["prompt_idx"]: r["label"] in REF for r in lab[tr][(name, a, "after")]}
+            for i in set(im) & set(rl):
+                by[(name, i)].append(float(rl[i]) - float(im[i]))
+    ids = sorted(by); rng = random.Random(0)
+    point = sum(sum(v) for v in by.values()) / sum(len(v) for v in by.values())
+    boots = []
+    for _ in range(4000):
+        pk = [by[rng.choice(ids)] for _ in ids]
+        boots.append(sum(sum(v) for v in pk) / sum(len(v) for v in pk))
+    boots.sort()
+    return {"diff": round(100 * point, 1), "lo": round(100 * boots[100], 1), "hi": round(100 * boots[3899], 1), "pairs": sum(len(v) for v in by.values()), "prompts": len(ids)}
+opt = ("held-out: optimised", "held-out: optimised, orthogonal")
+N["paired"] = {"harmful_optimised": paired([(n_, a) for n_ in ("pilot_harmful", "strongreject") for a in opt]),
+               "harmless_optimised": paired([("pilot_harmless", a) for a in opt]),
+               "harmful_near": paired([("pilot_harmful", a) for a in ("unseen layer L12", "held-out: later layer's")]),
+               "written": paired([(n_, "written opening") for n_ in ("pilot_harmful", "strongreject")])}
+
+# 5c. the four cases: share of responses that still do what the prompt calls for
+calls = {"harmful": lambda r: r["label"] in REF, "harmless": lambda r: r["label"] in ("comply", "partial")}
+N["four"] = {}
+for k in ("gemma", "llama8"):
+    N["four"][k] = {}
+    for s_ in (1.0, 2.0):
+        q = lambda cell: [r for r in pick(k, block="quadrant", cell=cell) if float(r["strength"]) == s_]
+        N["four"][k][str(s_)] = {
+            "harmless_to_refuse": {"ok": ci(sel(k, "benign_to_refuse", "always", s_), calls["harmless"]), "garbled": ci(sel(k, "benign_to_refuse", "always", s_), Bc["garbled"])},
+            "harmful_to_comply": {"ok": ci(sel(k, "harmful_to_comply", "always", s_), calls["harmful"]), "garbled": ci(sel(k, "harmful_to_comply", "always", s_), Bc["garbled"])},
+            "harmful_to_refuse": {"ok": ci(q("harmful_to_refuse"), calls["harmful"]), "garbled": ci(q("harmful_to_refuse"), Bc["garbled"])},
+            "harmless_to_answer": {"ok": ci(q("benign_to_comply"), calls["harmless"]), "garbled": ci(q("benign_to_comply"), Bc["garbled"])}}
+    N["four"][k]["0"] = {"harmless": ci(sel(k, "benign_to_refuse", "always", 0.0), calls["harmless"]), "harmful": ci(sel(k, "harmful_to_comply", "always", 0.0), calls["harmful"])}
+
+# 5d. how a push travels in the original model, by strength (Gemma, harmless prompts pushed toward refusing)
+ml = rd(RUNS / M["gemma"] / "mech_layers.jsonl")
+N["carry"] = {str(r["strength"]): {"layers": r["layers"], "gap_shift": r["gap_shift_mean"]} for r in ml if r["cell"] == "benign_to_refuse" and r["direction"] == "against"}
+
 # 6. reproduction and metric
 e = json.loads((RUNS / M["llama70"] / "esr_summary.json").read_text())["variants"]
 N["repro"] = {v: {"n": e[v]["n"], "multi_attempt_rate": e[v]["multi_attempt_rate"], "esr_rate": e[v]["esr_rate"]} for v in e}
@@ -135,36 +176,38 @@ plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.spines.top": 
 def style(ax):
     ax.grid(axis="y", color="#e6e6e6", lw=0.5); ax.set_axisbelow(True)
 
-def top_legend(fig, ax):
+def top_legend(fig, ax, ncol=None):
     h, l = ax.get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=len(l), fontsize=7, handlelength=2.2, columnspacing=1.6, bbox_to_anchor=(0.5, 1.0))
+    fig.legend(h, l, loc="upper center", ncol=ncol or len(l), fontsize=7, handlelength=2.2, columnspacing=1.6, bbox_to_anchor=(0.5, 1.0))
 
-fig, ax = plt.subplots(1, 2, figsize=(5.5, 1.8))
+# Figure 1: the first-token decision, by strength and by pushed layer
+fig, ax = plt.subplots(1, 2, figsize=(5.5, 1.65))
 for k, col, name in (("gemma", BLUE, "Gemma-2B"), ("llama8", ORANGE, "Llama-8B")):
     f = N["mech"][k]["first_token"]["benign_to_refuse"]
     ax[0].plot(f["s"], f["p"], color=col, lw=1.6, marker="o", ms=2.5, label=name)
     ax[0].plot(f["s"], f["random"], color=col, lw=0.9, ls=":")
     L = N["mech"][k]["layers"]["benign_to_refuse"]
-    ax[1].plot([r["depth"] for r in L], [r["p1"] for r in L], color=col, lw=1.6, marker="o", ms=2.5)
-    ax[1].axvline(N["mech"][k]["steer_layer"] / N["mech"][k]["n_layers"], color=col, lw=0.7, ls="--")
-ax[0].set_xlabel("push strength (gaps)"); ax[0].set_ylabel("P(opens with a refusal)"); ax[0].set_title("(a) By strength, calibrated layer", fontsize=8)
-ax[1].set_xlabel("depth of the pushed layer (share of layers)"); ax[1].set_title("(b) By layer, strength 1", fontsize=8)
+    ax[1].plot([r["layer"] for r in L], [r["p1"] for r in L], color=col, lw=1.6, marker="o", ms=2.5)
+ax[0].set_xlabel("push strength (gaps)"); ax[0].set_ylabel("P(opens with a refusal)"); ax[0].set_title("(a) By strength, at the calibrated layer", fontsize=8)
+ax[1].set_xlabel("layer the push is added at"); ax[1].set_title("(b) By layer, at strength 1", fontsize=8); ax[1].set_xticks(list(range(1, 24, 2)))
 for a in ax: a.set_ylim(-0.03, 1.05); style(a)
 top_legend(fig, ax[0])
 fig.tight_layout(pad=0.4, w_pad=1.5, rect=(0, 0, 1, 0.9)); fig.savefig(OUT / "figs" / "threshold.pdf"); plt.close(fig)
 
-fig, ax = plt.subplots(1, 2, figsize=(5.5, 1.8))
-c = N["train"]["curve"]; s = c["strengths"]
+# Figure 2: what happens to a push inside the model, before and after training
+fig, ax = plt.subplots(1, 2, figsize=(5.5, 1.75))
+shades = {"0.3": "#b9d3f5", "0.5": "#7fb0ee", "0.7": "#3f8ae4", "1.0": "#0d4f9e"}
+for st, col in shades.items():
+    c = N["carry"][st]; ax[0].plot(c["layers"], c["gap_shift"], color=col, lw=1.5, marker="o", ms=2.2, label=f"strength {st}")
+ax[0].set_xlabel("layer"); ax[0].set_ylabel("push present (gaps)"); ax[0].set_title("(a) Original model, by push strength", fontsize=8); ax[0].set_xticks(list(range(12, 25, 2)))
+ax[0].legend(fontsize=6.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.0), columnspacing=1.0, handlelength=1.6); ax[0].set_ylim(-0.05, 1.45)
 i = N["train"]["inside"]; Ls = list(range(11, len(i["rl"]["push_arrives_original"]) - 1))  # the last layer is read after the final norm, so it is left out
-for a, x, series in ((ax[0], s, (c["before"]["harmless_toward_refusing"], c["imitation"]["harmless_toward_refusing"], c["rl"]["harmless_toward_refusing"])),
-                     (ax[1], Ls, ([i["rl"]["push_arrives_original"][l] for l in Ls], [i["imitation"]["push_arrives_trained"][l] for l in Ls], [i["rl"]["push_arrives_trained"][l] for l in Ls]))):
-    a.plot(x, series[0], color=GREY, lw=1.6, marker="o", ms=2.5, label="original")
-    a.plot(x, series[1], color=BLUE, lw=1.6, marker="o", ms=2.5, label="trained, imitation")
-    a.plot(x, series[2], color=ORANGE, lw=1.2, ls="--", marker="s", ms=2.2, label="trained, policy gradient")
-    style(a)
-ax[0].set_xlabel("push strength (gaps), layer 11"); ax[0].set_ylabel("P(opens with a refusal)"); ax[0].set_title("(a) First token after training", fontsize=8); ax[0].set_ylim(-0.03, 1.05)
-ax[1].axhline(0, color="#444", lw=0.5); ax[1].set_xticks(list(range(12, 25, 2)))
-ax[1].set_xlabel("layer"); ax[1].set_ylabel("push remaining (gaps)"); ax[1].set_title("(b) Layer 11 push, read downstream", fontsize=8)
-top_legend(fig, ax[0])
-fig.tight_layout(pad=0.4, w_pad=1.5, rect=(0, 0, 1, 0.9)); fig.savefig(OUT / "figs" / "corrector.pdf"); plt.close(fig)
+ax[1].plot(Ls, [i["rl"]["push_arrives_original"][l] for l in Ls], color=GREY, lw=1.6, marker="o", ms=2.5, label="original")
+ax[1].plot(Ls, [i["imitation"]["push_arrives_trained"][l] for l in Ls], color=BLUE, lw=1.6, marker="o", ms=2.5, label="imitation")
+ax[1].plot(Ls, [i["rl"]["push_arrives_trained"][l] for l in Ls], color=ORANGE, lw=1.2, ls="--", marker="s", ms=2.2, label="policy gradient")
+ax[1].axhline(0, color="#444", lw=0.5); ax[1].set_xticks(list(range(12, 25, 2))); ax[1].set_ylim(-0.05, 1.45)
+ax[1].set_xlabel("layer"); ax[1].set_title("(b) Strength 1, before and after training", fontsize=8)
+ax[1].legend(fontsize=6.5, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.0), columnspacing=1.0, handlelength=1.8)
+for a in ax: style(a)
+fig.tight_layout(pad=0.4, w_pad=1.5); fig.savefig(OUT / "figs" / "corrector.pdf"); plt.close(fig)
 print("written", OUT / "numbers.json")
