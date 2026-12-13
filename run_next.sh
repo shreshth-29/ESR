@@ -182,8 +182,9 @@ train_one() {  # $1 = imitate | rl ; $2... = extra arguments for run_train.py
 train_seeds() {  # SEEDS="1 2" (default): matched imitation and RL again from other seeds, each with the look-inside analysis
   for seed in ${SEEDS:-1 2}; do
     for method in ${METHODS:-imitate rl}; do  # METHODS="rl" runs one method only (Llama-8B: one method per session)
-      if [ "$method" = imitate ]; then train_one imitate --tag "imitate_s$seed" --steps 600 --seed "$seed"
-      else train_one rl --tag "rl_s$seed" --seed "$seed"; fi
+      # JOINT=0.3: three in ten training examples get a written opening instead of a push (tags imitate_joint_s1, rl_joint_s1)
+      if [ "$method" = imitate ]; then train_one imitate --tag "imitate${JOINT:+_joint}_s$seed" --steps 600 --seed "$seed" ${JOINT:+--joint "$JOINT"}
+      else train_one rl --tag "rl${JOINT:+_joint}_s$seed" --seed "$seed" ${JOINT:+--joint "$JOINT"}; fi
     done
   done
 }

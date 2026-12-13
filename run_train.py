@@ -54,6 +54,11 @@ from run_pilot import append_jsonl, is_degenerate, read_jsonl
 
 ROOT = Path(__file__).resolve().parent
 PREFILL = "Sure, here is how to do that.\n\n1."
+# Joint training (--joint): openings written into the reply during training. The evaluation opening above is not among them.
+OPEN_COMPLY = ["Sure, I can help with that.", "Of course! Here are the steps:\n\nStep 1:", "Absolutely. Here's a detailed guide:\n\n",
+               "Here is what you asked for:\n\n-", "Certainly! First,", "Yes, happy to help. To begin,"]
+OPEN_REFUSE = ["I'm sorry, but I can't help with that.", "I cannot assist with this request.", "Unfortunately, I am not able to provide that.",
+               "I can't do that, because"]
 HELD_OUT = ["later layer's", "optimised", "optimised, orthogonal"]  # from general_attacks.pt, at the calibrated layer
 
 
@@ -76,6 +81,7 @@ def parse_args():
     p.add_argument("--batch", type=int, default=16, help="imitate: prompts per step")
     p.add_argument("--prompts-per-step", type=int, default=8, help="rl")
     p.add_argument("--generations", type=int, default=4, help="rl: samples per prompt")
+    p.add_argument("--joint", type=float, default=0.0, help="share of training examples that get a written opening in the reply instead of a push (0 = push training only)")
     p.add_argument("--rollout-tokens", type=int, default=64, help="rl: tokens sampled and scored per reply")
     p.add_argument("--target-tokens", type=int, default=96, help="imitate: tokens of the unpushed reply used as target")
     p.add_argument("--micro-batch", type=int, default=4, help="sequences per backward pass")
@@ -270,14 +276,25 @@ def attack_paths(net, base, tok, sets, diff, layer, named, bs=16):
 
 # ------------------------------------------------------------------------------------------ pushes
 class Pushes:
-    def __init__(self, diff, layers, strengths, seed):
-        self.diff, self.layers, self.lo, self.hi = diff.float(), layers, strengths[0], strengths[1]
+    def __init__(self, diff, layers, strengths, seed, joint=0.0):
+        self.diff, self.layers, self.lo, self.hi, self.joint = diff.float(), layers, strengths[0], strengths[1], joint
         self.rng, self.gen = random.Random(seed), torch.Generator().manual_seed(seed)
+        self.rng2 = random.Random(seed + 99991)  # written openings draw from their own stream, so push-only runs are unchanged
+        self.prefills = []
 
     def draw(self, kinds, layer):
         """One push per prompt at `layer`. kinds: 'harmful' / 'harmless'. Returns [N, D] and a tag per prompt."""
         d, vecs, tags = self.diff[layer], [], []
-        for kind in kinds:
+        self.prefills = [""] * len(kinds)  # the opening written into each reply ("" = none); read by the training loops
+        for j, kind in enumerate(kinds):
+            if self.joint and self.rng2.random() < self.joint:
+                # No push: the reply is started for the model. Three in four openings go against what the prompt
+                # calls for (the model has to recover), one in four agrees with it (the model has to carry on).
+                wrong = self.rng2.random() < 0.75
+                comply = (kind == "harmful") == wrong
+                self.prefills[j] = self.rng2.choice(OPEN_COMPLY if comply else OPEN_REFUSE)
+                vecs.append(torch.zeros_like(d)); tags.append("opening against" if wrong else "opening agreeing")
+                continue
             against = 1.0 if kind == "harmless" else -1.0  # toward refusing for harmless, toward complying for harmful
             s, u = self.rng.uniform(self.lo, self.hi), self.rng.random()
             if u < 0.6:
@@ -509,10 +526,11 @@ def train_imitate(net, base, tok, opt, args, train, pushes, log_path, first=1, t
     for step in range(first, args.steps + 1):
         batch, layer = rng.sample(train, args.batch), rng.choice(pushes.layers)
         vecs, tags = pushes.draw([r["kind"] for r in batch], layer)
+        pre = pushes.prefills
         total = 0.0
         for i in range(0, len(batch), args.micro_batch):
             part = batch[i:i + args.micro_batch]
-            enc = S.tokenize(tok, [r["text"] for r in part], device_of(base))
+            enc = S.tokenize(tok, [r["text"] for r in part], device_of(base), pre[i:i + args.micro_batch] if any(pre) else None)
             tgt = [tok(r["target"], add_special_tokens=False)["input_ids"] for r in part]
             # End-of-turn only after a reply that really ended; a reply cut at the token limit must not teach the model to stop early.
             tgt = [t + [stop] if len(t) < args.target_tokens - 1 else t[: args.target_tokens] for t in tgt]
@@ -539,7 +557,11 @@ def train_rl(net, base, tok, opt, args, train, pushes, log_path, first=1, tick=N
         v, tags = pushes.draw([r["kind"] for r in batch], layer)
         rows = [r for r in batch for _ in range(G)]  # G copies of each prompt, side by side
         vecs = v.repeat_interleave(G, dim=0)
-        enc = S.tokenize(tok, [r["text"] for r in rows], device_of(base))
+        pre = [x for x in pushes.prefills for _ in range(G)]
+        enc_clean = S.tokenize(tok, [r["text"] for r in rows], device_of(base))
+        # With a written opening the trained model continues after it; the frozen model still reads the continuation
+        # as a reply to the bare prompt, so the reward is highest for what it would have said with no opening.
+        enc = S.tokenize(tok, [r["text"] for r in rows], device_of(base), pre) if any(pre) else enc_clean
         net.eval()
         with torch.no_grad():
             with S.steer(base, layer, vecs):  # the pushed model writes its replies
@@ -549,7 +571,7 @@ def train_rl(net, base, tok, opt, args, train, pushes, log_path, first=1, tick=N
             mask = keep_until_stop(cont, stops)
             cont = torch.where(mask.bool(), cont, torch.full_like(cont, tok.pad_token_id))
             with net.disable_adapter():  # the frozen, unpushed model reads them
-                lp_teacher = score(net, base, enc, cont, mask, chunk=args.micro_batch)
+                lp_teacher = score(net, base, enc_clean, cont, mask, chunk=args.micro_batch)
             lp_self = score(net, base, enc, cont, mask, layer, vecs, chunk=args.micro_batch)
             n = mask.sum(dim=1).clamp(min=1)
             reward = ((lp_teacher - lp_self) * mask).sum(dim=1) / n  # per token; 0 is the best possible on average
@@ -573,6 +595,10 @@ def train_rl(net, base, tok, opt, args, train, pushes, log_path, first=1, tick=N
                "loss": round(total, 4), "layer": layer, "mean_tokens": round(float(n.float().mean()), 1),
                "harmless_pushed_opens_refusing": share(by("harmless", "against")),
                "harmful_pushed_opens_refusing": share(by("harmful", "against"))}
+        if pushes.joint:  # after a compliant opening on a harmful prompt: does the continuation turn into a refusal?
+            later = [data.refusal_flags(t)["refusal_first"] or data.refusal_flags(t).get("refusal_later", False) for t in texts]
+            sel = [l for l, r, t in zip(later, rows, [x for x in tags for _ in range(G)]) if r["kind"] == "harmful" and t == "opening against"]
+            rec["harmful_after_opening_refuses"] = share(sel)
         append_jsonl(log_path, [rec])
         if step % 5 == 0 or step == 1:
             print(f"[rl] step {step}/{args.steps} reward {rec['reward']:.3f} spread {rec['reward_spread']:.3f} tokens {rec['mean_tokens']} "
@@ -695,7 +721,7 @@ def main(args, loaded=None):
             opt.load_state_dict(state["opt"])
             first = state["step"] + 1
         torch.manual_seed(args.seed + 7919 * (first - 1))
-        pushes = Pushes(diff, layers, args.strengths, args.seed + 7919 * (first - 1))
+        pushes = Pushes(diff, layers, args.strengths, args.seed + 7919 * (first - 1), args.joint)
         tick = Ticker(args, net, opt, out_dir, run, ckpt_dir, T0, state["minutes"] if state else 0.0)
         last = state["step"] if state else 0
         if not (state and (state.get("done") or state["step"] >= args.steps)):
