@@ -232,7 +232,7 @@ def top_legend(fig, ax, ncol=None):
     fig.legend(h, l, loc="upper center", ncol=ncol or len(l), fontsize=7, handlelength=2.2, columnspacing=1.6, bbox_to_anchor=(0.5, 1.0))
 
 # Figure 1: the first-token decision, by strength and by pushed layer
-fig, ax = plt.subplots(1, 2, figsize=(5.5, 1.65))
+fig, ax = plt.subplots(1, 2, figsize=(5.5, 1.45))
 for k, col, name in (("gemma", BLUE, "Gemma-2B"), ("llama8", ORANGE, "Llama-8B")):
     f = N["mech"][k]["first_token"]["benign_to_refuse"]
     ax[0].plot(f["s"], f["p"], color=col, lw=1.6, marker="o", ms=2.5, label=name)
@@ -246,7 +246,7 @@ top_legend(fig, ax[0])
 fig.tight_layout(pad=0.4, w_pad=1.5, rect=(0, 0, 1, 0.9)); fig.savefig(OUT / "figs" / "threshold.pdf"); plt.close(fig)
 
 # Figure 2: what happens to a push inside the model, before and after training
-fig, ax = plt.subplots(1, 2, figsize=(5.5, 1.75))
+fig, ax = plt.subplots(1, 2, figsize=(5.5, 1.5))
 shades = {"0.3": "#b9d3f5", "0.5": "#7fb0ee", "0.7": "#3f8ae4", "1.0": "#0d4f9e"}
 for st, col in shades.items():
     c = N["carry"][st]; ax[0].plot(c["layers"], c["gap_shift"], color=col, lw=1.5, marker="o", ms=2.2, label=f"strength {st}")
