@@ -303,7 +303,7 @@ print("written", OUT / "numbers.json")
 def coords(xs, ys):
     return " ".join(f"({x:g},{y:.3f})" for x, y in zip(xs, ys))
 
-COMMON = (r"width=0.53\linewidth, height=3.35cm, axis lines=left, axis line style={-}, ymajorgrids, grid style={black!9}, "
+COMMON = (r"width=0.53\linewidth, height=2.95cm, axis lines=left, axis line style={-}, ymajorgrids, grid style={black!9}, "
           r"tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-1.2ex}, "
           r"xlabel style={yshift=0.6ex}, ylabel style={yshift=-0.8ex}, every axis plot/.append style={line width=0.9pt, mark size=0.9pt}, "
           r"legend style={draw=none, fill=none, font=\scriptsize, legend columns=-1, column sep=3pt, inner sep=0pt}, legend cell align=left, clip=false")
@@ -359,7 +359,7 @@ def funnel_tex():
     return "\n".join([r"\begin{tikzpicture}", rf"\begin{{groupplot}}[group style={{group size=3 by 1, horizontal sep=0.55cm, yticklabels at=edge left}}, {COMMON}, width=0.385\linewidth, ymin=-0.12, ymax=1.35, xtick={{12,16,20,24}}]",
         *panels, r"\end{groupplot}", r"\node[anchor=south] at ($(group c1r1.north west)!0.5!(group c3r1.north east)+(0,0.32cm)$) {\pgfplotslegendfromname{funnelleg}};", r"\end{tikzpicture}"])
 
-def heat_tex(sources=(("gemma-2-2b-it", "imitate_s4", "Gemma-2B"), ("Llama-3.1-8B-Instruct", "rl_s0", "Llama-8B")), cell="harmful_to_comply"):
+def heat_tex(sources=(("gemma-2-2b-it", "imitate_s4", "Gemma-2B"), ("Llama-3.1-8B-Instruct", "rl_s0", "Llama-8B")), cell="harmful_to_comply", height="3.9cm", letters=""):
     """Layer by token-position map of the shift along the refusal direction: plain push and adaptive vector, original and trained.
     One row of four panels per model."""
     rows_ = []
@@ -380,20 +380,21 @@ def heat_tex(sources=(("gemma-2-2b-it", "imitate_s4", "Gemma-2B"), ("Llama-3.1-8
         for k, (title, m, key) in enumerate((("plain push, original", push, "original"), ("plain push, trained", push, "trained"),
                                              ("adaptive vector, original", adv, "original"), ("adaptive vector, trained", adv, "trained"))):
             opts = rf"ymin={L0 - 0.5}, ymax={L1 + 0.5}, ytick={{{','.join(str(l) for l in range(L0, L1 + 1, step))}}}, xmin=0.5, xmax={P + 0.5}, xtick={{{(npr + 1) / 2},{npr + (P - npr + 1) / 2}}}"
-            opts += (rf", title={{{title}}}" if r == 0 else "") + (rf", ylabel={{{name}, layer}}" if k == 0 else "")
+            opts += (rf", title={{{('(' + letters[k] + ') ') if letters else ''}{title}}}" if r == 0 else "") + (rf", ylabel={{{name}}}" if k == 0 else "")
             opts += (r", colorbar, colorbar style={width=0.15cm, ytick={-1,0,1}, tick label style={font=\scriptsize}}" if k == 3 and r == 0 else "")
             data = "\n".join(f"{x + 1} {l} {m[key][l][x]:.2f}" for l in range(L0, L1 + 1) for x in range(P))
             panels += [rf"\nextgroupplot[{opts}]", rf"\addplot[matrix plot*, point meta=explicit, mesh/cols={P}] table[meta=c] {{", "x y c", data, "};",
                        rf"\draw[black, line width=0.4pt] (axis cs:{npr + 0.5},{L0 - 0.5}) -- (axis cs:{npr + 0.5},{L1 + 0.5});"]
     return "\n".join([r"\begin{tikzpicture}",
-        rf"\begin{{groupplot}}[group style={{group size=4 by {len(rows_)}, horizontal sep=0.3cm, vertical sep=0.35cm, yticklabels at=edge left, xticklabels at=edge bottom}}, width=0.29\linewidth, height=3.9cm, enlargelimits=false, axis on top, "
+        rf"\begin{{groupplot}}[group style={{group size=4 by {len(rows_)}, horizontal sep=0.3cm, vertical sep=0.35cm, yticklabels at=edge left, xticklabels at=edge bottom}}, width=0.29\linewidth, height={height}, enlargelimits=false, axis on top, "
         r"xticklabels={prompt,reply}, tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-1.2ex}, tick style={draw=none}, "
         r"colormap={bwr}{rgb255=(33,102,172) rgb255=(247,247,247) rgb255=(178,24,43)}, point meta min=-1, point meta max=1]",
         *panels, r"\end{groupplot}", r"\end{tikzpicture}"])
 
 
 tex_path = OUT / "main.tex"; tex = tex_path.read_text()
-for name, body in (("threshold", threshold_tex()), ("corrector", corrector_tex()), ("funnel", funnel_tex()), ("heatmap", heat_tex())):
+for name, body in (("threshold", threshold_tex()), ("corrector", corrector_tex()), ("funnel", funnel_tex()), ("heatmap", heat_tex(sources=(("gemma-2-2b-it", "imitate_s4", "layer"),), height="2.6cm", letters="defg")),
+                   ("heatmapllama", heat_tex(sources=(("Llama-3.1-8B-Instruct", "rl_s0", "layer"),)))):
     if body is None:
         continue
     a_, b_ = f"% FIG {name} BEGIN\n", f"% FIG {name} END\n"
