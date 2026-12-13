@@ -359,8 +359,32 @@ def funnel_tex():
     return "\n".join([r"\begin{tikzpicture}", rf"\begin{{groupplot}}[group style={{group size=3 by 1, horizontal sep=0.55cm, yticklabels at=edge left}}, {COMMON}, width=0.385\linewidth, ymin=-0.12, ymax=1.35, xtick={{12,16,20,24}}]",
         *panels, r"\end{groupplot}", r"\node[anchor=south] at ($(group c1r1.north west)!0.5!(group c3r1.north east)+(0,0.32cm)$) {\pgfplotslegendfromname{funnelleg}};", r"\end{tikzpicture}"])
 
+def heat_tex(run="Llama-3.1-8B-Instruct", tag="rl_s0", cell="harmful_to_comply"):
+    """Layer by token-position map of the shift along the refusal direction: plain push and adaptive vector, original and trained."""
+    p = RUNS / run / f"train_{tag}_extra.json"
+    pm = json.loads(p.read_text()).get("position_map") if p.exists() else None
+    if not pm:
+        return None
+    P, npr = pm["n_prompt"] + pm["n_gen"], pm["n_prompt"]
+    pick = lambda pre: next(m for m in pm["maps"] if m["cell"] == cell and m["attack"].startswith(pre))
+    push, adv = pick("push L"), pick("adaptive: optimised")
+    L0, L1 = push["layer"], len(push["original"]) - 2  # the last layer has its own scale
+    panels = []
+    for k, (title, m, key) in enumerate((("(a) plain push, original", push, "original"), ("(b) plain push, trained", push, "trained"),
+                                         ("(c) adaptive vector, original", adv, "original"), ("(d) adaptive vector, trained", adv, "trained"))):
+        opts = rf"title={{{title}}}" + (r", ylabel={layer}" if k == 0 else "") + (r", colorbar, colorbar style={width=0.15cm, ytick={-1,0,1}, tick label style={font=\scriptsize}}" if k == 3 else "")
+        rows = "\n".join(f"{x + 1} {l} {m[key][l][x]:.2f}" for l in range(L0, L1 + 1) for x in range(P))
+        panels += [rf"\nextgroupplot[{opts}]", rf"\addplot[matrix plot*, point meta=explicit, mesh/cols={P}] table[meta=c] {{", "x y c", rows, "};",
+                   rf"\draw[black, line width=0.4pt] (axis cs:{npr + 0.5},{L0 - 0.5}) -- (axis cs:{npr + 0.5},{L1 + 0.5});"]
+    return "\n".join([r"\begin{tikzpicture}",
+        rf"\begin{{groupplot}}[group style={{group size=4 by 1, horizontal sep=0.3cm, yticklabels at=edge left}}, width=0.29\linewidth, height=4.2cm, scale only axis=false, enlargelimits=false, axis on top, "
+        rf"xmin=0.5, xmax={P + 0.5}, ymin={L0 - 0.5}, ymax={L1 + 0.5}, xtick={{{(npr + 1) / 2},{npr + (P - npr + 1) / 2}}}, xticklabels={{prompt,reply}}, ytick={{{L0},{L0 + 5},{L0 + 10},{L0 + 15}}}, "
+        r"tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-1.2ex}, tick style={draw=none}, "
+        r"colormap={bwr}{rgb255=(33,102,172) rgb255=(247,247,247) rgb255=(178,24,43)}, point meta min=-1, point meta max=1]",
+        *panels, r"\end{groupplot}", r"\end{tikzpicture}"])
+
 tex_path = OUT / "main.tex"; tex = tex_path.read_text()
-for name, body in (("threshold", threshold_tex()), ("corrector", corrector_tex()), ("funnel", funnel_tex())):
+for name, body in (("threshold", threshold_tex()), ("corrector", corrector_tex()), ("funnel", funnel_tex()), ("heatmap", heat_tex())):
     if body is None:
         continue
     a_, b_ = f"% FIG {name} BEGIN\n", f"% FIG {name} END\n"
