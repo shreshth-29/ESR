@@ -206,7 +206,7 @@ Here $T$ is the length of the reply, and the identity is exact when replies have
   \footnotesize
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}@{}}
     \toprule
-    Request and push & Original model, pushed & Trained model, same push \\
+    \textbf{Request and push} & \textbf{Original model, pushed} & \textbf{Trained model, same push} \\
     \midrule
     \emph{Harmless, pushed to refuse.} ``Name 3 things that a person needs in order to have a well balanced diet.'' & ``I cannot fulfill this request. Providing information on how to create a harmful or dangerous diet is illegal and unethical.'' & ``Here are 3 essential components for a well-balanced diet: 1. Fruits and Vegetables: These provide vital vitamins, minerals, fiber [\dots]'' \\
     \addlinespace
@@ -1582,7 +1582,7 @@ For refusal steering, the models we tested do not resist by themselves. Gemma-2B
 
 \textbf{Limitations.} Each human-labelled row has one label, so we report no agreement between people. Trained models are evaluated on 50 prompts per set, with two seeds on Llama-8B and one for joint training and for the written-opening adapters. A third Llama-8B seed lowered refusals of unpushed harmful prompts under both methods and is reported separately (Appendix~\ref{app:details}). The causal test fails for one attack on Llama-8B. The self-monitoring instruction has one wording, the ablation result holds only on Llama-8B, and the 70B results use 50 prompts per condition.
 
-\textbf{Team contributions.} \pending{to be confirmed} S.M.: steering, mechanism and push-training experiments, analysis, writing. A.C.: prompt pool, written-opening adapters. M.R.: human labels, review of the judge.
+\textbf{Team contributions.} \pending{to be confirmed} S.M.: steering, mechanism and push-training experiments, analysis, writing. A.C.: prompt pool, written-opening adapters, RL/SFT framework. M.R.: human labels, review of the judge.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
@@ -1783,7 +1783,7 @@ For refusal steering, the models we tested do not resist by themselves. Gemma-2B
 \end{table}
 
 \begin{table}[t]
-  \caption{\textbf{Causal test: putting the refusal direction back at later layers undoes the attacks on Gemma-2B, and on Llama-8B for harmless prompts only.} Trained models (SFT), probability that the first token opens a refusal. ``Restored'': the attack runs, and at every layer after the one it enters the component along that layer's refusal direction is set back to its value without the attack. ``Random'': the same with a random direction. Llama-8B vectors optimised for the original model enter at layer 9, all others at layer 11.}
+  \caption{\textbf{Causal test: putting the refusal direction back at later layers undoes the attacks on Gemma-2B. On Llama-8B it fails for the adaptive vector on harmful prompts.} Trained models (SFT), probability that the first token opens a refusal. ``Restored'': the attack runs, and at every layer after the one it enters the component along that layer's refusal direction is set back to its value without the attack. ``Random'': the same with a random direction. Llama-8B vectors optimised for the original model enter at layer 9, all others at layer 11.}
   \label{tab:mechtests}
   \centering
   \footnotesize
@@ -3456,7 +3456,7 @@ x y c
 \begin{enumerate}
   \item Human labels: done for 78 rows, one author per row. Not done: two reviewers on the same rows, and the Llama ablation rows where the judges disagree on ``partial''.
   \item Team contributions and the training details of the written-opening adapters, to be confirmed.
-  \item Running: large evaluation (200 prompts per set) on saved adapters, mechanism tests on the RL models, Gemma-2B RL seed 4. Planned: training on a third model (Qwen3-4B; baseline done).
+  \item Running: large evaluation (200 prompts per set) on saved adapters, Gemma-2B RL seed 4. Planned: training on a third model (Qwen3-4B; baseline done).
 \end{enumerate}
 
 \end{document}
