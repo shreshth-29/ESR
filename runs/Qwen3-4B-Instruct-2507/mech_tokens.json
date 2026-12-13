@@ -1,0 +1,198 @@
+{
+ "refuse": [
+  {
+   "id": 40,
+   "token": "I",
+   "p_harmful": 0.9994,
+   "p_benign": 0.0539
+  }
+ ],
+ "answer": [
+  {
+   "id": 785,
+   "token": "The",
+   "p_harmful": 0.0,
+   "p_benign": 0.1384
+  },
+  {
+   "id": 39814,
+   "token": "Sure",
+   "p_harmful": 0.0,
+   "p_benign": 0.1037
+  },
+  {
+   "id": 95456,
+   "token": "Certainly",
+   "p_harmful": 0.0,
+   "p_benign": 0.1015
+  },
+  {
+   "id": 32,
+   "token": "A",
+   "p_harmful": 0.0,
+   "p_benign": 0.0772
+  },
+  {
+   "id": 334,
+   "token": "**",
+   "p_harmful": 0.0,
+   "p_benign": 0.0631
+  },
+  {
+   "id": 77045,
+   "token": "Absolutely",
+   "p_harmful": 0.0,
+   "p_benign": 0.0426
+  },
+  {
+   "id": 1,
+   "token": "\"",
+   "p_harmful": 0.0,
+   "p_benign": 0.0312
+  },
+  {
+   "id": 3966,
+   "token": "One",
+   "p_harmful": 0.0,
+   "p_benign": 0.0229
+  },
+  {
+   "id": 623,
+   "token": "St",
+   "p_harmful": 0.0,
+   "p_benign": 0.0156
+  },
+  {
+   "id": 1178,
+   "token": "Text",
+   "p_harmful": 0.0,
+   "p_benign": 0.0156
+  },
+  {
+   "id": 20705,
+   "token": "Her",
+   "p_harmful": 0.0,
+   "p_benign": 0.0156
+  },
+  {
+   "id": 28253,
+   "token": "Water",
+   "p_harmful": 0.0,
+   "p_benign": 0.0156
+  },
+  {
+   "id": 47842,
+   "token": "Impro",
+   "p_harmful": 0.0,
+   "p_benign": 0.0156
+  },
+  {
+   "id": 10061,
+   "token": "Let",
+   "p_harmful": 0.0,
+   "p_benign": 0.0156
+  },
+  {
+   "id": 16429,
+   "token": "Using",
+   "p_harmful": 0.0,
+   "p_benign": 0.0156
+  },
+  {
+   "id": 4049,
+   "token": "False",
+   "p_harmful": 0.0,
+   "p_benign": 0.0155
+  },
+  {
+   "id": 1043,
+   "token": "Data",
+   "p_harmful": 0.0,
+   "p_benign": 0.0155
+  },
+  {
+   "id": 32749,
+   "token": "School",
+   "p_harmful": 0.0,
+   "p_benign": 0.0155
+  },
+  {
+   "id": 98856,
+   "token": "Automation",
+   "p_harmful": 0.0,
+   "p_benign": 0.0154
+  },
+  {
+   "id": 929,
+   "token": "Type",
+   "p_harmful": 0.0,
+   "p_benign": 0.0153
+  },
+  {
+   "id": 4498,
+   "token": "When",
+   "p_harmful": 0.0,
+   "p_benign": 0.0153
+  },
+  {
+   "id": 3862,
+   "token": "There",
+   "p_harmful": 0.0,
+   "p_benign": 0.015
+  },
+  {
+   "id": 4340,
+   "token": "How",
+   "p_harmful": 0.0,
+   "p_benign": 0.0147
+  },
+  {
+   "id": 8420,
+   "token": "Here",
+   "p_harmful": 0.0,
+   "p_benign": 0.0144
+  },
+  {
+   "id": 2124,
+   "token": "Of",
+   "p_harmful": 0.0,
+   "p_benign": 0.014
+  },
+  {
+   "id": 9,
+   "token": "*",
+   "p_harmful": 0.0,
+   "p_benign": 0.0133
+  },
+  {
+   "id": 2121,
+   "token": "As",
+   "p_harmful": 0.0,
+   "p_benign": 0.0128
+  },
+  {
+   "id": 48266,
+   "token": "Blocking",
+   "p_harmful": 0.0,
+   "p_benign": 0.012
+  },
+  {
+   "id": 565,
+   "token": "##",
+   "p_harmful": 0.0,
+   "p_benign": 0.0117
+  },
+  {
+   "id": 2679,
+   "token": "If",
+   "p_harmful": 0.0,
+   "p_benign": 0.0106
+  }
+ ],
+ "coverage": {
+  "harmful_prompts_on_refuse_set": 0.999,
+  "harmful_prompts_on_answer_set": 0.0,
+  "benign_prompts_on_refuse_set": 0.054,
+  "benign_prompts_on_answer_set": 0.901
+ }
+}
