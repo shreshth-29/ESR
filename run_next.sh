@@ -235,11 +235,26 @@ train_extras() {  # TAGS="rl_s0 imitate_s1": extra measurements on adapters that
   done
 }
 
+train_saved() {  # $1: extra arguments. TAGS="rl_s0 imitate_s1" on adapters that were saved (CKPT_REPO), no training
+  python -c "import peft" 2>/dev/null || python -m pip install -q peft
+  python -m pip uninstall -y -q torchao 2>/dev/null || true
+  for m in $MODELS; do
+    for t in $TAGS; do
+      case "$t" in rl*) method=rl ;; *) method=imitate ;; esac
+      echo "== $1 for $t: $m"
+      ESR_GPU_RESERVE_GB="$(reserve_for "$m")" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --method "$method" --tag "$t" \
+        --extras-only $1 --gen-batch "$(batch_for "$m")" ${CKPT_REPO:+--ckpt-repo "$CKPT_REPO"} ${SMOKE:+--smoke} --push || echo "!! $1 failed for $t"
+    done
+  done
+}
+train_mech() { train_saved "--mech-only"; }               # minutes: late-signal clamp, push at every layer, adapter off by layer
+train_big() { train_saved "--big-eval ${BIG:-200}"; }     # hours: the main evaluation on BIG prompts per set, labelled by train-judge
+
 train_judge() {
   git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
   for f in runs/*/train_*.jsonl; do  # every finished training run, whatever its tag
     t="$(basename "$f" .jsonl)"
-    case "$t" in *_judge|*_log|*_smoke|*_after|train_before|train_teacher) continue ;; esac
+    case "$t" in *_judge|*_log|*_smoke|*_after|train_before*|train_teacher*) continue ;; esac
     echo "$t"
   done | sort -u | while read -r t; do python judge.py --source "$t" --push; done
 }
@@ -323,6 +338,8 @@ case "$stage" in
   train-seeds) train_seeds ;;
   train-adapters) train_adapters ;;
   train-extras) train_extras ;;
+  train-mech) train_mech ;;
+  train-big) train_big ;;
   newmodel) newmodel ;;
   train-judge) train_judge ;;
   controls) controls ;;

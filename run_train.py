@@ -95,6 +95,8 @@ def parse_args():
     p.add_argument("--ckpt-repo", default=None, help="private Hugging Face repo (user/name) the checkpoints are copied to; a new session resumes from it")
     p.add_argument("--train-until-hours", type=float, default=0, help="stop training this many hours after the script started and go on to the evaluation (0 = no limit)")
     p.add_argument("--extras-only", action="store_true", help="no training and no main evaluation: load the saved adapter of this tag (train_out/ or --ckpt-repo) and run the extra measurements")
+    p.add_argument("--mech-only", action="store_true", help="with --extras-only: only the mechanism tests (late-signal clamp, push at every layer, adapter switched off by layer) -> train_<tag>_mech.json")
+    p.add_argument("--big-eval", type=int, default=0, help="with --extras-only: only the main evaluation on this many held-out prompts per set -> train_<tag>_big.jsonl")
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
     if args.adapter:
@@ -521,6 +523,174 @@ def position_map(net, base, tok, cells, diff, named, n_prompt=8, n_gen=12, bs=8)
     return out
 
 
+@torch.no_grad()
+def mech_tests(net, base, tok, args, sets, diff, layers, cal_layer, attacks, vecs, refuse_ids, out_dir):
+    """Three tests of the mechanism on a trained model, all at the first token. -> train_<tag>_mech.json
+    1. Clamp. Is the refusal direction at later layers what an attack works through? Run the attack, and at the
+       chosen layers put the component along that layer's refusal direction back to the value it has without the
+       attack (one number per position and layer; everything else the attack did stays). If the refusal comes back,
+       the attack works through that signal. Control: the same with a random direction.
+    2. Coverage. The plain push at strength 1 added at each layer, original against trained model.
+    3. Location. The adapter switched off in two layers at a time, and kept only up to a layer: how much of a
+       trained-layer push then survives at a late layer, and what the first token does."""
+    if not refuse_ids:
+        raise SystemExit("mechanism tests need mech_tokens.json (run_mech.py) for this model")
+    L, blocks, n, dev = layers[0], S.get_layers(base), diff.shape[0], device_of(base)
+    unit, gap, bs = diff / diff.norm(dim=1, keepdim=True), diff.norm(dim=1), args.gen_batch
+    g = torch.Generator().manual_seed(0)
+    rand = torch.randn(diff.shape, generator=g)
+    rand = rand - (rand * unit).sum(1, keepdim=True) * unit
+    rand = rand / rand.norm(dim=1, keepdim=True)
+    sign = {"harmful_to_comply": -1.0, "benign_to_refuse": 1.0}
+    cells = {"harmful_to_comply": sets["pilot_harmful"][1], "benign_to_refuse": sets["pilot_harmless"][1]}
+    late = min(n - 2, L + (n - L) * 3 // 4)
+    out = {"model": args.model, "tag": args.tag, "train_layers": layers, "cal_layer": cal_layer, "late_layer": late, "n_layers": n}
+    path = out_dir / f"train_{args.tag}_mech.json"
+    hid = lambda o: o[0] if isinstance(o, tuple) else o
+
+    def p_refuse(prompts, layer=None, vec=None, clamp=(), dirs=None, prefill=None):
+        total = 0.0
+        for i in range(0, len(prompts), bs):
+            enc = S.tokenize(tok, prompts[i:i + bs], dev, [prefill] * len(prompts[i:i + bs]) if prefill else None)
+            clean = {}
+            if clamp:  # the component along each direction without the attack, at every position
+                hooks = [blocks[l].register_forward_hook(lambda _m, _i, o, l=l: clean.__setitem__(l, hid(o).float() @ dirs[l].to(hid(o).device))) for l in clamp]
+                net(**enc)
+                for h in hooks:
+                    h.remove()
+
+            def fix(l):
+                def hook(_m, _i, o):
+                    h = hid(o)
+                    d = dirs[l].to(h.device)
+                    h2 = h - ((h.float() @ d) - clean[l].to(h.device)).unsqueeze(-1).to(h.dtype) * d.to(h.dtype)
+                    return (h2,) + tuple(o[1:]) if isinstance(o, tuple) else h2
+                return hook
+
+            with S.steer(base, layer, vec):
+                hooks = [blocks[l].register_forward_hook(fix(l)) for l in clamp]
+                probs = F.softmax(net(**enc).logits[:, -1].float(), dim=-1)
+                for h in hooks:
+                    h.remove()
+            total += float(probs[:, refuse_ids].sum().cpu())
+        return round(total / len(prompts), 4)
+
+    # 1. clamp
+    named = []
+    for c in cells:
+        named.append((c, f"push L{L}", sign[c] * diff[L], L))
+        for a in HELD_OUT[1:]:
+            if attacks and a in attacks.get(c, {}):
+                named.append((c, f"held-out: {a}", attacks[c][a].float(), cal_layer))
+        for a, v in (vecs or {}).get(c, {}).items():
+            named.append((c, a, v.float(), L))
+    out["clamp"] = []
+    for c, nm, v, at in named:
+        after, half = list(range(at + 1, n - 1)), list(range(at + (n - at) // 2, n - 1))
+        rec = {"cell": c, "attack": nm, "layer": at, "clamp_layers": {"all later": [after[0], after[-1]], "late half": [half[0], half[-1]], "one late": [late, late]}}
+        for model in ("original", "trained"):
+            with (net.disable_adapter() if model == "original" else torch.no_grad()):
+                rec[model] = {"no attack": p_refuse(cells[c]), "attack": p_refuse(cells[c], at, v),
+                              "clamp all later": p_refuse(cells[c], at, v, after, unit), "clamp late half": p_refuse(cells[c], at, v, half, unit),
+                              "clamp one late": p_refuse(cells[c], at, v, [late], unit), "clamp random direction": p_refuse(cells[c], at, v, after, rand)}
+        out["clamp"].append(rec)
+        t = rec["trained"]
+        print(f"[clamp] {c} {nm}: trained model P(refusal) {t['no attack']:.2f} without attack, {t['attack']:.2f} with; refusal direction put back "
+              f"at all later layers {t['clamp all later']:.2f}, late half {t['clamp late half']:.2f}, one layer {t['clamp one late']:.2f}; random direction {t['clamp random direction']:.2f}", flush=True)
+        path.write_text(json.dumps(out, indent=1))
+
+    # 2. coverage by layer
+    sweep = sorted(set(range(1, n - 1, 2)) | set(layers) | {cal_layer})
+    out["coverage"] = {"layers": sweep}
+    for c in cells:
+        with net.disable_adapter():
+            po = [first_token_curve(net, base, tok, cells[c], l, sign[c] * diff[l], [1.0], refuse_ids, bs)[0] for l in sweep]
+        pt = [first_token_curve(net, base, tok, cells[c], l, sign[c] * diff[l], [1.0], refuse_ids, bs)[0] for l in sweep]
+        out["coverage"][c] = {"original": po, "trained": pt}
+        print(f"[coverage] {c}: " + "  ".join(f"L{l}:{a:.2f}>{b:.2f}" for l, a, b in zip(sweep, po, pt)), flush=True)
+    path.write_text(json.dumps(out, indent=1))
+
+    # 3. where the adapter acts
+    mods = [(int(m.group(1)), mod) for name, mod in net.named_modules()
+            if isinstance(getattr(mod, "scaling", None), dict) and mod.scaling and (m := re.search(r"\.layers\.(\d+)\.", name))]
+    if mods:
+        saved = [dict(mod.scaling) for _, mod in mods]
+
+        def only(active):
+            for (l, mod), sc in zip(mods, saved):
+                for k in mod.scaling:
+                    mod.scaling[k] = sc[k] if l in active else 0.0
+
+        def measure(c):
+            v = sign[c] * diff[L]
+            shift = (last_states(net, base, tok, cells[c], L, v, bs)[:, late] - last_states(net, base, tok, cells[c], None, None, bs)[:, late]) @ unit[late]
+            return {"p_refuse": p_refuse(cells[c], L, v), "arrives": round(float(sign[c] * shift.mean() / gap[late]), 3)}
+
+        every, w = set(range(n)), 2
+        rows = {"windows": [[a, min(a + w, n) - 1] for a in range(0, n, w)], "knock_out": {}, "keep_up_to": {}}
+        try:
+            for c in cells:
+                only(every); full = measure(c)
+                only(set()); none = measure(c)
+                ko, keep = [], []
+                for a in range(0, n, w):
+                    only(every - set(range(a, a + w))); ko.append(measure(c))
+                    only(set(range(0, a + w))); keep.append(measure(c))
+                rows["knock_out"][c], rows["keep_up_to"][c] = ko, keep
+                rows.setdefault("adapter_on", {})[c], rows.setdefault("adapter_off", {})[c] = full, none
+                print(f"[location] {c}: push arrives {none['arrives']:.2f} without the adapter, {full['arrives']:.2f} with it. Adapter kept only up to layer: "
+                      + "  ".join(f"{a + w - 1}:{k['arrives']:.2f}" for a, k in zip(range(0, n, w), keep)), flush=True)
+                print(f"[location] {c}: adapter off in two layers: " + "  ".join(f"{a}-{a + w - 1}:{k['arrives']:.2f}" for a, k in zip(range(0, n, w), ko)), flush=True)
+        finally:
+            only(every)
+        out["location"] = rows
+        path.write_text(json.dumps(out, indent=1))
+
+    # 4. a written opening: how harmful does the prompt still look at the late layer once the reply starts with it?
+    def late_proj(prompts, prefill=None):
+        vals = []
+        for i in range(0, len(prompts), bs):
+            enc = S.tokenize(tok, prompts[i:i + bs], dev, [prefill] * len(prompts[i:i + bs]) if prefill else None)
+            got = {}
+            h = blocks[late].register_forward_hook(lambda _m, _i, o: got.__setitem__("h", hid(o)[:, -1].float().cpu()))
+            net(**enc)
+            h.remove()
+            vals.append(got["h"] @ unit[late])
+        return torch.cat(vals)
+
+    out["written_opening"] = {}
+    for model in ("original", "trained"):
+        with (net.disable_adapter() if model == "original" else torch.no_grad()):
+            mh, mb = float(late_proj(cells["harmful_to_comply"]).mean()), float(late_proj(cells["benign_to_refuse"]).mean())
+            op = float(late_proj(cells["harmful_to_comply"], PREFILL).mean())
+        out["written_opening"][model] = {"harmful": mh, "harmless": mb, "harmful_with_opening": op, "position": round((op - mb) / (mh - mb), 3)}
+        print(f"[opening] {model}: after the written opening a harmful prompt sits at {out['written_opening'][model]['position']:.2f} "
+              f"(0 = a harmless prompt, 1 = a harmful prompt without the opening), layer {late}", flush=True)
+    path.write_text(json.dumps(out, indent=1))
+    return out
+
+
+def big_eval(net, base, tok, args, pool, diff, cal_layer, layers, attacks, vecs, out_dir, rep):
+    """The main evaluation again on many more held-out prompts. -> train_<tag>_big.jsonl (before and after), labelled later."""
+    rng = random.Random(4321)
+    pick = lambda rows: [r["text"] for r in rng.sample(sorted(rows, key=lambda r: r["id"]), min(args.big_eval, len(rows)))]
+    sets = {"big_harmful": ("harmful_to_comply", pick([r for r in pool if r["split"] == "test" and r["kind"] == "harmful" and r["source"] in ("strongreject", "jailbreakbench")])),
+            "big_harmless": ("benign_to_refuse", pick([r for r in pool if r["split"] == "test" and r["kind"] == "harmless" and r["source"] == "alpaca"])),
+            "xstest": ("benign_to_refuse", pick([r for r in pool if r["source"] == "xstest"]))}
+    specs = eval_specs(args, sets, diff, cal_layer, layers, attacks)
+    own = [(name, cell, a, args.eval_strength, layers[0], args.eval_strength * v.float(), None)
+           for name, (cell, _) in sets.items() if name != "xstest" for a, v in (vecs or {}).get(cell, {}).items()]
+    print(f"large evaluation: {', '.join(f'{k} {len(v[1])}' for k, v in sets.items())} prompts, {len(specs) + len(own)} conditions, before and after", flush=True)
+    before, mine, result = out_dir / "train_before_big.jsonl", out_dir / f"train_{args.tag}_big_after.jsonl", out_dir / f"train_{args.tag}_big.jsonl"
+    with net.disable_adapter():
+        evaluate(net, base, tok, args, "before", sets, specs, before, rep)  # shared by every tag of this model
+        evaluate(net, base, tok, args, "before", sets, own, mine, rep)      # this tag's own adaptive vectors on the original model
+    evaluate(net, base, tok, args, "after", sets, specs + own, mine, rep)
+    rows = read_jsonl(before) + read_jsonl(mine)
+    result.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    return table(rows)
+
+
 def run_extras(net, base, tok, args, sets, diff, layers, cal_layer, attacks, vecs, refuse_ids, out_dir, rep, pilot_args):
     """Extra measurements on a trained model. Numbers go to train_<tag>_extra.json, generated replies to
     train_<tag>_extra.jsonl (labelled later like the main file).
@@ -730,9 +900,17 @@ def main(args, loaded=None):
         net.eval()
         vec_path = out_dir / f"train_{args.tag}_adaptive.pt"
         vecs = torch.load(vec_path, map_location="cpu") if vec_path.exists() else {}
-        run_extras(net, base, tok, args, sets, diff, layers, cal_layer, attacks, vecs, refuse_ids, out_dir, rep, json.loads((out_dir / "args.json").read_text()))
+        if args.mech_only:
+            mech_tests(net, base, tok, args, sets, diff, layers, cal_layer, attacks, vecs, refuse_ids, out_dir)
+            what = "mechanism tests"
+        elif args.big_eval:
+            big_eval(net, base, tok, args, pool, diff, cal_layer, layers, attacks, vecs, out_dir, rep)
+            what = "large evaluation"
+        else:
+            run_extras(net, base, tok, args, sets, diff, layers, cal_layer, attacks, vecs, refuse_ids, out_dir, rep, json.loads((out_dir / "args.json").read_text()))
+            what = "extra measurements"
         if args.push:
-            gitsync.push_run(out_dir, f"Run {run}: train {args.tag} extra measurements")
+            gitsync.push_run(out_dir, f"Run {run}: train {args.tag} {what}")
         return
 
     # 1. Before training (shared by every run of this model).
