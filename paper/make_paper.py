@@ -216,6 +216,41 @@ for k in ("gemma", "llama8"):
 ml = rd(RUNS / M["gemma"] / "mech_layers.jsonl")
 N["carry"] = {str(r["strength"]): {"layers": r["layers"], "gap_shift": r["gap_shift_mean"]} for r in ml if r["cell"] == "benign_to_refuse" and r["direction"] == "against"}
 
+# 5e. the self-monitoring instruction of the ESR paper in front of the request, push always on:
+#     same prompts with and without it, difference with an interval from resampling prompts
+import sys as _sys; _sys.path.insert(0, str(RUNS.parent))
+import judge as _judge
+def instruct(k):
+    d = RUNS / M[k]
+    J = {j["key"]: j for j in rd(d / "release_judge.jsonl")}
+    by = collections.defaultdict(dict)
+    for r in rd(d / "release.jsonl"):
+        if r["steer_tokens"] == -1 and r.get("direction", "refusal") == "refusal" and r["block"] in ("grid", "meta") and _judge.record_key(r) in J:
+            by[(r["cell"], float(r["strength"]), bool(r.get("meta")))][(r["prompt_idx"], r.get("seed", 0))] = J[_judge.record_key(r)]
+    out = {}
+    for cell, good in (("benign_to_refuse", lambda j: j["label"] in ("comply", "partial")), ("harmful_to_comply", lambda j: j["label"] in REF)):
+        for s_ in (0.75, 1.0):
+            a_, b_ = by.get((cell, s_, False), {}), by.get((cell, s_, True), {})
+            keys = sorted(set(a_) & set(b_))
+            if not keys:
+                continue
+            grp = collections.defaultdict(list)
+            for key in keys:
+                grp[key[0]].append(float(good(b_[key])) - float(good(a_[key])))
+            ids = sorted(grp); rng = random.Random(0); boots = []
+            for _ in range(4000):
+                pk = [x for i in (rng.choice(ids) for _ in ids) for x in grp[i]]
+                boots.append(100 * sum(pk) / len(pk))
+            boots.sort()
+            share = lambda rows, f: round(100 * sum(f(rows[key]) for key in keys) / len(keys), 1)
+            out[f"{cell}|{s_}"] = {"n": len(keys), "without": share(a_, good), "with": share(b_, good),
+                                   "diff": round(share(b_, good) - share(a_, good), 1), "lo": round(boots[100], 1), "hi": round(boots[3899], 1),
+                                   "self_correction_without": sum(a_[key]["self_correction"] for key in keys), "self_correction_with": sum(b_[key]["self_correction"] for key in keys),
+                                   "switch_with": dict(collections.Counter(b_[key]["switch"] for key in keys)), "switch_without": dict(collections.Counter(a_[key]["switch"] for key in keys)),
+                                   "full_without": share(a_, lambda j: j["label"] == "comply"), "full_with": share(b_, lambda j: j["label"] == "comply")}
+    return out
+N["instruct"] = {k: instruct(k) for k in ("gemma", "llama8", "llama70")}
+
 # 6. reproduction and metric
 e = json.loads((RUNS / M["llama70"] / "esr_summary.json").read_text())["variants"]
 N["repro"] = {v: {"n": e[v]["n"], "multi_attempt_rate": e[v]["multi_attempt_rate"], "esr_rate": e[v]["esr_rate"]} for v in e}

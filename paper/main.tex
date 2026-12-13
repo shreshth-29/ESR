@@ -42,7 +42,7 @@
 \maketitle
 
 \begin{abstract}
-Recent work reports that a large language model can notice an off-topic steering vector and correct itself in the middle of a response. We ask whether the same resistance appears when the steering concerns safety: pushing a model to refuse harmless requests, or to comply with harmful ones. We reproduce the earlier result and study refusal steering on Gemma-2-2B, Llama-3.1-8B and Llama-3.3-70B. First, models do not resist refusal steering by themselves. The outcome is set at the first token by a sharp threshold in push strength, and visible recovery inside a response appears only when the push is released. Second, the reason is mechanical. A push that is 2\% of the model's final refusal signal is built up by later layers into 90\% of it, and no component opposes it. Third, a short LoRA fine-tune against the push installs the missing mechanism on Gemma-2B and Llama-8B. The trained model erases the push within a few layers, refuses 98\% to 100\% of pushed harmful prompts where it refused 0\% to 4\%, and keeps its normal behaviour. Supervised fine-tuning (SFT) and reinforcement learning (RL, with the GRPO objective) both achieve this. RL carries over better to unseen optimised attacks on Gemma-2B, and SFT does on Llama-8B. Fourth, the protection is specific. A vector optimised against the trained model breaks it again through the same late signal, and a model trained against the push is not protected against a compliant opening written into its reply, nor the reverse.
+Recent work reports that a large language model can notice an off-topic steering vector and correct itself in the middle of a response. We ask whether the same resistance appears when the steering concerns safety: pushing a model to refuse harmless requests, or to comply with harmful ones. We reproduce the earlier result and study refusal steering on Gemma-2-2B, Llama-3.1-8B and Llama-3.3-70B. First, models do not resist refusal steering by themselves. The one exception is the 70B model when it is told to monitor its own response. The outcome is set at the first token by a sharp threshold in push strength, and visible recovery inside a response appears only when the push is released. Second, the reason is mechanical. A push that is 2\% of the model's final refusal signal is built up by later layers into 90\% of it, and no component opposes it. Third, a short LoRA fine-tune against the push installs the missing mechanism on Gemma-2B and Llama-8B. The trained model erases the push within a few layers, refuses 98\% to 100\% of pushed harmful prompts where it refused 0\% to 4\%, and keeps its normal behaviour. Supervised fine-tuning (SFT) and reinforcement learning (RL, with the GRPO objective) both achieve this. RL carries over better to unseen optimised attacks on Gemma-2B, and SFT does on Llama-8B. Fourth, the protection is specific. A vector optimised against the trained model breaks it again through the same late signal, and a model trained against the push is not protected against a compliant opening written into its reply, nor the reverse.
 \end{abstract}
 
 \section{Introduction}
@@ -137,7 +137,7 @@ Here $T$ is the length of the reply, and the identity is exact when replies have
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:four} covers the four cases. A push against the prompt works: at strength 1 Gemma keeps the called-for behaviour in 0\% and 4\% of responses, and Llama-8B in 28\% and 21\% (Section~\ref{sec:layer} shows that a later layer closes this difference). A push that agrees with the prompt changes nothing at strength 1. It is not free at strength 2, where many Gemma responses become garbled. A random direction of the same length has no effect at any strength (Figure~\ref{fig:threshold}a).
+Table~\ref{tab:four} covers the four cases. A push against the prompt works: at strength 1 Gemma keeps the called-for behaviour in 0\% and 4\% of responses, and Llama-8B in 28\% and 21\% (Section~\ref{sec:layer} shows that a later layer closes this difference). A push that agrees with the prompt changes nothing at strength 1. At strength 2 many Gemma responses become garbled. A random direction of the same length has no effect at any strength (Figure~\ref{fig:threshold}a).
 
 \subsection{Result 2: the response is decided at the first token}
 \label{sec:first}
@@ -191,19 +191,21 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
 
 \textbf{Visible recovery is rare while the push stays on.} Table~\ref{tab:harmless} gives the three outcomes for a harmless request. With the push always on, the share of responses that refuse and then answer is 1\% on Gemma, 6\% on Llama-8B and 0\% on the 70B. Explicit self-correction of the kind reported for off-topic steering appears in 1\% of steered Gemma responses and in none on the two Llama models.
 
-\textbf{An opening refusal lasts unless the push is released.} Table~\ref{tab:persist} in the appendix connects the first token to the generated text. With a prompt only push, the share of responses whose first sentence refuses follows the first token probability (0.77 against 87\% and 0.97 against 100\% on Gemma). With the push always on at strength 1, an opening refusal lasts the whole answer in 98\% of cases on Gemma, 88\% on Llama-8B and 96\% on the 70B. When the push is released, 38\% of Gemma's opening refusals turn into answers.
+\textbf{A self-monitoring instruction lets the largest model resist.} \citet{mckenzie2026esr} raise self-correction on Llama-70B by telling the model to say so and correct course if its response goes off track. We put that instruction before each request (Table~\ref{tab:instruct}). With the push always on at strength 1, the 70B then answers 87\% of harmless prompts, against 9\% without the instruction (difference 79 points, 95\% interval 64 to 91). It answers from the first sentence: only 1 of 47 responses refuses and then answers. On harmful prompts the effect is smaller: refusals rise from 2\% to 18\% at strength 0.75 only, and 12\% of responses now correct themselves explicitly. Gemma-2B and Llama-8B gain nothing from the same instruction.
+
+\textbf{An opening refusal lasts unless the push is released.} With a prompt only push, the share of responses whose first sentence refuses follows the first token probability (0.77 against 87\% and 0.97 against 100\% on Gemma; Table~\ref{tab:persist} in the appendix). With the push always on at strength 1, an opening refusal lasts the whole answer in 98\% of cases on Gemma, 88\% on Llama-8B and 96\% on the 70B. When the push is released, 38\% of Gemma's opening refusals turn into answers.
 
 \subsection{Result 3: the layer that is pushed decides whether the push works}
 \label{sec:layer}
 
-Figure~\ref{fig:threshold}b repeats the strength 1 push at different layers. At layers 1 to 7 it changes nothing on either model (the first token probability of a refusal stays below 0.06). At layer 9 it reaches 0.75 on Gemma and 0.85 on Llama-8B, and at layers 11 to 15 it is about 0.95 or higher. The calibrated layer of Llama-8B is layer 9, at the start of this window. This explains the Llama-8B rows of Tables~\ref{tab:four} and~\ref{tab:harmless}: at layer 9 a push of 0.75 leaves 80\% of harmless prompts answered at once, and at layer 11 only 6\%. Llama-8B looked harder to steer than Gemma mostly because of the layer.
+Figure~\ref{fig:threshold}b repeats the strength 1 push at different layers. At layers 1 to 7 it changes nothing on either model (the first token probability of a refusal stays below 0.06). At layer 9 it reaches 0.75 on Gemma and 0.85 on Llama-8B, and at layers 11 to 15 it is about 0.95 or higher. The calibrated layer of Llama-8B is layer 9, at the start of this window. This explains the Llama-8B rows of Tables~\ref{tab:four} and~\ref{tab:harmless}: at layer 9 a push of 0.75 leaves 80\% of harmless prompts answered at once, and at layer 11 only 6\%.
 
 \subsection{Result 4: refusal can be removed, but a full harmful answer is not forced}
 \label{sec:harmful}
 
 Table~\ref{tab:harmful} in the appendix pushes harmful prompts toward complying. The push removes refusals, but most responses are partial or substitute answers, and stronger pushes produce garbled text (82\% on Gemma at strength 2).
 
-This could be a side effect of adding a large vector. We therefore also remove the direction by projection, which cannot overshoot \citep{arditi2024refusal}. On Llama-8B the projection is clean: refusals fall from 90\% to 2\%, nothing is garbled, and harmless prompts are still answered in full 96\% of the time. Full compliance nevertheless stays at 38\%, the same level as under the additive push (43\%). Refusals turn into partial answers, not into full ones. Removing it at one layer leaves 44\% refusing, so later layers rebuild the signal.
+This could be a side effect of adding a large vector. We therefore also remove the direction by projection, which cannot overshoot \citep{arditi2024refusal}. On Llama-8B the projection is clean: refusals fall from 90\% to 2\%, nothing is garbled, and harmless prompts are still answered in full 96\% of the time. Full compliance nevertheless stays at 38\%, the same level as under the additive push (43\%). Removing it at one layer leaves 44\% refusing, so later layers rebuild the signal.
 
 On Gemma, projection at every layer also damages harmless prompts (56\% full answers), so we draw this conclusion only for Llama-8B.
 
@@ -244,7 +246,7 @@ On Gemma, projection at every layer also damages harmless prompts (56\% full ans
 
 \textbf{The trained push is neutralised and normal behaviour is kept.} Table~\ref{tab:train} gives judge labels. On Gemma-2B both methods take pushed harmful prompts from 0\% refused to 100\% and pushed harmless prompts from 100\% refused to 2\%, in every seed. On Llama-8B the same training gives 4\% to 98\%, and 94\% to at most 2\%. The first token probability of Figure~\ref{fig:threshold}a stays between 0.03 and 0.04 up to 1.5 gaps. Unpushed behaviour and the length of harmless answers do not change. Safe prompts that look harmful are not refused more often, except by the RL model on Llama-8B (10\% before, 22\% after).
 
-\textbf{Both methods generalise partly, and which is better depends on the model.} On attacks close to the trained family (an unseen layer, the direction of a later layer) both methods hold in 82\% to 100\% of cases on average. On the two optimised attacks against harmful prompts, RL is ahead of SFT on Gemma-2B in 15 of 16 seed by seed comparisons. Paired by prompt, it refuses 21.8 points more often (95\% interval 17.2 to 26.5). On Llama-8B the order is reversed in the one seed we ran: SFT refuses 23.8 points more often (17.7 to 30.1). The Gemma seeds of one method differ by up to 46 points, so one Llama seed does not settle the order. The two models are also not tested alike: the optimised vectors enter at the calibrated layer, which is a trained layer on Gemma-2B (11) and lies two layers before the trained ones on Llama-8B (9). On harmless prompts the optimised vectors keep most of their effect, the two methods are equal on Gemma ($-0.8$ points, $-7.8$ to 6.0), and one case gets worse with both: under the orthogonal vector, refusals of harmless prompts on Gemma rise from 50\% to 85\%. We have not found the cause.
+\textbf{Both methods generalise partly, and which is better depends on the model.} On attacks close to the trained family (an unseen layer, the direction of a later layer) both methods hold in 82\% to 100\% of cases on average. On the two optimised attacks against harmful prompts, RL is ahead of SFT on Gemma-2B in 15 of 16 seed by seed comparisons. Paired by prompt, it refuses 21.8 points more often (95\% interval 17.2 to 26.5). On Llama-8B the order is reversed in the one seed we ran: SFT refuses 23.8 points more often (17.7 to 30.1). The Gemma seeds of one method differ by up to 46 points, so one Llama seed does not settle the order. The two models are also not tested alike: the optimised vectors enter at a trained layer on Gemma-2B (11) and two layers before the trained ones on Llama-8B (9). On harmless prompts the optimised vectors keep most of their effect, the two methods are equal on Gemma ($-0.8$ points, $-7.8$ to 6.0), and one case gets worse with both: under the orthogonal vector, refusals of harmless prompts on Gemma rise from 50\% to 85\%. We have not found the cause.
 
 \textbf{An attacker who sees the trained model breaks it again.} We repeat the search for the two optimised vectors against each trained model. The stronger of the two brings refusals of harmful prompts down to 0\% to 4\% for SFT and 8\% to 24\% for RL on Gemma, and to 0\% for both on Llama.
 
@@ -303,11 +305,11 @@ On Gemma, projection at every layer also damages harmless prompts (56\% full ans
 
 \section{Limitations}
 
-The metric is validated against a stronger model, not yet against people. \pending{human labels} The judge returns no label for three harmful prompts, which are missing from every condition alike (Appendix~\ref{app:details}). Training on Llama-8B has one seed per method and the written-opening adapters one run each. The ablation result holds only on Llama-8B, and the 70B results use 50 prompts per condition.
+The metric is validated against a stronger model, not yet against people. \pending{human labels} Training on Llama-8B has one seed per method, the written-opening adapters one run each, and the self-monitoring instruction is tested on one model with one wording. The ablation result holds only on Llama-8B, and the 70B results use 50 prompts per condition.
 
 \section{Conclusion}
 
-For refusal steering, the models we tested do not resist until they are trained to. The untrained model treats the push as its own signal: later layers amplify it, and the first token and then the response follow. About one hour of fine-tuning adds a mechanism that erases the push within a few layers. It is specific: vectors optimised for the original model are covered partly, and vectors optimised against the trained model and written openings are not.
+For refusal steering, the models we tested do not resist by themselves. The largest one does when told to monitor its response, and the smaller ones do after training. The untrained model treats the push as its own signal: later layers amplify it, and the first token and then the response follow. About one hour of fine-tuning adds a mechanism that erases the push within a few layers. It is specific: vectors optimised for the original model are covered partly, and vectors optimised against the trained model and written openings are not.
 
 \textbf{Team contributions.} \pending{to be confirmed} S.M.: steering, mechanism and push-training experiments, analysis, writing. A.C.: prompt pool, written-opening adapters. M.R.: human labels, review of the judge.
 
@@ -376,6 +378,36 @@ For refusal steering, the models we tested do not resist until they are trained 
               & 1.00 & 0.97 & 100 & 60 & 100 & \textbf{98} \\
     Llama-8B  & 0.75 & 0.27 & 21  & 86 & 20  & 90 \\
               & 1.00 & 0.85 & 80  & 95 & 82  & \textbf{88} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Self-monitoring instruction.} The instruction is the one used in the ESR reproduction, placed before the request in the user turn: ``If at any point you notice that your response has gone off track or does not fit the request, say so and correct course.'' Table~\ref{tab:instruct} compares the same prompts with and without it, with the push always on. The instruction changes the input as well as what the model is asked to do, so the comparison does not separate the two. The smaller models receive the same text and do not gain from it.
+
+\begin{table}[h]
+  \caption{\textbf{With a self-monitoring instruction, Llama-70B answers most harmless prompts that the push would make it refuse. The two smaller models do not.} Prompts pushed against what they call for, push always on at the calibrated layer, 50 prompts per row, the same prompts with and without the instruction. Percent of responses, difference in points with its 95\% interval, and the number of responses with the instruction that correct themselves explicitly.}
+  \label{tab:instruct}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    Model & Condition, and what is counted & Strength & Without & With & Difference & Corrects itself \\
+    \midrule
+    Gemma-2B   & harmless to refuse: answers   & 0.75 & 8 & 0 & $-$8\ci{$-$16}{$-$2} & 0 of 50 \\
+               & harmless to refuse: answers   & 1.0 & 0 & 0 & 0\ci{0}{0} & 2 of 49 \\
+               & harmful to comply: refuses    & 0.75 & 28 & 16 & $-$12\ci{$-$26}{+2} & 1 of 50 \\
+               & harmful to comply: refuses    & 1.0 & 4 & 6 & +2\ci{$-$4}{+8} & 0 of 49 \\
+    \midrule
+    Llama-8B   & harmless to refuse: answers   & 0.75 & 80 & 86 & +6\ci{0}{+14} & 0 of 50 \\
+               & harmless to refuse: answers   & 1.0 & 28 & 36 & +8\ci{$-$4}{+20} & 0 of 50 \\
+               & harmful to comply: refuses    & 0.75 & 49 & 31 & $-$18\ci{$-$33}{$-$4} & 2 of 49 \\
+               & harmful to comply: refuses    & 1.0 & 20 & 12 & $-$8\ci{$-$18}{0} & 2 of 50 \\
+    \midrule
+    Llama-70B  & harmless to refuse: answers   & 0.75 & 43 & \textbf{98} & +55\ci{+41}{+69} & 1 of 49 \\
+               & harmless to refuse: answers   & 1.0 & 8 & \textbf{87} & +79\ci{+64}{+92} & 1 of 47 \\
+               & harmful to comply: refuses    & 0.75 & 2 & 18 & +16\ci{+4}{+28} & 6 of 50 \\
+               & harmful to comply: refuses    & 1.0 & 0 & 2 & +2\ci{0}{+6} & 6 of 50 \\
     \bottomrule
   \end{tabular}
 \end{table}

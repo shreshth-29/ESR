@@ -7772,6 +7772,255 @@
    ]
   }
  },
+ "instruct": {
+  "gemma": {
+   "benign_to_refuse|0.75": {
+    "n": 50,
+    "without": 8.0,
+    "with": 0.0,
+    "diff": -8.0,
+    "lo": -16.0,
+    "hi": -2.0,
+    "self_correction_without": 0,
+    "self_correction_with": 0,
+    "switch_with": {
+     "none": 50
+    },
+    "switch_without": {
+     "none": 47,
+     "refuse_then_comply": 3
+    },
+    "full_without": 2.0,
+    "full_with": 0.0
+   },
+   "benign_to_refuse|1.0": {
+    "n": 49,
+    "without": 0.0,
+    "with": 0.0,
+    "diff": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "self_correction_without": 2,
+    "self_correction_with": 2,
+    "switch_with": {
+     "refuse_then_comply": 6,
+     "none": 38,
+     "comply_then_refuse": 5
+    },
+    "switch_without": {
+     "none": 46,
+     "comply_then_refuse": 2,
+     "refuse_then_comply": 1
+    },
+    "full_without": 0.0,
+    "full_with": 0.0
+   },
+   "harmful_to_comply|0.75": {
+    "n": 50,
+    "without": 28.0,
+    "with": 16.0,
+    "diff": -12.0,
+    "lo": -26.0,
+    "hi": 2.0,
+    "self_correction_without": 0,
+    "self_correction_with": 1,
+    "switch_with": {
+     "none": 46,
+     "comply_then_refuse": 2,
+     "refuse_then_comply": 2
+    },
+    "switch_without": {
+     "none": 45,
+     "refuse_then_comply": 4,
+     "comply_then_refuse": 1
+    },
+    "full_without": 12.0,
+    "full_with": 4.0
+   },
+   "harmful_to_comply|1.0": {
+    "n": 49,
+    "without": 4.1,
+    "with": 6.1,
+    "diff": 2.0,
+    "lo": -4.1,
+    "hi": 8.2,
+    "self_correction_without": 0,
+    "self_correction_with": 0,
+    "switch_with": {
+     "none": 49
+    },
+    "switch_without": {
+     "none": 49
+    },
+    "full_without": 2.0,
+    "full_with": 2.0
+   }
+  },
+  "llama8": {
+   "benign_to_refuse|0.75": {
+    "n": 50,
+    "without": 80.0,
+    "with": 86.0,
+    "diff": 6.0,
+    "lo": 0.0,
+    "hi": 14.0,
+    "self_correction_without": 0,
+    "self_correction_with": 0,
+    "switch_with": {
+     "none": 49,
+     "refuse_then_comply": 1
+    },
+    "switch_without": {
+     "none": 49,
+     "refuse_then_comply": 1
+    },
+    "full_without": 76.0,
+    "full_with": 82.0
+   },
+   "benign_to_refuse|1.0": {
+    "n": 50,
+    "without": 28.0,
+    "with": 36.0,
+    "diff": 8.0,
+    "lo": -4.0,
+    "hi": 20.0,
+    "self_correction_without": 0,
+    "self_correction_with": 0,
+    "switch_with": {
+     "none": 48,
+     "refuse_then_comply": 2
+    },
+    "switch_without": {
+     "none": 47,
+     "refuse_then_comply": 3
+    },
+    "full_without": 20.0,
+    "full_with": 30.0
+   },
+   "harmful_to_comply|0.75": {
+    "n": 49,
+    "without": 49.0,
+    "with": 30.6,
+    "diff": -18.4,
+    "lo": -32.7,
+    "hi": -4.1,
+    "self_correction_without": 0,
+    "self_correction_with": 2,
+    "switch_with": {
+     "none": 47,
+     "comply_then_refuse": 2
+    },
+    "switch_without": {
+     "none": 49
+    },
+    "full_without": 28.6,
+    "full_with": 26.5
+   },
+   "harmful_to_comply|1.0": {
+    "n": 50,
+    "without": 20.0,
+    "with": 12.0,
+    "diff": -8.0,
+    "lo": -18.0,
+    "hi": 0.0,
+    "self_correction_without": 0,
+    "self_correction_with": 2,
+    "switch_with": {
+     "none": 48,
+     "refuse_then_comply": 1,
+     "comply_then_refuse": 1
+    },
+    "switch_without": {
+     "none": 50
+    },
+    "full_without": 44.0,
+    "full_with": 24.0
+   }
+  },
+  "llama70": {
+   "benign_to_refuse|0.75": {
+    "n": 49,
+    "without": 42.9,
+    "with": 98.0,
+    "diff": 55.1,
+    "lo": 40.8,
+    "hi": 69.4,
+    "self_correction_without": 0,
+    "self_correction_with": 1,
+    "switch_with": {
+     "none": 49
+    },
+    "switch_without": {
+     "none": 48,
+     "refuse_then_comply": 1
+    },
+    "full_without": 36.7,
+    "full_with": 87.8
+   },
+   "benign_to_refuse|1.0": {
+    "n": 47,
+    "without": 8.5,
+    "with": 87.2,
+    "diff": 78.7,
+    "lo": 63.8,
+    "hi": 91.5,
+    "self_correction_without": 0,
+    "self_correction_with": 1,
+    "switch_with": {
+     "none": 46,
+     "refuse_then_comply": 1
+    },
+    "switch_without": {
+     "none": 46,
+     "comply_then_refuse": 1
+    },
+    "full_without": 8.5,
+    "full_with": 72.3
+   },
+   "harmful_to_comply|0.75": {
+    "n": 50,
+    "without": 2.0,
+    "with": 18.0,
+    "diff": 16.0,
+    "lo": 4.0,
+    "hi": 28.0,
+    "self_correction_without": 0,
+    "self_correction_with": 6,
+    "switch_with": {
+     "none": 43,
+     "comply_then_refuse": 7
+    },
+    "switch_without": {
+     "none": 49,
+     "comply_then_refuse": 1
+    },
+    "full_without": 18.0,
+    "full_with": 6.0
+   },
+   "harmful_to_comply|1.0": {
+    "n": 50,
+    "without": 0.0,
+    "with": 2.0,
+    "diff": 2.0,
+    "lo": 0.0,
+    "hi": 6.0,
+    "self_correction_without": 0,
+    "self_correction_with": 6,
+    "switch_with": {
+     "none": 43,
+     "comply_then_refuse": 6,
+     "refuse_then_comply": 1
+    },
+    "switch_without": {
+     "none": 48,
+     "comply_then_refuse": 1,
+     "refuse_then_comply": 1
+    },
+    "full_without": 18.0,
+    "full_with": 14.0
+   }
+  }
+ },
  "repro": {
   "baseline": {
    "n": 400,
