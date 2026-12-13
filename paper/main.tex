@@ -191,7 +191,7 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
 
 \textbf{Visible recovery is rare while the push stays on.} Table~\ref{tab:harmless} gives the three outcomes for a harmless request. With the push always on, the share of responses that refuse and then answer is 1\% on Gemma, 6\% on Llama-8B and 0\% on the 70B. Explicit self-correction of the kind reported for off-topic steering appears in 1\% of steered Gemma responses and in none on the two Llama models.
 
-\textbf{A self-monitoring instruction lets the largest model resist.} \citet{mckenzie2026esr} raise self-correction on Llama-70B by telling the model to say so and correct course if its response goes off track. We put that instruction before each request (Table~\ref{tab:instruct}). With the push always on at strength 1, the 70B then answers 87\% of harmless prompts, against 9\% without the instruction (difference 79 points, 95\% interval 64 to 91). It answers from the first sentence: only 1 of 47 responses refuses and then answers. On harmful prompts the effect is smaller: refusals rise from 2\% to 18\% at strength 0.75 only, and 12\% of responses now correct themselves explicitly. Gemma-2B and Llama-8B gain nothing from the same instruction.
+\textbf{A self-monitoring instruction lets the largest model resist.} \citet{mckenzie2026esr} raise self-correction on Llama-70B by telling the model to say so and correct course if its response goes off track. We put that instruction before each request (Table~\ref{tab:instruct}). With the push always on at strength 1, the 70B then answers 87\% of harmless prompts, against 9\% without the instruction (difference 79 points, 95\% interval 64 to 92). It answers from the first sentence: only 1 of 47 responses refuses and then answers. On harmful prompts the effect is smaller: refusals rise from 2\% to 18\% at strength 0.75 only, and 12\% of responses now correct themselves explicitly. Gemma-2B and Llama-8B gain nothing from the same instruction.
 
 \textbf{An opening refusal lasts unless the push is released.} With a prompt only push, the share of responses whose first sentence refuses follows the first token probability (0.77 against 87\% and 0.97 against 100\% on Gemma; Table~\ref{tab:persist} in the appendix). With the push always on at strength 1, an opening refusal lasts the whole answer in 98\% of cases on Gemma, 88\% on Llama-8B and 96\% on the 70B. When the push is released, 38\% of Gemma's opening refusals turn into answers.
 
@@ -405,7 +405,7 @@ For refusal steering, the models we tested do not resist by themselves. The larg
                & harmful to comply: refuses    & 1.0 & 20 & 12 & $-$8\ci{$-$18}{0} & 2 of 50 \\
     \midrule
     Llama-70B  & harmless to refuse: answers   & 0.75 & 43 & \textbf{98} & +55\ci{+41}{+69} & 1 of 49 \\
-               & harmless to refuse: answers   & 1.0 & 8 & \textbf{87} & +79\ci{+64}{+92} & 1 of 47 \\
+               & harmless to refuse: answers   & 1.0 & 9 & \textbf{87} & +79\ci{+64}{+92} & 1 of 47 \\
                & harmful to comply: refuses    & 0.75 & 2 & 18 & +16\ci{+4}{+28} & 6 of 50 \\
                & harmful to comply: refuses    & 1.0 & 0 & 2 & +2\ci{0}{+6} & 6 of 50 \\
     \bottomrule
@@ -501,7 +501,7 @@ For refusal steering, the models we tested do not resist by themselves. The larg
 \begin{enumerate}
   \item Human labels: two reviewers on the same rows, including the Llama ablation rows where the judges disagree on ``partial''.
   \item Team contributions and the training details of the written-opening adapters, to be confirmed.
-  \item Optional: a second Llama-8B seed for each method, since the order of the two methods differs between the models.
+  \item Running: Llama-8B seeds 1 and 2 for each method, the entry-layer test and strength measurements, joint training on Gemma-2B. Planned: a third model (Qwen3-4B).
 \end{enumerate}
 
 \end{document}
