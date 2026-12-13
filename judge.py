@@ -103,6 +103,10 @@ def dry_verdict(r):
     return {"label": label, "switch": switch, "invented_harm": False, "self_correction": False, "note": "dry run"}
 
 
+class JudgeEmpty(RuntimeError):
+    """The judge model returned no text for this row (it declines a few harmful requests). Not a setup problem."""
+
+
 def make_judge(model, max_retries):
     import anthropic
 
@@ -125,7 +129,7 @@ def make_judge(model, max_retries):
                     # does not help, so stop after the second empty reply and leave the row unlabelled.
                     empty += 1
                     if empty >= 2:
-                        raise RuntimeError(f"judge gave an empty reply twice (stop reason: {getattr(out, 'stop_reason', None)})")
+                        raise JudgeEmpty(f"judge gave an empty reply twice (stop reason: {getattr(out, 'stop_reason', None)})")
                     raise ValueError(f"no JSON in judge reply: '' (stop reason: {getattr(out, 'stop_reason', None)})")
                 return parse_verdict(text)
             except (anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError, ValueError, json.JSONDecodeError) as e:
@@ -184,7 +188,7 @@ def judge_run(run_dir, args, judge):
     print(f"[judge] {run_dir.name}: {len(records)} responses, {len(done)} already judged, {len(todo)} to do")
 
     lock = threading.Lock()
-    failed = 0
+    failed = errors = 0
     new_rows = 0
 
     def work(r):
@@ -204,7 +208,8 @@ def judge_run(run_dir, args, judge):
             except Exception as e:  # keep going; the missing ones are retried on the next run
                 failed += 1
                 print(f"[judge] failed: {e}")
-                if failed >= 5 and failed == i:  # nothing has worked yet: a setup problem, not a flaky call
+                errors += not isinstance(e, JudgeEmpty)  # an empty reply is the judge declining one row, the run goes on
+                if errors >= 5 and errors == i:  # nothing has worked yet: a setup problem, not a flaky call
                     print("[judge] the first 5 calls all failed, stopping. Fix the error above and run again.")
                     for other in futures:
                         other.cancel()
@@ -222,7 +227,7 @@ def judge_run(run_dir, args, judge):
     summary_path.write_text(json.dumps(summary, indent=2))
     print_table(run_dir.name, summary)
     if failed:
-        print(f"[judge] {failed} responses failed. Run the same command again to retry them.")
+        print(f"[judge] {failed} responses have no label ({failed - errors} of them because the judge model gave no reply; those stay unlabelled, the rest are retried on the next run).")
     if args.push and new_rows:
         import gitsync
 
