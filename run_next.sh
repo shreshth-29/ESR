@@ -65,11 +65,12 @@ newmodel() {  # MODELS="Qwen/Qwen3-4B-Instruct-2507": everything a new model nee
   # 1 direction, calibrated layer and strength, and the basic sweep; 2 the tokens that open a refusal or an answer, and the
   # first-token curves; 3 the push at every layer; 4 the optimised attack vectors. Each step skips what is already there.
   # SMOKE=1: tiny settings, everything in runs_smoke/ (where the pilot's smoke run writes), nothing pushed.
+  # PILOT_ARGS="--coeffs 1": extra arguments for step 1, here to keep strength 1 equal to one gap as on the other models.
   local tag="" push="--push"; [ -n "${SMOKE:-}" ] && { tag="--out runs_smoke"; push=""; }
   for m in $MODELS; do
     local bs; bs="$(batch_for "$m")"
     echo "== new model, step 1 of 4 (direction, calibration, sweep): $m"
-    python run_pilot.py --model "$m" --batch-size "$bs" ${SMOKE:+--smoke} $push || { echo "!! pilot failed for $m"; continue; }
+    python run_pilot.py --model "$m" --batch-size "$bs" ${SMOKE:+--smoke} ${PILOT_ARGS:-} $push || { echo "!! pilot failed for $m"; continue; }
     echo "== new model, step 2 of 4 (opening tokens, first-token curves): $m"
     python run_mech.py --model "$m" --batch-size "$bs" ${SMOKE:+--smoke} $tag $push || { echo "!! mech failed for $m"; continue; }
     echo "== new model, step 3 of 4 (push at every layer): $m"
