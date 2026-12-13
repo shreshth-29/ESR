@@ -21,6 +21,7 @@ DEFAULT_DTYPES = {
     "gemma-2-9b": "bfloat16",
     "gemma-2-27b": "bfloat16",
     "llama": "float16",
+    "qwen": "bfloat16",
 }
 
 # Repetition penalties copied from the ESR repo (vllm_engine.py) so generations are comparable.
@@ -80,9 +81,12 @@ def get_layers(model):
 
 
 def format_prompts(tokenizer, prompts: List[str]) -> List[str]:
+    # Some chat templates (Qwen3) switch on a visible reasoning block unless told otherwise. We always want the
+    # plain reply, so the first generated token is the first token of the answer.
+    extra = {"enable_thinking": False} if "enable_thinking" in (getattr(tokenizer, "chat_template", None) or "") else {}
     return [
         tokenizer.apply_chat_template(
-            [{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True
+            [{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True, **extra
         )
         for p in prompts
     ]

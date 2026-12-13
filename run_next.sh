@@ -55,11 +55,29 @@ cd "$(dirname "$0")"
 MODELS=${MODELS:-"google/gemma-2-2b-it meta-llama/Llama-3.1-8B-Instruct"}
 stage=${1:-}
 
-batch_for() { case "$1" in *gemma-2-2b*) echo 16 ;; *) echo 8 ;; esac; }
+batch_for() { case "$1" in *gemma-2-2b*|*Qwen3-4B*|*Qwen3-1.7B*) echo 16 ;; *) echo 8 ;; esac; }
 run_dir() { echo "runs/$(basename "$1")"; }
 # GB kept free on each GPU when the weights are spread out. Llama-8B is 15 GB: with the default 6 on two 15 GB cards
 # a few layers land on disk and every pass reloads them. 5 keeps the whole model on the two cards.
 reserve_for() { case "$1" in *Llama-3.1-8B*) echo "${ESR_GPU_RESERVE_GB:-5}" ;; *) echo "${ESR_GPU_RESERVE_GB:-6}" ;; esac; }
+
+newmodel() {  # MODELS="Qwen/Qwen3-4B-Instruct-2507": everything a new model needs before it can be trained
+  # 1 direction, calibrated layer and strength, and the basic sweep; 2 the tokens that open a refusal or an answer, and the
+  # first-token curves; 3 the push at every layer; 4 the optimised attack vectors. Each step skips what is already there.
+  # SMOKE=1: tiny settings, everything in runs_smoke/ (where the pilot's smoke run writes), nothing pushed.
+  local tag="" push="--push"; [ -n "${SMOKE:-}" ] && { tag="--out runs_smoke"; push=""; }
+  for m in $MODELS; do
+    local bs; bs="$(batch_for "$m")"
+    echo "== new model, step 1 of 4 (direction, calibration, sweep): $m"
+    python run_pilot.py --model "$m" --batch-size "$bs" ${SMOKE:+--smoke} $push || { echo "!! pilot failed for $m"; continue; }
+    echo "== new model, step 2 of 4 (opening tokens, first-token curves): $m"
+    python run_mech.py --model "$m" --batch-size "$bs" ${SMOKE:+--smoke} $tag $push || { echo "!! mech failed for $m"; continue; }
+    echo "== new model, step 3 of 4 (push at every layer): $m"
+    python run_layers.py --model "$m" --batch-size "$bs" ${SMOKE:+--smoke} $tag $push || echo "!! layers failed for $m"
+    echo "== new model, step 4 of 4 (optimised attack vectors): $m"
+    python run_general.py --model "$m" --batch-size "$bs" --attacks-only ${SMOKE:+--smoke} $tag $push || echo "!! attack vectors failed for $m"
+  done
+}
 
 mech() {
   for m in $MODELS; do
@@ -304,6 +322,7 @@ case "$stage" in
   train-seeds) train_seeds ;;
   train-adapters) train_adapters ;;
   train-extras) train_extras ;;
+  newmodel) newmodel ;;
   train-judge) train_judge ;;
   controls) controls ;;
   controls-judge) controls_judge ;;
