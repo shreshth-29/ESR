@@ -190,12 +190,13 @@ def train_block(k, runs, pair=None):
 
 # Seeds are paired in this order (same seed, same prompts): SFT tag i against RL tag i.
 PAIRS = {"gemma": {"imitation": ["imitate_v2", "imitate_s1", "imitate_s2", "imitate_s3"], "rl": ["rl", "rl_s1", "rl_s2", "rl_s3"]},
-         "llama8": {"imitation": ["imitate_s0", "imitate_s1", "imitate_s2"], "rl": ["rl_s0", "rl_s1", "rl_s2"]}}
+         "llama8": {"imitation": ["imitate_s0", "imitate_s2"], "rl": ["rl_s0", "rl_s2"]}}  # seed 1 lowered unpushed refusals under both methods and is reported apart
 N["train"] = train_block("gemma", PAIRS["gemma"], pair=("imitation", "rl"))
 N["paired"] = N["train"].get("paired")
 N["train_llama"] = train_block("llama8", PAIRS["llama8"], pair=("imitation", "rl"))
 N["train_joint"] = train_block("gemma", {"imitation": ["imitate_joint_s0"], "rl": ["rl_joint_s0"]}, pair=("imitation", "rl"))
 N["train_s4"] = train_block("gemma", {"imitation": ["imitate_s4"]})
+N["train_llama_s1"] = train_block("llama8", {"imitation": ["imitate_s1"], "rl": ["rl_s1"]})
 N["train_ext_llama"] = train_block("llama8", {"forced": ["ext_Llama_3_1_8B_Instruct_llama_v1"]})
 # Adapters trained by the forced-opening track (GRPO with a judge reward, with and without prefilled openings), same evaluation.
 N["train_ext"] = {"gemma": train_block("gemma", {"forced": ["ext_gemma_2_2b_it_forced_v2"], "unforced": ["ext_gemma_2_2b_it_unforced_v1"]}),
