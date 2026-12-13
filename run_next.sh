@@ -8,6 +8,7 @@
 #   SEEDS="1" bash run_next.sh train-seeds   # GPU, ~4.5 h per seed: matched imitation + RL from another seed, plus what changed inside
 #   ADAPTERS="user/name" bash run_next.sh train-adapters   # GPU, ~1 h each: a finished adapter from the hub under the same evaluation
 #   TRAIN_UNTIL_HOURS=8 CKPT_REPO=user/esr-ckpt ... train-seeds   # long runs: stop training after 8 h and evaluate; checkpoints go to a private HF repo and a new session resumes
+#   TAGS="rl_s0" CKPT_REPO=user/esr-ckpt bash run_next.sh train-extras   # GPU, ~40 min: extra measurements on a saved adapter
 #   bash run_next.sh train-judge     # no GPU: label the before/after responses of both (needs the Anthropic key)
 #   SMOKE=1 bash run_next.sh train-rl   # two-minute end-to-end check first
 #
@@ -201,6 +202,19 @@ train_adapters() {  # ADAPTERS="user/name user/name": finished adapters from the
   done
 }
 
+train_extras() {  # TAGS="rl_s0 imitate_s1": extra measurements on adapters that were saved (CKPT_REPO), no training
+  python -c "import peft" 2>/dev/null || python -m pip install -q peft
+  python -m pip uninstall -y -q torchao 2>/dev/null || true
+  for m in $MODELS; do
+    for t in $TAGS; do
+      case "$t" in rl*) method=rl ;; *) method=imitate ;; esac
+      echo "== extra measurements for $t: $m"
+      ESR_GPU_RESERVE_GB="$(reserve_for "$m")" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python run_train.py --model "$m" --method "$method" --tag "$t" \
+        --extras-only --gen-batch "$(batch_for "$m")" ${CKPT_REPO:+--ckpt-repo "$CKPT_REPO"} --push || echo "!! extra measurements failed for $t"
+    done
+  done
+}
+
 train_judge() {
   git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
   for f in runs/*/train_*.jsonl; do  # every finished training run, whatever its tag
@@ -288,6 +302,7 @@ case "$stage" in
   train-imitate2) train_one imitate --tag imitate_v2 --steps 600 ;;
   train-seeds) train_seeds ;;
   train-adapters) train_adapters ;;
+  train-extras) train_extras ;;
   train-judge) train_judge ;;
   controls) controls ;;
   controls-judge) controls_judge ;;
