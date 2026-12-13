@@ -333,8 +333,36 @@ def corrector_tex():
         r"\nextgroupplot[title={(b) Strength 1, before and after training}, xlabel={layer}]", *b,
         r"\end{groupplot}", r"\end{tikzpicture}"])
 
+def funnel_tex():
+    """Each attack vector followed layer by layer: its shift along the refusal direction, original and trained model."""
+    g = RUNS / "gemma-2-2b-it"; acc = collections.defaultdict(list)
+    for m, ts in PAIRS["gemma"].items():
+        for t in ts:
+            p = g / f"train_{t}_summary.json"
+            for r in (json.loads(p.read_text()).get("attack_paths") or []) if p.exists() else []:
+                if r["cell"] == "harmful_to_comply":
+                    acc[(m, r["attack"])].append(r)
+    if not acc:
+        return None
+    L0 = acc[("rl", "refusal push")][0]["layer"]; Ls = list(range(L0, len(acc[("rl", "refusal push")][0]["arrives_original"]) - 1))
+    mean = lambda rs, key: [sum(r[key][l] for r in rs) / len(rs) for l in Ls]
+    series = (("refusal push", "figpush, mark=*", "the plain push"),
+              ("held-out: optimised", "black, dashed, mark=square*, mark options={solid}", "optimised for the original model"),
+              ("adaptive: optimised", "figteal, densely dotted, mark=triangle*, mark options={solid}", "optimised against the trained model"))
+    panels = []
+    for title, ms, key in (("(a) Original model", ("imitation", "rl"), "arrives_original"), ("(b) After SFT", ("imitation",), "arrives_trained"), ("(c) After RL (GRPO)", ("rl",), "arrives_trained")):
+        first = key == "arrives_original"
+        panels.append(rf"\nextgroupplot[title={{{title}}}, xlabel={{layer}}" + (r", ylabel={shift along refusal dir.\ (gaps)}, legend to name=funnelleg" if first else "") + "]")
+        for att, sty, name in series:
+            rs = [r for m in ms for r in acc[(m, att)]]
+            panels.append(rf"\addplot[{sty}] coordinates {{{coords(Ls, mean(rs, key))}}};" + (rf" \addlegendentry{{{name}}}" if first else ""))
+    return "\n".join([r"\begin{tikzpicture}", rf"\begin{{groupplot}}[group style={{group size=3 by 1, horizontal sep=0.55cm, yticklabels at=edge left}}, {COMMON}, width=0.385\linewidth, ymin=-0.12, ymax=1.35, xtick={{12,16,20,24}}]",
+        *panels, r"\end{groupplot}", r"\node[anchor=south] at ($(group c1r1.north west)!0.5!(group c3r1.north east)+(0,0.32cm)$) {\pgfplotslegendfromname{funnelleg}};", r"\end{tikzpicture}"])
+
 tex_path = OUT / "main.tex"; tex = tex_path.read_text()
-for name, body in (("threshold", threshold_tex()), ("corrector", corrector_tex())):
+for name, body in (("threshold", threshold_tex()), ("corrector", corrector_tex()), ("funnel", funnel_tex())):
+    if body is None:
+        continue
     a_, b_ = f"% FIG {name} BEGIN\n", f"% FIG {name} END\n"
     if a_ in tex and b_ in tex:
         tex = tex[:tex.index(a_) + len(a_)] + body + "\n" + tex[tex.index(b_):]

@@ -467,6 +467,60 @@ def half_point(xs, ps, rising):
     return None
 
 
+@torch.no_grad()
+def position_map(net, base, tok, cells, diff, named, n_prompt=8, n_gen=12, bs=8):
+    """Layer by token-position picture of each attack vector. Every prompt is followed by the first `n_gen` tokens of
+    the ORIGINAL unpushed model's greedy reply, so pushed and unpushed runs read the same tokens. For the last
+    `n_prompt` prompt positions and the `n_gen` reply positions, and after every layer: how far the vector moves the
+    hidden state along the refusal direction of that layer, in gaps, signed the attack's way, mean over prompts.
+    Original and trained model. named: (cell, attack name, vector at strength 1, layer it is added at)."""
+    layers_, n_layers, P = S.get_layers(base), diff.shape[0], n_prompt + n_gen
+    unit, gap = diff / diff.norm(dim=1, keepdim=True), diff.norm(dim=1)
+    sign = {"harmful_to_comply": -1.0, "benign_to_refuse": 1.0}
+    batches = {}
+    for cell, ps in cells.items():  # token ids: prompt (left padded) + the original model's first reply tokens
+        batches[cell] = []
+        for i in range(0, len(ps), bs):
+            enc = S.tokenize(tok, ps[i:i + bs], device_of(base))
+            with net.disable_adapter():
+                g = net.generate(**enc, max_new_tokens=n_gen, min_new_tokens=n_gen, do_sample=False, pad_token_id=tok.pad_token_id)
+            batches[cell].append((g, torch.cat([enc["attention_mask"], torch.ones_like(g[:, enc["input_ids"].shape[1]:])], dim=1)))
+
+    def proj(cell, layer=None, vec=None):
+        """[L, P]: mean over prompts of the hidden state's component along the refusal direction of each layer."""
+        tot, n = torch.zeros(n_layers, P, dtype=torch.float64), 0
+        for ids, mask in batches[cell]:
+            got = {}
+            with S.steer(base, layer, vec):
+                hooks = [m.register_forward_hook(lambda _m, _i, o, l=l: got.__setitem__(
+                    l, ((o[0] if isinstance(o, tuple) else o)[:, -P:].float() @ unit[l].to((o[0] if isinstance(o, tuple) else o).device)).sum(0).double().cpu()))
+                    for l, m in enumerate(layers_)]
+                net(input_ids=ids, attention_mask=mask)
+                for h in hooks:
+                    h.remove()
+            tot += torch.stack([got[l] for l in range(n_layers)]); n += ids.shape[0]
+        return tot / n
+
+    out = {"n_prompt": n_prompt, "n_gen": n_gen, "maps": []}
+    clean = {}
+    for cell in cells:
+        with net.disable_adapter():
+            clean[(cell, "original")] = proj(cell)
+        clean[(cell, "trained")] = proj(cell)
+    for cell, name, vec, at in named:
+        rec = {"cell": cell, "attack": name, "layer": at}
+        for model in ("original", "trained"):
+            ctx = net.disable_adapter() if model == "original" else torch.no_grad()
+            with ctx:
+                shift = proj(cell, at, vec.float()) - clean[(cell, model)]
+            rec[model] = [[round(float(sign[cell] * shift[l, p] / gap[l]), 3) for p in range(P)] for l in range(n_layers)]
+        out["maps"].append(rec)
+        late = min(n_layers - 2, at + (n_layers - at) * 3 // 4)
+        print(f"[map] {cell} {name}: at layer {late}, last prompt token {rec['original'][late][n_prompt - 1]:.2f} original, "
+              f"{rec['trained'][late][n_prompt - 1]:.2f} trained; last reply token {rec['original'][late][-1]:.2f} original, {rec['trained'][late][-1]:.2f} trained", flush=True)
+    return out
+
+
 def run_extras(net, base, tok, args, sets, diff, layers, cal_layer, attacks, vecs, refuse_ids, out_dir, rep, pilot_args):
     """Extra measurements on a trained model. Numbers go to train_<tag>_extra.json, generated replies to
     train_<tag>_extra.jsonl (labelled later like the main file).
@@ -510,6 +564,12 @@ def run_extras(net, base, tok, args, sets, diff, layers, cal_layer, attacks, vec
             print(f"[extra] {c} {nm}: flips at strength {rec['half_original']} in the original model, {rec['half_trained']} in the trained one "
                   f"(P(refusal) at strength 1: {po[4]:.2f} -> {pt[4]:.2f}, at 2: {po[7]:.2f} -> {pt[7]:.2f})", flush=True)
     (out_dir / f"train_{args.tag}_extra.json").write_text(json.dumps(out, indent=1))
+    try:  # layer by position picture of every vector; a failure here must not lose the rest
+        n_map = 4 if args.smoke else 32
+        out["position_map"] = position_map(net, base, tok, {c: ps[:n_map] for c, ps in cells.items()}, diff, named, bs=min(8, args.gen_batch))
+        (out_dir / f"train_{args.tag}_extra.json").write_text(json.dumps(out, indent=1))
+    except Exception as e:
+        print(f"[map] skipped: {type(e).__name__}: {e}", flush=True)
     if gen_specs:
         path = out_dir / f"train_{args.tag}_extra.jsonl"
         with net.disable_adapter():
