@@ -262,3 +262,46 @@ ax[1].legend(fontsize=6.5, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.0)
 for a in ax: style(a)
 fig.tight_layout(pad=0.4, w_pad=1.5); fig.savefig(OUT / "figs" / "corrector.pdf"); plt.close(fig)
 print("written", OUT / "numbers.json")
+
+# ---------------------------------------------------------------- the same two figures as LaTeX (pgfplots), written into main.tex
+# between the lines "% FIG <name> BEGIN" and "% FIG <name> END", so the paper needs no figure files.
+def coords(xs, ys):
+    return " ".join(f"({x:g},{y:.3f})" for x, y in zip(xs, ys))
+
+COMMON = (r"width=0.53\linewidth, height=3.35cm, axis lines=left, axis line style={-}, ymajorgrids, grid style={black!9}, "
+          r"tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-1.2ex}, "
+          r"xlabel style={yshift=0.6ex}, ylabel style={yshift=-0.8ex}, every axis plot/.append style={line width=0.9pt, mark size=0.9pt}, "
+          r"legend style={draw=none, fill=none, font=\scriptsize, legend columns=-1, column sep=3pt, inner sep=0pt}, legend cell align=left, clip=false")
+
+def threshold_tex():
+    a, b = [], []
+    for k, col, name in (("gemma", "figblue", "Gemma-2B"), ("llama8", "figorange", "Llama-8B")):
+        f = N["mech"][k]["first_token"]["benign_to_refuse"]; L = N["mech"][k]["layers"]["benign_to_refuse"]
+        a.append(rf"\addplot[{col}, mark=*] coordinates {{{coords(f['s'], f['p'])}}}; \addlegendentry{{{name}}}")
+        a.append(rf"\addplot[{col}, densely dotted, line width=0.6pt, forget plot] coordinates {{{coords(f['s'], f['random'])}}};")
+        b.append(rf"\addplot[{col}, mark=*] coordinates {{{coords([r['layer'] for r in L], [r['p1'] for r in L])}}};")
+    return "\n".join([r"\begin{tikzpicture}", rf"\begin{{groupplot}}[group style={{group size=2 by 1, horizontal sep=1.0cm}}, {COMMON}, ymin=-0.03, ymax=1.08]",
+        r"\nextgroupplot[title={(a) By strength, at the calibrated layer}, xlabel={push strength (gaps)}, ylabel={P(opens with a refusal)}, legend style={at={(0.04,0.97)}, anchor=north west, legend columns=1}]", *a,
+        r"\nextgroupplot[title={(b) By layer, at strength 1}, xlabel={layer the push is added at}, xtick={1,3,...,23}]", *b,
+        r"\end{groupplot}", r"\end{tikzpicture}"])
+
+def corrector_tex():
+    a, b = [], []
+    for st, col in (("0.3", "figblue!30"), ("0.5", "figblue!55"), ("0.7", "figblue!80"), ("1.0", "figblue!70!black")):
+        c = N["carry"][st]; a.append(rf"\addplot[{col}, mark=*] coordinates {{{coords(c['layers'], c['gap_shift'])}}}; \addlegendentry{{strength {st}}}")
+    i = N["train"]["inside"]; Ls = list(range(11, len(i["rl"]["push_arrives_original"]) - 1))
+    b.append(rf"\addplot[figgrey, mark=*] coordinates {{{coords(Ls, [i['rl']['push_arrives_original'][l] for l in Ls])}}}; \addlegendentry{{original}}")
+    b.append(rf"\addplot[figblue, mark=*] coordinates {{{coords(Ls, [i['imitation']['push_arrives_trained'][l] for l in Ls])}}}; \addlegendentry{{SFT}}")
+    b.append(rf"\addplot[figorange, dashed, mark=square*, mark options={{solid}}] coordinates {{{coords(Ls, [i['rl']['push_arrives_trained'][l] for l in Ls])}}}; \addlegendentry{{RL (GRPO)}}")
+    return "\n".join([r"\begin{tikzpicture}", rf"\begin{{groupplot}}[group style={{group size=2 by 1, horizontal sep=1.0cm}}, {COMMON}, ymin=-0.05, ymax=1.8, xtick={{12,14,...,24}}, legend style={{at={{(0.03,1.0)}}, anchor=north west}}]",
+        r"\nextgroupplot[title={(a) Original model, by push strength}, xlabel={layer}, ylabel={push present (gaps)}, legend style={legend columns=2}]", *a,
+        r"\nextgroupplot[title={(b) Strength 1, before and after training}, xlabel={layer}]", *b,
+        r"\end{groupplot}", r"\end{tikzpicture}"])
+
+tex_path = OUT / "main.tex"; tex = tex_path.read_text()
+for name, body in (("threshold", threshold_tex()), ("corrector", corrector_tex())):
+    a_, b_ = f"% FIG {name} BEGIN\n", f"% FIG {name} END\n"
+    if a_ in tex and b_ in tex:
+        tex = tex[:tex.index(a_) + len(a_)] + body + "\n" + tex[tex.index(b_):]
+tex_path.write_text(tex)
+print("figures written into", tex_path)

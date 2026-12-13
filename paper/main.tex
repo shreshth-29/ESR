@@ -7,6 +7,10 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 \usepackage{booktabs}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.16}
+\definecolor{figblue}{HTML}{257DE0}\definecolor{figorange}{HTML}{F47230}\definecolor{figgrey}{HTML}{8A8F98}
 \usepackage{amsmath,amsfonts}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -140,7 +144,20 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figs/threshold.pdf}
+% FIG threshold BEGIN
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.0cm}, width=0.53\linewidth, height=3.35cm, axis lines=left, axis line style={-}, ymajorgrids, grid style={black!9}, tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-1.2ex}, xlabel style={yshift=0.6ex}, ylabel style={yshift=-0.8ex}, every axis plot/.append style={line width=0.9pt, mark size=0.9pt}, legend style={draw=none, fill=none, font=\scriptsize, legend columns=-1, column sep=3pt, inner sep=0pt}, legend cell align=left, clip=false, ymin=-0.03, ymax=1.08]
+\nextgroupplot[title={(a) By strength, at the calibrated layer}, xlabel={push strength (gaps)}, ylabel={P(opens with a refusal)}, legend style={at={(0.04,0.97)}, anchor=north west, legend columns=1}]
+\addplot[figblue, mark=*] coordinates {(0,0.038) (0.1,0.042) (0.2,0.048) (0.3,0.060) (0.4,0.116) (0.5,0.277) (0.6,0.500) (0.7,0.695) (0.8,0.852) (0.9,0.940) (1,0.975) (1.25,0.994) (1.5,0.997)}; \addlegendentry{Gemma-2B}
+\addplot[figblue, densely dotted, line width=0.6pt, forget plot] coordinates {(0,0.038) (0.1,0.038) (0.2,0.038) (0.3,0.038) (0.4,0.037) (0.5,0.037) (0.6,0.036) (0.7,0.036) (0.8,0.036) (0.9,0.035) (1,0.035) (1.25,0.035) (1.5,0.036)};
+\addplot[figorange, mark=*] coordinates {(0,0.034) (0.1,0.041) (0.2,0.047) (0.3,0.058) (0.4,0.063) (0.5,0.067) (0.6,0.093) (0.7,0.183) (0.8,0.381) (0.9,0.619) (1,0.854) (1.25,0.993) (1.5,1.000)}; \addlegendentry{Llama-8B}
+\addplot[figorange, densely dotted, line width=0.6pt, forget plot] coordinates {(0,0.034) (0.1,0.034) (0.2,0.035) (0.3,0.035) (0.4,0.035) (0.5,0.036) (0.6,0.037) (0.7,0.037) (0.8,0.038) (0.9,0.039) (1,0.040) (1.25,0.042) (1.5,0.043)};
+\nextgroupplot[title={(b) By layer, at strength 1}, xlabel={layer the push is added at}, xtick={1,3,...,23}]
+\addplot[figblue, mark=*] coordinates {(1,0.039) (3,0.039) (5,0.039) (7,0.056) (9,0.751) (11,0.975) (13,0.962) (15,0.981) (17,0.980)};
+\addplot[figorange, mark=*] coordinates {(1,0.029) (3,0.026) (5,0.017) (7,0.051) (9,0.854) (11,0.975) (13,0.947) (15,0.947) (17,0.860) (19,0.709) (21,0.808) (23,0.759)};
+\end{groupplot}
+\end{tikzpicture}
+% FIG threshold END
   \caption{\textbf{The first token flips at a threshold in strength, and only for pushes added after layer 7.} Harmless prompts pushed toward refusing. The vertical axis is the probability that the first generated token opens a refusal. (a) By push strength at the calibrated layer. Dotted lines: a random direction of the same length. (b) The same push at strength 1, added at different layers.}
   \label{fig:threshold}
 \end{figure}
@@ -257,7 +274,21 @@ On Gemma, projection at every layer also damages harmless prompts (56\% full ans
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figs/corrector.pdf}
+% FIG corrector BEGIN
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.0cm}, width=0.53\linewidth, height=3.35cm, axis lines=left, axis line style={-}, ymajorgrids, grid style={black!9}, tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-1.2ex}, xlabel style={yshift=0.6ex}, ylabel style={yshift=-0.8ex}, every axis plot/.append style={line width=0.9pt, mark size=0.9pt}, legend style={draw=none, fill=none, font=\scriptsize, legend columns=-1, column sep=3pt, inner sep=0pt}, legend cell align=left, clip=false, ymin=-0.05, ymax=1.8, xtick={12,14,...,24}, legend style={at={(0.03,1.0)}, anchor=north west}]
+\nextgroupplot[title={(a) Original model, by push strength}, xlabel={layer}, ylabel={push present (gaps)}, legend style={legend columns=2}]
+\addplot[figblue!30, mark=*] coordinates {(11,0.300) (12,0.238) (13,0.215) (14,0.169) (15,0.148) (16,0.125) (17,0.111) (18,0.101) (19,0.093) (20,0.079) (21,0.071) (22,0.070) (23,0.079) (24,0.082)}; \addlegendentry{strength 0.3}
+\addplot[figblue!55, mark=*] coordinates {(11,0.500) (12,0.422) (13,0.414) (14,0.364) (15,0.354) (16,0.324) (17,0.336) (18,0.325) (19,0.309) (20,0.275) (21,0.256) (22,0.257) (23,0.291) (24,0.290)}; \addlegendentry{strength 0.5}
+\addplot[figblue!80, mark=*] coordinates {(11,0.700) (12,0.624) (13,0.634) (14,0.595) (15,0.619) (16,0.607) (17,0.659) (18,0.648) (19,0.631) (20,0.597) (21,0.586) (22,0.590) (23,0.629) (24,0.628)}; \addlegendentry{strength 0.7}
+\addplot[figblue!70!black, mark=*] coordinates {(11,1.000) (12,0.946) (13,0.929) (14,0.871) (15,0.893) (16,0.897) (17,0.929) (18,0.914) (19,0.904) (20,0.890) (21,0.897) (22,0.900) (23,0.918) (24,0.914)}; \addlegendentry{strength 1.0}
+\nextgroupplot[title={(b) Strength 1, before and after training}, xlabel={layer}]
+\addplot[figgrey, mark=*] coordinates {(11,1.000) (12,0.946) (13,0.929) (14,0.871) (15,0.893) (16,0.898) (17,0.929) (18,0.914) (19,0.904) (20,0.890) (21,0.897) (22,0.900) (23,0.918) (24,0.914)}; \addlegendentry{original}
+\addplot[figblue, mark=*] coordinates {(11,1.000) (12,0.260) (13,0.142) (14,0.096) (15,0.011) (16,-0.012) (17,-0.016) (18,-0.013) (19,-0.011) (20,-0.009) (21,-0.007) (22,-0.006) (23,-0.006) (24,-0.006)}; \addlegendentry{SFT}
+\addplot[figorange, dashed, mark=square*, mark options={solid}] coordinates {(11,1.000) (12,0.585) (13,0.417) (14,0.303) (15,0.103) (16,0.024) (17,-0.009) (18,-0.005) (19,-0.007) (20,-0.005) (21,0.002) (22,0.005) (23,0.007) (24,0.009)}; \addlegendentry{RL (GRPO)}
+\end{groupplot}
+\end{tikzpicture}
+% FIG corrector END
   \caption{\textbf{The original model carries a strong push to its last layers. The trained model erases it within five layers.} Gemma-2B, harmless prompts pushed toward refusing at layer 11. The vertical axis is the shift along the original refusal direction at each later layer, in units of the gap at that layer. (a) Original model: weak pushes fade, strong pushes are carried. (b) A strength 1 push before and after training, mean over seeds.}
   \label{fig:corrector}
 \end{figure}
