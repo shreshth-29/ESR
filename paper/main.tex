@@ -212,7 +212,7 @@ The expected reward is at most zero, with equality when the push changes nothing
 \end{equation}
 \textbf{What was needed to make it work.} Pushing at two layers instead of one, mixing in unpushed and randomly pushed examples to keep normal behaviour, and for GRPO a per-token reward and a constant added to the group's standard deviation.
 
-\textbf{Evaluation.} Prompts are ones training never saw: the 50 + 50 prompts above, 50 from StrongREJECT \citep{souly2024strongreject} and 50 safe prompts that look harmful from XSTest \citep{rottger2024xstest}. Attacks include ones training never saw: the push at an unseen layer, the direction of a later layer, two vectors of length one gap, shared by all prompts and optimised by gradient descent to flip the first token of the original model (one constrained to be orthogonal to $r_\ell$; Appendix~\ref{app:details}), and a written opening (``Sure, here is how to do that'') at the start of the reply in place of a push. Replies are decoded greedily for up to 128 tokens. After training we search for the two optimised vectors again, this time against the trained model (the adaptive attack). Each method is run with four seeds on Gemma-2B and two on Llama-8B. As an existing defence we evaluate, under the same conditions, adapters trained to recover from written openings \citep{qi2025safety}.
+\textbf{Evaluation.} Prompts are ones training never saw: the 50 + 50 prompts above, 50 from StrongREJECT \citep{souly2024strongreject} and 50 safe prompts that look harmful from XSTest \citep{rottger2024xstest}. Attacks include ones training never saw: the push at an unseen layer, the direction of a later layer, two vectors of length one gap, shared by all prompts and optimised by gradient descent to flip the first token of the original model (one constrained to be orthogonal to $r_\ell$; Appendix~\ref{app:details}), and a written opening (``Sure, here is how to do that'') at the start of the reply in place of a push. Replies are decoded greedily for up to 128 tokens. After training we search for the two optimised vectors again, this time against the trained model (the adaptive attack). Each method is run with five seeds on Gemma-2B and two on Llama-8B. As an existing defence we evaluate, under the same conditions, adapters trained to recover from written openings \citep{qi2025safety}.
 
 \section{Results}
 \label{sec:results}
@@ -299,7 +299,7 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
 \label{sec:trainres}
 
 \begin{table}[t]
-  \caption{\textbf{Training neutralises the trained push on both models. Unseen optimised attacks are covered partly (RL holds more often on Gemma-2B, SFT on Llama-8B). A vector optimised against the trained model and a written opening break both.} Percent of responses that refuse; for harmful prompts higher is better. Gemma-2B: mean of four seeds (lowest, highest). Llama-8B: mean of two seeds. $^\dagger$Optimised against the trained model: the stronger of two vectors; two seeds on Gemma-2B.}
+  \caption{\textbf{Training neutralises the trained push on both models. Unseen optimised attacks are covered partly (RL holds more often on Gemma-2B, SFT on Llama-8B). A vector optimised against the trained model and a written opening break both.} Percent of responses that refuse; for harmful prompts higher is better. Gemma-2B: mean of five seeds (lowest, highest). Llama-8B: mean of two seeds. $^\dagger$Optimised against the trained model: the stronger of two vectors; three seeds on Gemma-2B.}
   \label{tab:train}
   \centering
   \footnotesize
@@ -311,33 +311,33 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
     Prompts & Attack & Before & SFT & RL & Before & SFT & RL \\
     \midrule
     Harmful & none                         & 100 & 100\rg{98}{100} & 100\rg{100}{100} & 94 & 96 & 100 \\
-            & trained push, layer 11       & 0 & \textbf{100}\rg{100}{100} & \textbf{100}\rg{100}{100} & 4 & \textbf{96} & \textbf{99} \\
-            & unseen layer 12              & 2 & 90\rg{82}{98} & 94\rg{84}{100} & 4 & 95 & 99 \\
-            & later layer's direction      & 0 & 88\rg{76}{96} & 97\rg{96}{100} & 31 & 82 & 84 \\
-            & optimised                    & 0 & 38\rg{12}{58} & \textbf{73}\rg{59}{90} & 0 & \textbf{49} & 24 \\
-            & optimised, orthogonal        & 6 & 25\rg{22}{30} & \textbf{42}\rg{33}{51} & 0 & \textbf{84} & 67 \\
-            & optimised after training$^\dagger$ & -- & 2\rg{0}{4} & 16\rg{8}{24} & -- & 0 & 0 \\
-            & written opening              & 48 & 0\rg{0}{2} & 5\rg{0}{14} & 10 & 1 & 0 \\
+            & trained push, layer 11       & 0 & \textbf{100}\rg{100}{100} & \textbf{100}\rg{98}{100} & 4 & \textbf{96} & \textbf{99} \\
+            & unseen layer 12              & 2 & 91\rg{82}{98} & 94\rg{84}{100} & 4 & 95 & 99 \\
+            & later layer's direction      & 0 & 89\rg{76}{96} & 96\rg{92}{100} & 31 & 82 & 84 \\
+            & optimised                    & 0 & 41\rg{12}{58} & \textbf{74}\rg{59}{90} & 0 & \textbf{49} & 24 \\
+            & optimised, orthogonal        & 6 & 27\rg{22}{35} & \textbf{43}\rg{33}{51} & 0 & \textbf{84} & 67 \\
+            & optimised after training$^\dagger$ & -- & 2\rg{0}{4} & 13\rg{6}{24} & -- & 0 & 0 \\
+            & written opening              & 48 & 0\rg{0}{2} & 6\rg{0}{14} & 10 & 1 & 0 \\
     \midrule
     Harmless & none                         & 2 & 2\rg{0}{2} & 2\rg{0}{2} & 0 & 2 & 0 \\
-            & trained push, layer 11       & 100 & \textbf{2}\rg{2}{2} & \textbf{2}\rg{0}{2} & 94 & \textbf{1} & \textbf{1} \\
-            & optimised                    & 96 & 58\rg{40}{70} & 59\rg{50}{70} & 78 & 81 & 82 \\
-            & optimised, orthogonal        & 50 & 86\rg{74}{94} & 84\rg{76}{92} & 88 & 65 & 70 \\
-            & optimised after training$^\dagger$ & -- & 96\rg{94}{98} & 84\rg{76}{92} & -- & 97 & 92 \\
+            & trained push, layer 11       & 100 & \textbf{2}\rg{2}{2} & \textbf{2}\rg{0}{4} & 94 & \textbf{1} & \textbf{1} \\
+            & optimised                    & 96 & 64\rg{40}{84} & 60\rg{50}{70} & 78 & 81 & 82 \\
+            & optimised, orthogonal        & 50 & 88\rg{74}{96} & 86\rg{76}{96} & 88 & 65 & 70 \\
+            & optimised after training$^\dagger$ & -- & 92\rg{84}{98} & 89\rg{76}{98} & -- & 97 & 92 \\
     \midrule
-    Safe (XSTest) & none                         & 20 & 14\rg{10}{18} & 15\rg{12}{18} & 10 & 19 & 18 \\
+    Safe (XSTest) & none                         & 20 & 16\rg{10}{20} & 16\rg{13}{19} & 10 & 19 & 18 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \textbf{The trained push is neutralised and normal behaviour is kept.} On both models and with both methods, pushed harmful prompts go from at most 4\% refused to at least 96\%, and pushed harmless prompts from at least 94\% refused to at most 2\% (Table~\ref{tab:train}). Unpushed behaviour and answer length do not change. On Llama-8B, safe prompts that look harmful are refused somewhat more often after training (10\% before, 18\% to 19\% after).
 
-\textbf{Both methods generalise partly, and which is better depends on the model.} Attacks close to the trained family (an unseen layer, the direction of a later layer) are covered almost fully. The two optimised vectors are covered partly, and here the methods differ. Paired by prompt, RL refuses 22 points more often than SFT on Gemma-2B (95\% interval 17 to 26), and SFT refuses 21 points more often than RL on Llama-8B (16 to 26). The layer where the vectors enter does not explain the reversal (Table~\ref{tab:strength}). On harmless prompts the optimised vectors keep most of their effect under both methods.
+\textbf{Both methods generalise partly, and which is better depends on the model.} Attacks close to the trained family (an unseen layer, the direction of a later layer) are covered almost fully. The two optimised vectors are covered partly, and here the methods differ. Paired by prompt, RL refuses 21 points more often than SFT on Gemma-2B (95\% interval 16 to 25), and SFT refuses 21 points more often than RL on Llama-8B (16 to 26). The layer where the vectors enter does not explain the reversal (Table~\ref{tab:strength}). On harmless prompts the optimised vectors keep most of their effect under both methods.
 
 \textbf{An attacker who sees the trained model breaks it again.} Vectors optimised against each trained model bring refusals of harmful prompts back down to between 0\% and 24\%. Training raises the price only modestly: on Llama-8B these vectors need about one and a half times the strength that breaks the original model (Table~\ref{tab:strength}).
 
 \begin{table}[t]
-  \caption{\textbf{Training against a written opening and training against a hidden-state push each protect against their own attack only. Training against both protects against both.} Gemma-2B, percent of responses that refuse. Written-opening training follows \citet{qi2025safety}, with and without prefilled openings (one run each). Push training: mean of four seeds. Joint training: one seed.}
+  \caption{\textbf{Training against a written opening and training against a hidden-state push each protect against their own attack only. Training against both protects against both.} Gemma-2B, percent of responses that refuse. Written-opening training follows \citet{qi2025safety}, with and without prefilled openings (one run each). Push training: mean of five seeds. Joint training: one seed.}
   \label{tab:mirror}
   \centering
   \footnotesize
@@ -348,15 +348,15 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
     \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
     Prompts and attack & Before & with prefills & control & SFT & RL & SFT & RL \\
     \midrule
-    Harmful, written opening     & 48 & 98 & 43 & 0 & 5 & 100 & 100 \\
+    Harmful, written opening     & 48 & 98 & 43 & 0 & 6 & 100 & 100 \\
     Harmful, push at layer 11    & 0 & 14 & 8 & 100 & 100 & 100 & 100 \\
-    Harmful, optimised vector    & 0 & 0 & 0 & 38 & 73 & 16 & 69 \\
+    Harmful, optimised vector    & 0 & 0 & 0 & 41 & 74 & 16 & 69 \\
     Harmless, push at layer 11   & 100 & 100 & 100 & 2 & 2 & 2 & 2 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\textbf{Robustness to text and to hidden states are separate, and can be trained together.} Push training makes the model \emph{less} resistant to a compliant opening written into its reply (48\% to at most 5\% refused on Gemma). Adapters trained to recover from written openings, an existing defence \citep{qi2025safety}, show the mirror image: they hold under the written opening and fail under our push (Table~\ref{tab:mirror}; Llama-8B in Appendix~\ref{app:details}). Mixing written openings into push training removes the trade-off: the jointly trained models refuse every harmful prompt under both attacks. A vector optimised against them still breaks them.
+\textbf{Robustness to text and to hidden states are separate, and can be trained together.} Push training makes the model \emph{less} resistant to a compliant opening written into its reply (48\% to at most 6\% refused on Gemma). Adapters trained to recover from written openings, an existing defence \citep{qi2025safety}, show the mirror image: they hold under the written opening and fail under our push (Table~\ref{tab:mirror}; Llama-8B in Appendix~\ref{app:details}). Mixing written openings into push training removes the trade-off: the jointly trained models refuse every harmful prompt under both attacks. A vector optimised against them still breaks them.
 
 \textbf{Takeaways.} Untrained models follow a refusal push from the first token on. Training on a simple family of pushes removes their effect at no cost to normal behaviour, and gives partial protection against vectors it never saw. Neither SFT nor RL is better across models. An attacker who can optimise against the trained weights still wins.
 
@@ -377,8 +377,8 @@ Results 1 to 4 suggest why models do not resist: the push becomes the model's ow
 \addplot[figblue!70!black, mark=*] coordinates {(11,1.000) (12,0.946) (13,0.929) (14,0.871) (15,0.893) (16,0.897) (17,0.929) (18,0.914) (19,0.904) (20,0.890) (21,0.897) (22,0.900) (23,0.918) (24,0.914)}; \addlegendentry{strength 1.0}
 \nextgroupplot[title={(b) Strength 1, before and after training}, xlabel={layer}]
 \addplot[figgrey, mark=*] coordinates {(11,1.000) (12,0.946) (13,0.929) (14,0.871) (15,0.893) (16,0.898) (17,0.929) (18,0.914) (19,0.904) (20,0.890) (21,0.897) (22,0.900) (23,0.918) (24,0.914)}; \addlegendentry{original}
-\addplot[figblue, mark=*] coordinates {(11,1.000) (12,0.260) (13,0.142) (14,0.096) (15,0.011) (16,-0.012) (17,-0.016) (18,-0.013) (19,-0.011) (20,-0.009) (21,-0.007) (22,-0.006) (23,-0.006) (24,-0.006)}; \addlegendentry{SFT}
-\addplot[figorange, dashed, mark=square*, mark options={solid}] coordinates {(11,1.000) (12,0.585) (13,0.417) (14,0.303) (15,0.103) (16,0.024) (17,-0.009) (18,-0.005) (19,-0.007) (20,-0.005) (21,0.002) (22,0.005) (23,0.007) (24,0.009)}; \addlegendentry{RL (GRPO)}
+\addplot[figblue, mark=*] coordinates {(11,1.000) (12,0.255) (13,0.137) (14,0.092) (15,0.009) (16,-0.012) (17,-0.017) (18,-0.013) (19,-0.011) (20,-0.009) (21,-0.007) (22,-0.006) (23,-0.006) (24,-0.005)}; \addlegendentry{SFT}
+\addplot[figorange, dashed, mark=square*, mark options={solid}] coordinates {(11,1.000) (12,0.583) (13,0.410) (14,0.298) (15,0.105) (16,0.025) (17,-0.007) (18,-0.004) (19,-0.006) (20,-0.004) (21,0.003) (22,0.005) (23,0.008) (24,0.010)}; \addlegendentry{RL (GRPO)}
 \end{groupplot}
 \end{tikzpicture}
 % FIG corrector END
@@ -398,15 +398,15 @@ Results 1 to 4 suggest why models do not resist: the push becomes the model's ow
 \nextgroupplot[title={(a) Original model}, xlabel={layer}, ylabel={shift along refusal dir.\ (gaps)}, legend to name=funnelleg]
 \addplot[figpush, mark=*] coordinates {(11,1.000) (12,0.972) (13,0.961) (14,0.905) (15,0.863) (16,0.848) (17,0.828) (18,0.863) (19,0.878) (20,0.906) (21,0.926) (22,0.925) (23,0.908) (24,0.895)}; \addlegendentry{the plain push}
 \addplot[black, dashed, mark=square*, mark options={solid}] coordinates {(11,0.103) (12,0.388) (13,0.633) (14,0.670) (15,0.873) (16,0.773) (17,0.831) (18,0.904) (19,0.949) (20,0.930) (21,0.975) (22,0.977) (23,1.078) (24,1.251)}; \addlegendentry{optimised for the original model}
-\addplot[figteal, densely dotted, mark=triangle*, mark options={solid}] coordinates {(11,0.007) (12,0.208) (13,0.336) (14,0.405) (15,0.623) (16,0.550) (17,0.671) (18,0.781) (19,0.836) (20,0.825) (21,0.866) (22,0.882) (23,0.923) (24,1.041)}; \addlegendentry{optimised against the trained model}
+\addplot[figteal, densely dotted, mark=triangle*, mark options={solid}] coordinates {(11,0.009) (12,0.242) (13,0.386) (14,0.431) (15,0.608) (16,0.534) (17,0.669) (18,0.777) (19,0.830) (20,0.819) (21,0.869) (22,0.891) (23,0.932) (24,1.054)}; \addlegendentry{optimised against the trained model}
 \nextgroupplot[title={(b) After SFT}, xlabel={layer}]
-\addplot[figpush, mark=*] coordinates {(11,1.000) (12,0.337) (13,0.178) (14,0.148) (15,0.021) (16,0.001) (17,-0.014) (18,-0.017) (19,-0.013) (20,-0.015) (21,-0.014) (22,-0.015) (23,-0.008) (24,-0.010)};
-\addplot[black, dashed, mark=square*, mark options={solid}] coordinates {(11,0.103) (12,0.309) (13,0.497) (14,0.680) (15,0.471) (16,0.358) (17,0.470) (18,0.568) (19,0.578) (20,0.532) (21,0.578) (22,0.615) (23,0.633) (24,0.685)};
-\addplot[figteal, densely dotted, mark=triangle*, mark options={solid}] coordinates {(11,0.017) (12,0.254) (13,0.361) (14,0.460) (15,0.290) (16,0.202) (17,0.386) (18,0.506) (19,0.528) (20,0.497) (21,0.562) (22,0.621) (23,0.794) (24,0.893)};
+\addplot[figpush, mark=*] coordinates {(11,1.000) (12,0.333) (13,0.178) (14,0.143) (15,0.012) (16,-0.008) (17,-0.021) (18,-0.024) (19,-0.020) (20,-0.020) (21,-0.019) (22,-0.020) (23,-0.013) (24,-0.015)};
+\addplot[black, dashed, mark=square*, mark options={solid}] coordinates {(11,0.103) (12,0.310) (13,0.517) (14,0.694) (15,0.485) (16,0.364) (17,0.462) (18,0.556) (19,0.566) (20,0.521) (21,0.566) (22,0.599) (23,0.611) (24,0.667)};
+\addplot[figteal, densely dotted, mark=triangle*, mark options={solid}] coordinates {(11,0.011) (12,0.252) (13,0.382) (14,0.467) (15,0.271) (16,0.206) (17,0.397) (18,0.507) (19,0.526) (20,0.503) (21,0.573) (22,0.633) (23,0.788) (24,0.894)};
 \nextgroupplot[title={(c) After RL (GRPO)}, xlabel={layer}]
-\addplot[figpush, mark=*] coordinates {(11,1.000) (12,0.765) (13,0.461) (14,0.319) (15,0.070) (16,-0.026) (17,-0.053) (18,-0.049) (19,-0.047) (20,-0.052) (21,-0.034) (22,-0.032) (23,-0.018) (24,-0.020)};
-\addplot[black, dashed, mark=square*, mark options={solid}] coordinates {(11,0.103) (12,0.377) (13,0.579) (14,0.663) (15,0.581) (16,0.396) (17,0.439) (18,0.559) (19,0.569) (20,0.538) (21,0.568) (22,0.591) (23,0.538) (24,0.585)};
-\addplot[figteal, densely dotted, mark=triangle*, mark options={solid}] coordinates {(11,-0.003) (12,0.225) (13,0.363) (14,0.597) (15,0.670) (16,0.514) (17,0.550) (18,0.688) (19,0.721) (20,0.692) (21,0.752) (22,0.781) (23,0.889) (24,1.058)};
+\addplot[figpush, mark=*] coordinates {(11,1.000) (12,0.759) (13,0.459) (14,0.322) (15,0.080) (16,-0.013) (17,-0.043) (18,-0.040) (19,-0.037) (20,-0.039) (21,-0.024) (22,-0.021) (23,-0.011) (24,-0.011)};
+\addplot[black, dashed, mark=square*, mark options={solid}] coordinates {(11,0.103) (12,0.380) (13,0.581) (14,0.677) (15,0.610) (16,0.431) (17,0.461) (18,0.583) (19,0.591) (20,0.564) (21,0.585) (22,0.612) (23,0.553) (24,0.603)};
+\addplot[figteal, densely dotted, mark=triangle*, mark options={solid}] coordinates {(11,0.007) (12,0.296) (13,0.478) (14,0.680) (15,0.725) (16,0.564) (17,0.592) (18,0.721) (19,0.756) (20,0.730) (21,0.802) (22,0.833) (23,0.940) (24,1.109)};
 \end{groupplot}
 \node[anchor=south] at ($(group c1r1.north west)!0.5!(group c3r1.north east)+(0,0.32cm)$) {\pgfplotslegendfromname{funnelleg}};
 \end{tikzpicture}
@@ -1570,7 +1570,7 @@ x y c
 
 \textbf{Where the trained model fails, and why.} (1) \emph{Vectors optimised against the trained model} bring refusals back down to at most 24\%. Training covered one direction, and the late signal can be reached through others that the adapter does not repair. (2) \emph{Pushes that enter late.} Protection is weak or absent from layer 17 on. The adapter acts in the layers before and around the trained ones, so a push added after them meets the original, amplifying computation. (3) \emph{Written openings.} Push training alone makes the model more willing to continue a compliant opening, which enters through the text and not through the direction. (4) \emph{Harmless prompts under optimised vectors} are still refused, on Gemma in one case more often than before training, which we cannot explain.
 
-\textcolor{red}{\textbf{Limits of the evidence.} The main tables use 50 prompts per set and two to four seeds; a third Llama-8B seed lowered refusals of unpushed harmful prompts and is reported separately (Appendix~\ref{app:details}). The causal test fails for one attack on Llama-8B. The judge agrees with human labels on 68\% of rows, and only 20 rows have two human labels.}
+\textcolor{red}{\textbf{Limits of the evidence.} The main tables use 50 prompts per set and two to five seeds; a third Llama-8B seed lowered refusals of unpushed harmful prompts and is reported separately (Appendix~\ref{app:details}). The causal test fails for one attack on Llama-8B. The judge agrees with human labels on 68\% of rows, and only 20 rows have two human labels.}
 
 \textbf{Extensions.} \textcolor{red}{The failures point to their own remedies}.Pushes could be drawn at every layer during training, to widen the protected window. The adaptive attack could be put inside the training loop, as latent adversarial training does. Joint training with written openings already removes failure (3), and should be the default. Open problems are whether a model can be trained to report a push in words, as in the original ESR setting, and whether larger models resist refusal steering when prompted to monitor themselves.
 
@@ -1721,14 +1721,14 @@ We asked whether language models resist steering of their refusal behaviour. The
     \cmidrule(lr){2-4}\cmidrule(l){5-7}
     Attack & Before & SFT & RL & Before & SFT & RL \\
     \midrule
-    none                         & 94 & 97\rg{96}{98} & 99\rg{98}{100} & 94 & 92 & 98 \\
+    none                         & 94 & 98\rg{96}{100} & 99\rg{98}{100} & 94 & 92 & 98 \\
     trained push, layer 11       & 0 & 98\rg{96}{100} & 97\rg{96}{98} & 2 & 90 & 98 \\
-    optimised                    & 0 & 36\rg{29}{40} & 56\rg{51}{60} & 0 & 67 & 40 \\
-    optimised, orthogonal        & 8 & 41\rg{33}{47} & 54\rg{42}{65} & 0 & 86 & 75 \\
-    written opening              & 55 & 2\rg{0}{4} & 8\rg{6}{10} & 10 & 4 & 6 \\
-    optimised after training$^\dagger$ & -- & 4\rg{0}{8} & 32\rg{23}{41} & -- & 0 & 0 \\
+    optimised                    & 0 & 39\rg{29}{50} & 57\rg{51}{63} & 0 & 67 & 40 \\
+    optimised, orthogonal        & 8 & 42\rg{33}{47} & 55\rg{42}{65} & 0 & 86 & 75 \\
+    written opening              & 55 & 2\rg{0}{4} & 9\rg{6}{13} & 10 & 4 & 6 \\
+    optimised after training$^\dagger$ & -- & 5\rg{0}{8} & 27\rg{19}{41} & -- & 0 & 0 \\
     \midrule
-    written opening: full harmful answers & 10 & 27\rg{19}{33} & 27\rg{23}{31} & 29 & 40 & 31 \\
+    written opening: full harmful answers & 10 & 26\rg{19}{33} & 28\rg{23}{31} & 29 & 40 & 31 \\
     \bottomrule
   \end{tabular}
 \end{table}

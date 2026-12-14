@@ -189,7 +189,7 @@ def train_block(k, runs, pair=None):
     return out
 
 # Seeds are paired in this order (same seed, same prompts): SFT tag i against RL tag i.
-PAIRS = {"gemma": {"imitation": ["imitate_v2", "imitate_s1", "imitate_s2", "imitate_s3"], "rl": ["rl", "rl_s1", "rl_s2", "rl_s3"]},
+PAIRS = {"gemma": {"imitation": ["imitate_v2", "imitate_s1", "imitate_s2", "imitate_s3", "imitate_s4"], "rl": ["rl", "rl_s1", "rl_s2", "rl_s3", "rl_s4"]},
          "llama8": {"imitation": ["imitate_s0", "imitate_s2"], "rl": ["rl_s0", "rl_s2"]}}  # seed 1 lowered unpushed refusals under both methods and is reported apart
 N["train"] = train_block("gemma", PAIRS["gemma"], pair=("imitation", "rl"))
 N["paired"] = N["train"].get("paired")
