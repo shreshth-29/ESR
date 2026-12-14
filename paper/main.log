@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.6)  14 DEC 2026 13:27
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.6)  14 DEC 2026 13:30
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1002,7 +1002,11 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[12] [13] [14] [15] (./main.aux)
+[12]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [13]
+[14] [15] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1013,7 +1017,7 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 Here is how much of TeX's memory you used:
  35253 strings out of 476106
  809879 string characters out of 5793933
- 2028975 words of memory out of 5000000
+ 2030975 words of memory out of 5000000
  56290 multiletter control sequences out of 15000+600000
  614728 words of font info for 301 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
@@ -1036,7 +1040,7 @@ xmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/tex
 mf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/t
 ype1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/
 utmri8a.pfb>
-Output written on main.pdf (15 pages, 338268 bytes).
+Output written on main.pdf (15 pages, 338468 bytes).
 PDF statistics:
  420 PDF objects out of 1000 (max. 8388607)
  333 compressed objects within 4 object streams

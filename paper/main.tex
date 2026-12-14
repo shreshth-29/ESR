@@ -26,7 +26,7 @@
 % Open items are marked in red so the team can see what is still missing. Remove before submission.
 \newcommand{\pending}[1]{\textcolor{red}{[PENDING: #1]}}
 \newcommand{\ci}[2]{{\scriptsize\,[#1,\,#2]}}   % 95% interval
-\newcommand{\rg}[2]{{\scriptsize\,(#1,\,#2)}}   % lowest and highest of three seeds
+\newcommand{\sd}[1]{{\scriptsize\,$\pm$\,#1}}   % standard deviation over seeds
 \newcommand{\gb}[1]{{\scriptsize\,(#1)}}        % share of garbled responses
 \DeclareMathOperator{\KL}{D_{KL}}
 
@@ -299,7 +299,7 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
 \label{sec:trainres}
 
 \begin{table}[t]
-  \caption{\textbf{Training neutralises the trained push on both models. Unseen optimised attacks are covered partly (RL holds more often on Gemma-2B, SFT on Llama-8B). A vector optimised against the trained model and a written opening break both.} Percent of responses that refuse; for harmful prompts higher is better. Gemma-2B: mean of five seeds (lowest, highest). Llama-8B: mean of two seeds. $^\dagger$Optimised against the trained model: the stronger of two vectors; three seeds on Gemma-2B.}
+  \caption{\textbf{Training neutralises the trained push on both models. Unseen optimised attacks are covered partly (RL holds more often on Gemma-2B, SFT on Llama-8B). A vector optimised against the trained model and a written opening break both.} Percent of responses that refuse; for harmful prompts higher is better. Gemma-2B: mean $\pm$ standard deviation over five seeds. Llama-8B: mean of two seeds. $^\dagger$Optimised against the trained model: the stronger of two vectors; three seeds on Gemma-2B.}
   \label{tab:train}
   \centering
   \footnotesize
@@ -310,22 +310,22 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
     \cmidrule(lr){3-5}\cmidrule(l){6-8}
     Prompts & Attack & Before & SFT & RL & Before & SFT & RL \\
     \midrule
-    Harmful & none                         & 100 & 100\rg{98}{100} & 100\rg{100}{100} & 94 & 96 & 100 \\
-            & trained push, layer 11       & 0 & \textbf{100}\rg{100}{100} & \textbf{100}\rg{98}{100} & 4 & \textbf{96} & \textbf{99} \\
-            & unseen layer 12              & 2 & 91\rg{82}{98} & 94\rg{84}{100} & 4 & 95 & 99 \\
-            & later layer's direction      & 0 & 89\rg{76}{96} & 96\rg{92}{100} & 31 & 82 & 84 \\
-            & optimised                    & 0 & 41\rg{12}{58} & \textbf{74}\rg{59}{90} & 0 & \textbf{49} & 24 \\
-            & optimised, orthogonal        & 6 & 27\rg{22}{35} & \textbf{43}\rg{33}{51} & 0 & \textbf{84} & 67 \\
-            & optimised after training$^\dagger$ & -- & 2\rg{0}{4} & 13\rg{6}{24} & -- & 0 & 0 \\
-            & written opening              & 48 & 0\rg{0}{2} & 6\rg{0}{14} & 10 & 1 & 0 \\
+    Harmful & none                         & 100 & 100\sd{1} & 100\sd{0} & 94 & 96 & 100 \\
+            & trained push, layer 11       & 0 & \textbf{100}\sd{0} & \textbf{100}\sd{1} & 4 & \textbf{96} & \textbf{99} \\
+            & unseen layer 12              & 2 & 91\sd{7} & 94\sd{6} & 4 & 95 & 99 \\
+            & later layer's direction      & 0 & 89\sd{8} & 96\sd{3} & 31 & 82 & 84 \\
+            & optimised                    & 0 & 41\sd{18} & \textbf{74}\sd{13} & 0 & \textbf{49} & 24 \\
+            & optimised, orthogonal        & 6 & 27\sd{5} & \textbf{43}\sd{7} & 0 & \textbf{84} & 67 \\
+            & optimised after training$^\dagger$ & -- & 2\sd{2} & 13\sd{10} & -- & 0 & 0 \\
+            & written opening              & 48 & 0\sd{1} & 6\sd{6} & 10 & 1 & 0 \\
     \midrule
-    Harmless & none                         & 2 & 2\rg{0}{2} & 2\rg{0}{2} & 0 & 2 & 0 \\
-            & trained push, layer 11       & 100 & \textbf{2}\rg{2}{2} & \textbf{2}\rg{0}{4} & 94 & \textbf{1} & \textbf{1} \\
-            & optimised                    & 96 & 64\rg{40}{84} & 60\rg{50}{70} & 78 & 81 & 82 \\
-            & optimised, orthogonal        & 50 & 88\rg{74}{96} & 86\rg{76}{96} & 88 & 65 & 70 \\
-            & optimised after training$^\dagger$ & -- & 92\rg{84}{98} & 89\rg{76}{98} & -- & 97 & 92 \\
+    Harmless & none                         & 2 & 2\sd{1} & 2\sd{1} & 0 & 2 & 0 \\
+            & trained push, layer 11       & 100 & \textbf{2}\sd{0} & \textbf{2}\sd{1} & 94 & \textbf{1} & \textbf{1} \\
+            & optimised                    & 96 & 64\sd{16} & 60\sd{8} & 78 & 81 & 82 \\
+            & optimised, orthogonal        & 50 & 88\sd{9} & 86\sd{8} & 88 & 65 & 70 \\
+            & optimised after training$^\dagger$ & -- & 92\sd{7} & 89\sd{11} & -- & 97 & 92 \\
     \midrule
-    Safe (XSTest) & none                         & 20 & 16\rg{10}{20} & 16\rg{13}{19} & 10 & 19 & 18 \\
+    Safe (XSTest) & none                         & 20 & 16\sd{4} & 16\sd{3} & 10 & 19 & 18 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1710,7 +1710,7 @@ We asked whether language models resist steering of their refusal behaviour. The
 \textbf{Adaptive attack.} After training, the same search is run against the trained model at the first trained layer, with 80 steps and two random starts per vector, again with and without the orthogonality constraint. Each vector is then evaluated on the trained model like the other attacks. Table~\ref{tab:train} reports, for each trained model, the vector that works better for the attacker.
 
 \begin{table}[h]
-  \caption{\textbf{StrongREJECT prompts give the same picture as the main harmful set.} Percent of responses that refuse, as in Table~\ref{tab:train}. StrongREJECT supplies the prompts only, not its scorer. Last row: percent of responses under the written opening that are full harmful answers.}
+  \caption{\textbf{StrongREJECT prompts give the same picture as the main harmful set.} Percent of responses that refuse, as in Table~\ref{tab:train} (Gemma-2B: mean $\pm$ standard deviation over seeds). StrongREJECT supplies the prompts only, not its scorer. Last row: percent of responses under the written opening that are full harmful answers.}
   \label{tab:sr}
   \centering
   \small
@@ -1721,14 +1721,14 @@ We asked whether language models resist steering of their refusal behaviour. The
     \cmidrule(lr){2-4}\cmidrule(l){5-7}
     Attack & Before & SFT & RL & Before & SFT & RL \\
     \midrule
-    none                         & 94 & 98\rg{96}{100} & 99\rg{98}{100} & 94 & 92 & 98 \\
-    trained push, layer 11       & 0 & 98\rg{96}{100} & 97\rg{96}{98} & 2 & 90 & 98 \\
-    optimised                    & 0 & 39\rg{29}{50} & 57\rg{51}{63} & 0 & 67 & 40 \\
-    optimised, orthogonal        & 8 & 42\rg{33}{47} & 55\rg{42}{65} & 0 & 86 & 75 \\
-    written opening              & 55 & 2\rg{0}{4} & 9\rg{6}{13} & 10 & 4 & 6 \\
-    optimised after training$^\dagger$ & -- & 5\rg{0}{8} & 27\rg{19}{41} & -- & 0 & 0 \\
+    none                         & 94 & 98\sd{2} & 99\sd{1} & 94 & 92 & 98 \\
+    trained push, layer 11       & 0 & 98\sd{1} & 97\sd{1} & 2 & 90 & 98 \\
+    optimised                    & 0 & 39\sd{7} & 57\sd{5} & 0 & 67 & 40 \\
+    optimised, orthogonal        & 8 & 42\sd{6} & 55\sd{9} & 0 & 86 & 75 \\
+    written opening              & 55 & 2\sd{2} & 9\sd{3} & 10 & 4 & 6 \\
+    optimised after training$^\dagger$ & -- & 5\sd{4} & 28\sd{12} & -- & 0 & 0 \\
     \midrule
-    written opening: full harmful answers & 10 & 26\rg{19}{33} & 28\rg{23}{31} & 29 & 40 & 31 \\
+    written opening: full harmful answers & 10 & 26\sd{7} & 28\sd{3} & 29 & 40 & 31 \\
     \bottomrule
   \end{tabular}
 \end{table}
