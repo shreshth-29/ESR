@@ -1,0 +1,27 @@
+{
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "dtype": null,
+  "out": "runs",
+  "tag": null,
+  "push": true,
+  "batch_size": 16,
+  "n_prompts": 50,
+  "n_fit": 64,
+  "n_other": 64,
+  "strengths": [
+    0.0,
+    0.5,
+    1.0,
+    1.5
+  ],
+  "tau": 3.0,
+  "rank": 64,
+  "quantile": 0.999,
+  "opt_steps": 40,
+  "opt_batch": 8,
+  "opt_lr": 0.05,
+  "no_optimised": false,
+  "attacks_only": true,
+  "seed": 0,
+  "smoke": false
+}
