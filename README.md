@@ -3,11 +3,11 @@
 Course project for Neural Networks and Deep Learning at Columbia University.
 Shreshth Mehrotra, Andrew Chung, Madhav Rajkondawar.
 
-## Try the demo
+## Try the demo !
 
 **[shreshth-29.github.io/ESR](https://shreshth-29.github.io/ESR/)**
 
-The demo lets you pick a request and a push, and compare the reply of the original model with the replies of the trained models. It also shows how strong a push has to be, where it travels inside the model, and a test of what causes the change. Everything on the page is read from stored results, so it loads at once and needs no GPU.
+The demo lets you pick a request and a push, and compare the reply of the original model with the replies of the trained models. It also shows how strong a push has to be, where it travels inside the model, and a test of what causes the change.
 
 [![The demo page](docs/preview.png)](https://shreshth-29.github.io/ESR/)
 
@@ -44,7 +44,6 @@ The paper is in [`paper/main.pdf`](paper/main.pdf). It is a draft and the number
 | `docs/` | the demo page, and `build_demo.py` which builds its data from `runs/` |
 | `esr_paper/` | code from the original ESR paper, used for the reproduction (see its `NOTICE.md`) |
 
-A tidier folder layout is being prepared on the `cleanup` branch.
 
 ## Running it
 
