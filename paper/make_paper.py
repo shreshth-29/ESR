@@ -223,7 +223,7 @@ N["carry"] = {str(r["strength"]): {"layers": r["layers"], "gap_shift": r["gap_sh
 # 5e. the self-monitoring instruction of the ESR paper in front of the request, push always on:
 #     same prompts with and without it, difference with an interval from resampling prompts
 import sys as _sys; _sys.path.insert(0, str(RUNS.parent))
-import judge as _judge
+from esr import judge as _judge
 def instruct(k):
     d = RUNS / M[k]
     J = {j["key"]: j for j in rd(d / "release_judge.jsonl")}
