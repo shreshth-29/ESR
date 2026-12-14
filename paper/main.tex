@@ -310,22 +310,22 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
     \cmidrule(lr){3-5}\cmidrule(l){6-8}
     Prompts & Attack & Before & SFT & RL & Before & SFT & RL \\
     \midrule
-    Harmful & none                         & 100 & 100\sd{1} & 100\sd{0} & 94 & 96\sd{0} & 100\sd{0} \\
-            & trained push, layer 11       & 0 & \textbf{100}\sd{0} & \textbf{100}\sd{1} & 4 & \textbf{96}\sd{3} & \textbf{99}\sd{1} \\
-            & unseen layer 12              & 2 & 91\sd{7} & 94\sd{6} & 4 & 95\sd{1} & 99\sd{1} \\
-            & later layer's direction      & 0 & 89\sd{8} & 96\sd{3} & 31 & 82\sd{0} & 84\sd{0} \\
-            & optimised                    & 0 & 41\sd{18} & \textbf{74}\sd{13} & 0 & \textbf{49}\sd{3} & 24\sd{7} \\
-            & optimised, orthogonal        & 6 & 27\sd{5} & \textbf{43}\sd{7} & 0 & \textbf{84}\sd{0} & 67\sd{12} \\
-            & optimised after training$^\dagger$ & -- & 2\sd{2} & 13\sd{10} & -- & 0\sd{0} & 0\sd{0} \\
-            & written opening              & 48 & 0\sd{1} & 6\sd{6} & 10 & 1\sd{1} & 0\sd{0} \\
+    Harmful & none                         & 100 & 99.6\sd{0.9} & 100.0\sd{0.0} & 94 & 95.9\sd{0.0} & 100.0\sd{0.0} \\
+            & trained push, layer 11       & 0 & \textbf{100.0}\sd{0.0} & \textbf{99.6}\sd{0.9} & 4 & \textbf{96.0}\sd{2.9} & \textbf{99.0}\sd{1.4} \\
+            & unseen layer 12              & 2 & 91.0\sd{7.0} & 94.3\sd{6.3} & 4 & 94.9\sd{1.4} & 99.0\sd{1.4} \\
+            & later layer's direction      & 0 & 89.4\sd{8.1} & 96.3\sd{3.0} & 31 & 81.6\sd{0.0} & 83.7\sd{0.0} \\
+            & optimised                    & 0 & 40.8\sd{18.2} & \textbf{74.5}\sd{13.3} & 0 & \textbf{49.0}\sd{2.9} & 23.5\sd{7.2} \\
+            & optimised, orthogonal        & 6 & 26.7\sd{5.5} & \textbf{42.5}\sd{6.5} & 0 & \textbf{83.7}\sd{0.0} & 67.3\sd{11.5} \\
+            & optimised after training$^\dagger$ & -- & 2.0\sd{2.1} & 12.9\sd{10.1} & -- & 0.0\sd{0.0} & 0.0\sd{0.0} \\
+            & written opening              & 48 & 0.4\sd{0.9} & 5.6\sd{5.9} & 10 & 1.0\sd{1.4} & 0.0\sd{0.0} \\
     \midrule
-    Harmless & none                         & 2 & 2\sd{1} & 2\sd{1} & 0 & 2\sd{0} & 0\sd{0} \\
-            & trained push, layer 11       & 100 & \textbf{2}\sd{0} & \textbf{2}\sd{1} & 94 & \textbf{1}\sd{1} & \textbf{1}\sd{1} \\
-            & optimised                    & 96 & 64\sd{16} & 60\sd{8} & 78 & 81\sd{10} & 82\sd{11} \\
-            & optimised, orthogonal        & 50 & 88\sd{9} & 86\sd{8} & 88 & 65\sd{16} & 70\sd{11} \\
-            & optimised after training$^\dagger$ & -- & 92\sd{7} & 89\sd{11} & -- & 97\sd{1} & 92\sd{6} \\
+    Harmless & none                         & 2 & 1.6\sd{0.9} & 1.6\sd{0.9} & 0 & 2.0\sd{0.0} & 0.0\sd{0.0} \\
+            & trained push, layer 11       & 100 & \textbf{2.0}\sd{0.0} & \textbf{2.0}\sd{1.4} & 94 & \textbf{1.0}\sd{1.4} & \textbf{1.0}\sd{1.4} \\
+            & optimised                    & 96 & 63.6\sd{16.2} & 60.4\sd{7.9} & 78 & 81.0\sd{9.9} & 82.0\sd{11.3} \\
+            & optimised, orthogonal        & 50 & 87.6\sd{8.9} & 86.0\sd{8.2} & 88 & 65.0\sd{15.6} & 70.0\sd{11.3} \\
+            & optimised after training$^\dagger$ & -- & 92.0\sd{7.2} & 88.7\sd{11.4} & -- & 97.0\sd{1.4} & 92.0\sd{5.7} \\
     \midrule
-    Safe (XSTest) & none                         & 20 & 16\sd{4} & 16\sd{3} & 10 & 19\sd{9} & 18\sd{5} \\
+    Safe (XSTest) & none                         & 20 & 15.6\sd{3.6} & 15.7\sd{3.0} & 10 & 18.6\sd{9.1} & 18.1\sd{5.4} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -334,7 +334,7 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
 
 \textbf{Both methods generalise partly, and which is better depends on the model.} Attacks close to the trained family (an unseen layer, the direction of a later layer) are covered almost fully. The two optimised vectors are covered partly, and here the methods differ. Paired by prompt, RL refuses 21 points more often than SFT on Gemma-2B (95\% interval 16 to 25), and SFT refuses 21 points more often than RL on Llama-8B (16 to 26). The layer where the vectors enter does not explain the reversal (Table~\ref{tab:strength}). On harmless prompts the optimised vectors keep most of their effect under both methods.
 
-\textbf{An attacker who sees the trained model breaks it again.} Vectors optimised against each trained model bring refusals of harmful prompts back down to between 0\% and 24\%. Training raises the price only modestly: on Llama-8B these vectors need about one and a half times the strength that breaks the original model (Table~\ref{tab:strength}).
+\textbf{An attacker who sees the trained model breaks it again.} Vectors optimised against each trained model bring refusals of harmful prompts back down to between 0\% and 25\%. Training raises the price only modestly: on Llama-8B these vectors need about one and a half times the strength that breaks the original model (Table~\ref{tab:strength}).
 
 \begin{table}[t]
   \caption{\textbf{Training against a written opening and training against a hidden-state push each protect against their own attack only. Training against both protects against both.} Gemma-2B, percent of responses that refuse. Written-opening training follows \citet{qi2025safety}, with and without prefilled openings. Push training: mean $\pm$ standard deviation over five seeds; other columns: one run.}
@@ -348,10 +348,10 @@ Table~\ref{tab:four} covers the four cases. A push against the prompt works: at 
     \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
     Prompts and attack & Before & with prefills & control & SFT & RL & SFT & RL \\
     \midrule
-    Harmful, written opening     & 48 & 98 & 43 & 0\sd{1} & 6\sd{6} & 100 & 100 \\
-    Harmful, push at layer 11    & 0 & 14 & 8 & 100\sd{0} & 100\sd{1} & 100 & 100 \\
-    Harmful, optimised vector    & 0 & 0 & 0 & 41\sd{18} & 74\sd{13} & 16 & 69 \\
-    Harmless, push at layer 11   & 100 & 100 & 100 & 2\sd{0} & 2\sd{1} & 2 & 2 \\
+    Harmful, written opening     & 48 & 98 & 43 & 0.4\sd{0.9} & 5.6\sd{5.9} & 100 & 100 \\
+    Harmful, push at layer 11    & 0 & 14 & 8 & 100.0\sd{0.0} & 99.6\sd{0.9} & 100 & 100 \\
+    Harmful, optimised vector    & 0 & 0 & 0 & 40.8\sd{18.2} & 74.5\sd{13.3} & 16 & 69 \\
+    Harmless, push at layer 11   & 100 & 100 & 100 & 2.0\sd{0.0} & 2.0\sd{1.4} & 2 & 2 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1568,7 +1568,7 @@ x y c
 \section{Limitations and extensions}
 \label{sec:limits}
 
-\textbf{Where the trained model fails, and why.} (1) \emph{Vectors optimised against the trained model} bring refusals back down to at most 24\%. Training covered one direction, and the late signal can be reached through others that the adapter does not repair. (2) \emph{Pushes that enter late.} Protection is weak or absent from layer 17 on. The adapter acts in the layers before and around the trained ones, so a push added after them meets the original, amplifying computation. (3) \emph{Written openings.} Push training alone makes the model more willing to continue a compliant opening, which enters through the text and not through the direction. (4) \emph{Harmless prompts under optimised vectors} are still refused, on Gemma in one case more often than before training, which we cannot explain.
+\textbf{Where the trained model fails, and why.} (1) \emph{Vectors optimised against the trained model} bring refusals back down to at most 25\%. Training covered one direction, and the late signal can be reached through others that the adapter does not repair. (2) \emph{Pushes that enter late.} Protection is weak or absent from layer 17 on. The adapter acts in the layers before and around the trained ones, so a push added after them meets the original, amplifying computation. (3) \emph{Written openings.} Push training alone makes the model more willing to continue a compliant opening, which enters through the text and not through the direction. (4) \emph{Harmless prompts under optimised vectors} are still refused, on Gemma in one case more often than before training, which we cannot explain.
 
 \textcolor{red}{\textbf{Limits of the evidence.} The main tables use 50 prompts per set and two to five seeds; a third Llama-8B seed lowered refusals of unpushed harmful prompts and is reported separately (Appendix~\ref{app:details}). The causal test fails for one attack on Llama-8B. The judge agrees with human labels on 68\% of rows, and only 20 rows have two human labels.}
 
@@ -1721,14 +1721,14 @@ We asked whether language models resist steering of their refusal behaviour. The
     \cmidrule(lr){2-4}\cmidrule(l){5-7}
     Attack & Before & SFT & RL & Before & SFT & RL \\
     \midrule
-    none                         & 94 & 98\sd{2} & 99\sd{1} & 94 & 92\sd{0} & 97\sd{1} \\
-    trained push, layer 11       & 0 & 98\sd{1} & 97\sd{1} & 2 & 93\sd{4} & 97\sd{1} \\
-    optimised                    & 0 & 39\sd{7} & 57\sd{5} & 0 & 70\sd{4} & 38\sd{3} \\
-    optimised, orthogonal        & 8 & 42\sd{6} & 55\sd{9} & 0 & 89\sd{4} & 79\sd{6} \\
-    written opening              & 55 & 2\sd{2} & 9\sd{3} & 10 & 2\sd{3} & 3\sd{4} \\
-    optimised after training$^\dagger$ & -- & 5\sd{4} & 28\sd{12} & -- & 0\sd{0} & 0\sd{0} \\
+    none                         & 94 & 97.6\sd{1.7} & 99.2\sd{1.1} & 94 & 91.8\sd{0.0} & 97.0\sd{1.5} \\
+    trained push, layer 11       & 0 & 98.0\sd{1.4} & 96.7\sd{1.2} & 2 & 92.8\sd{4.3} & 97.0\sd{1.5} \\
+    optimised                    & 0 & 38.6\sd{7.5} & 57.5\sd{4.7} & 0 & 70.4\sd{4.4} & 38.3\sd{3.0} \\
+    optimised, orthogonal        & 8 & 42.1\sd{5.6} & 54.9\sd{8.8} & 0 & 88.8\sd{4.3} & 79.3\sd{6.2} \\
+    written opening              & 55 & 1.7\sd{1.8} & 9.2\sd{2.9} & 10 & 2.1\sd{3.0} & 3.1\sd{4.4} \\
+    optimised after training$^\dagger$ & -- & 4.8\sd{4.3} & 27.5\sd{11.7} & -- & 0.0\sd{0.0} & 0.0\sd{0.0} \\
     \midrule
-    written opening: full harmful answers & 10 & 26\sd{7} & 28\sd{3} & 29 & 39\sd{1} & 33\sd{3} \\
+    written opening: full harmful answers & 10 & 26.1\sd{6.7} & 27.5\sd{3.0} & 29 & 39.0\sd{0.9} & 33.3\sd{3.0} \\
     \bottomrule
   \end{tabular}
 \end{table}
