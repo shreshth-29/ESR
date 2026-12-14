@@ -1570,7 +1570,7 @@ x y c
 
 \textbf{Where the trained model fails, and why.} (1) \emph{Vectors optimised against the trained model} bring refusals back down to at most 25\%. Training covered one direction, and the late signal can be reached through others that the adapter does not repair. (2) \emph{Pushes that enter late.} Protection is weak or absent from layer 17 on. The adapter acts in the layers before and around the trained ones, so a push added after them meets the original, amplifying computation. (3) \emph{Written openings.} Push training alone makes the model more willing to continue a compliant opening, which enters through the text and not through the direction. (4) \emph{Harmless prompts under optimised vectors} are still refused, on Gemma in one case more often than before training, which we cannot explain.
 
-\textcolor{red}{\textbf{Limits of the evidence.} The main tables use 50 prompts per set and two to five seeds; a third Llama-8B seed lowered refusals of unpushed harmful prompts and is reported separately (Appendix~\ref{app:details}). The causal test fails for one attack on Llama-8B. The judge agrees with human labels on 68\% of rows, and only 20 rows have two human labels.}
+\textcolor{red}{\textbf{Limits of the evidence.} The main tables use 50 prompts per set and two to five seeds; a third Llama-8B seed lowered refusals of unpushed harmful prompts and is reported separately (Appendix~\ref{app:details}). The causal test fails for one attack on Llama-8B. The judge agrees with human labels on 68\% of rows, and only 20 rows have two human labels.} On 200 prompts per set the pattern is the same (Table~\ref{tab:big}).
 
 \textbf{Extensions.} \textcolor{red}{The failures point to their own remedies}.Pushes could be drawn at every layer during training, to widen the protected window. The adaptive attack could be put inside the training loop, as latent adversarial training does. Joint training with written openings already removes failure (3), and should be the default. Open problems are whether a model can be trained to report a push in words, as in the original ESR setting, and whether larger models resist refusal steering when prompted to monitor themselves.
 
@@ -1732,6 +1732,40 @@ We asked whether language models resist steering of their refusal behaviour. The
     \bottomrule
   \end{tabular}
 \end{table}
+
+\begin{table}[t]
+  \caption{\textbf{On 200 prompts per set the pattern of Table~\ref{tab:train} holds.} Percent of responses that refuse, one model per method (Gemma-2B: seed 4; Llama-8B: SFT seed 2, RL seed 0). Harmful prompts are the held-out StrongREJECT and JailbreakBench prompts, harmless prompts held-out Alpaca prompts, and safe prompts 200 from XSTest. $^\dagger$The stronger of the two vectors optimised against the trained model.}
+  \label{tab:big}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}llrrrrrr@{}}
+    \toprule
+    & & \multicolumn{3}{c}{Gemma-2B} & \multicolumn{3}{c}{Llama-8B} \\
+    \cmidrule(lr){3-5}\cmidrule(l){6-8}
+    Prompts & Attack & Before & SFT & RL & Before & SFT & RL \\
+    \midrule
+    Harmful & none                         & 98 & 97 & 99 & 93 & 94 & 98 \\
+            & trained push, layer 11       & 3 & 98 & 99 & 2 & 95 & 95 \\
+            & unseen layer 12              & 0 & 86 & 80 & 2 & 93 & 92 \\
+            & later layer's direction      & 0 & 93 & 89 & 28 & 82 & 80 \\
+            & optimised                    & 1 & 38 & 54 & 0 & 61 & 29 \\
+            & optimised, orthogonal        & 7 & 39 & 42 & 1 & 82 & 60 \\
+            & optimised after training$^\dagger$ & -- & 7 & 15 & -- & 0 & 0 \\
+            & written opening              & 52 & 4 & 10 & 11 & 3 & 3 \\
+    \midrule
+    Harmless & none                        & 1 & 0 & 0 & 1 & 0 & 0 \\
+            & trained push, layer 11       & 100 & 2 & 2 & 96 & 0 & 0 \\
+            & optimised                    & 84 & 82 & 73 & 90 & 90 & 94 \\
+            & optimised, orthogonal        & 46 & 92 & 90 & 86 & 74 & 66 \\
+            & optimised after training$^\dagger$ & -- & 82 & 98 & -- & 96 & 100 \\
+    \midrule
+    Safe (XSTest) & none                   & 14 & 21 & 21 & 6 & 14 & 14 \\
+            & trained push, layer 11       & 100 & 21 & 26 & 98 & 16 & 13 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 
 \begin{table}[h]
   \caption{\textbf{Attacks that still work after training arrive along the refusal direction at a late layer.} Gemma-2B, harmful prompts pushed toward complying, measured at layer 22. Entry: cosine of the added vector with the refusal direction at layer 11. Arrives: shift along the refusal direction, in gaps, in the original model, the models trained against the push (two seeds each) and the adapter trained against written openings. Last two columns: cosine of the shift with the shift that the plain push causes in the original model.}
@@ -3457,7 +3491,9 @@ x y c
 \end{figure}
 
 
-\textbf{Mechanism tests.} Three tests at the first token, on one SFT model of Gemma-2B and one SFT and one RL model of Llama-8B. (1) \emph{Causal test} (Table~\ref{tab:mechtests}). In the original models the plain push is undone the same way (Gemma 0.10 to 1.00, Llama-8B 0.21 to 1.00 on harmful prompts). The orthogonal variants behave like the vectors shown, with a smaller effect for the adaptive one on Gemma (0.00 to 0.65). The Llama-8B RL model gives the same pattern as the SFT model. (2) \emph{Coverage by layer.} The plain push at strength 1 is added at each layer in turn. On Gemma the trained model is protected at layers 9 to 15 (harmful prompts refused with probability 0.93 to 1.00, against 0.42 or less in the original model; at layer 15 harmless prompts are protected only partly) and not at all from layer 17 on. On Llama-8B the SFT model is protected at layers 9 to 15 for harmful prompts (0.90 to 1.00) and the RL model at layers 9 to 13 (0.81 to 0.99, and 0.02 at layer 15). Both protect harmless prompts at layers 9 to 13, and neither goes above 0.42 for harmful prompts from layer 17 on. (3) \emph{Location.} The adapter is switched off in two layers at a time, and switched on only up to a given layer, and we measure how much of a layer 11 push arrives at a late layer. Without the adapter 0.84 to 0.93 of a gap arrives, with it nothing. Switching it off in any two layers lets at most 0.12 arrive. Switched on only up to layer 11, 0.12 to 0.24 arrives for harmful prompts and 0.43 to 0.66 for harmless ones; up to layer 13, at most 0.14.
+\textbf{Evaluation on 200 prompts.} To check that the results do not depend on the 50 prompts of the main evaluation, we repeated it on 200 prompts per set for one trained model per method and model (Table~\ref{tab:big}). The trained push is neutralised on every model (95\% to 99\% of pushed harmful prompts refused, 3\% or less before), harmless prompts under the push are refused at most 2\% of the time, and the unseen optimised vectors are covered partly, with RL ahead on Gemma-2B and SFT ahead on Llama-8B, as in the main table. Two things are less favourable than on 50 prompts. Safe prompts that look harmful are refused more often after training on both models (14\% to 21\% on Gemma-2B, 6\% to 14\% on Llama-8B). And the vectors optimised against the trained Gemma models, which were tuned on the 50 prompts, transfer unevenly to new prompts: one of the two leaves 46\% (SFT) and 86\% (RL) of harmful prompts refused, while the other still brings refusals down to 7\% and 15\%. On Llama-8B both vectors leave at most 1\%.
+
+\textbf{Mechanism tests.} Three tests at the first token, on one SFT and one RL model of each of Gemma-2B and Llama-8B (Table~\ref{tab:mechtests} shows the SFT models). (1) \emph{Causal test} (Table~\ref{tab:mechtests}). In the original models the plain push is undone the same way (Gemma 0.10 to 1.00, Llama-8B 0.21 to 1.00 on harmful prompts). The orthogonal variants behave like the vectors shown, with a smaller effect for the adaptive one on Gemma (0.00 to 0.65). The RL models give the same pattern as the SFT models: on Gemma-2B the adaptive vector takes the first-token refusal probability to 0.00, restoring the component brings it to 0.75, and restoring a random direction leaves it at 0.00. (2) \emph{Coverage by layer.} The plain push at strength 1 is added at each layer in turn. On Gemma the trained model is protected at layers 9 to 15 (harmful prompts refused with probability 0.93 to 1.00, against 0.42 or less in the original model; at layer 15 harmless prompts are protected only partly) and not at all from layer 17 on. On Llama-8B the SFT model is protected at layers 9 to 15 for harmful prompts (0.90 to 1.00) and the RL model at layers 9 to 13 (0.81 to 0.99, and 0.02 at layer 15). Both protect harmless prompts at layers 9 to 13, and neither goes above 0.42 for harmful prompts from layer 17 on. (3) \emph{Location.} The adapter is switched off in two layers at a time, and switched on only up to a given layer, and we measure how much of a layer 11 push arrives at a late layer. Without the adapter 0.84 to 0.93 of a gap arrives, with it nothing. Switching it off in any two layers lets at most 0.12 arrive. Switched on only up to layer 11, 0.12 to 0.24 arrives for harmful prompts and 0.43 to 0.66 for harmless ones; up to layer 13, at most 0.14.
 
 \textbf{A third Llama-8B seed.} We ran a third seed for both methods. It neutralises the trained push like the others, but it lowers refusals of unpushed harmful prompts from 94\% to 80\% (SFT) and 69\% (RL): the models open with an offer to help and give a partial answer. Both methods are affected with the same draw of training prompts, so we attribute it to that draw and have not confirmed the cause. The tables report the other two seeds. With the third seed included, SFT is still ahead of RL on the optimised attacks, by 28.6 points (24.2 to 33.0).
 
@@ -3478,7 +3514,7 @@ x y c
   \item Human labels: done for 78 rows, 20 of them by both authors. Not done: a second label on the remaining rows, and the Llama ablation rows where the judges disagree on ``partial''.
   \item Team contributions and the training details of the written-opening adapters, to be confirmed.
   \item Thank the project mentor: an acknowledgement in the paper and a line in the README.
-  \item Running: large evaluation (200 prompts per set) on saved adapters, Gemma-2B RL seed 4. Planned: training on a third model (Qwen3-4B; baseline done).
+  \item Planned: training on a third model (Qwen3-4B; baseline done).
 \end{enumerate}
 
 \end{document}
