@@ -1,10 +1,4 @@
-"""Download text labels for the Goodfire SAE features and save them as data_cache/labels/<key>.csv.
-
-The paper picks features by their labels, but its label files are not in its repository. This
-tries the known public sources in order and reports what it found.
-
-    python -m tools.fetch_labels --model meta-llama/Llama-3.3-70B-Instruct
-"""
+"""Download text labels for the Goodfire SAE features."""
 
 import argparse
 import csv
@@ -20,7 +14,6 @@ LABEL_DIR = Path(__file__).resolve().parent.parent / "data_cache" / "labels"
 
 
 def from_hf(filename: str) -> dict:
-    """Goodfire's own labels, mirrored in the Hugging Face dataset nickjiang/feature_labels."""
     from huggingface_hub import hf_hub_download
 
     data = json.loads(Path(hf_hub_download("nickjiang/feature_labels", filename, repo_type="dataset")).read_text())
@@ -41,7 +34,6 @@ def from_hf(filename: str) -> dict:
 
 
 def from_neuronpedia(source: str) -> dict:
-    """Neuronpedia's auto-generated labels, same export format the paper's Gemma script reads."""
     base = f"https://neuronpedia-datasets.s3.us-east-1.amazonaws.com/v1/{source}/explanations"
     labels, batch = {}, 0
     while True:
@@ -67,7 +59,7 @@ def fetch(model_name: str, force: bool = False) -> Path:
     for kind, where in cfg["label_sources"]:
         try:
             labels = from_hf(where) if kind == "hf" else from_neuronpedia(where)
-        except Exception as e:  # try the next source
+        except Exception as e:
             print(f"[labels] {kind}:{where} failed: {type(e).__name__}: {e}")
             continue
         if len(labels) < 1000:

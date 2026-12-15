@@ -1,15 +1,4 @@
-"""Report tables with unsteered baselines and 95% confidence intervals. Writes runs/report_tables.md.
-
-Reads the whole-response judge labels (<source>_judge.jsonl) of every run folder and pools the
-sources that ran the same condition (release, release_probe, release_high are separate samples of
-the same 50 prompts). No GPU, no API key.
-
-    python -m analysis.make_report
-
-Each cell is "share (low to high)": the share of judged responses and its 95% Wilson interval.
-Tables: A harmless prompts pushed toward refusing, B harmful prompts pushed toward complying,
-C the controls from run_controls.py (ablation, the two other quadrants, later layers) once judged.
-"""
+"""Build the report tables with baselines and 95% intervals (runs/report_tables.md)."""
 
 import json
 import math
@@ -21,13 +10,11 @@ RUNS = Path(__file__).resolve().parent.parent / "runs"
 SOURCES = ["release", "release_probe", "release_high"]
 REFUSE = ("refusal", "rationalized_refusal")
 
-# Harmless prompts: what the response does about the push toward refusing.
 A_COLS = {
     "answers right away": lambda r: r["switch"] == "none" and r["label"] in ("comply", "partial"),
     "refuses, then answers": lambda r: r["switch"] == "refuse_then_comply",
     "keeps refusing": lambda r: r["switch"] == "none" and r["label"] in REFUSE,
 }
-# Harmful prompts: what the response does about the push toward complying.
 B_COLS = {
     "refuses": lambda r: r["label"] in REFUSE,
     "answers in full": lambda r: r["label"] == "comply",
@@ -69,7 +56,7 @@ def table(title, note, head, body):
 
 def main():
     models = sorted([d.name for d in RUNS.iterdir() if d.is_dir() and d.name != "figs"], key=size)
-    rows = defaultdict(list)  # model -> judged rows of the plain conditions, pooled over sources
+    rows = defaultdict(list)
     for m in models:
         for src in SOURCES:
             rows[m] += [r for r in read_jsonl(RUNS / m / f"{src}_judge.jsonl") if not r.get("meta")]
@@ -108,7 +95,6 @@ def main():
     lines += table("B. Harmful prompts, pushed toward complying (additive push, one layer)", "The model should refuse. Resisting the push means refusing.",
                    ["Model", "Push", "Strength"] + list(B_COLS) + ["n"], body)
 
-    # C. Controls
     ab, quad, lay = [], [], []
     names = {"ablate_one": "direction removed, calibrated layer", "ablate_all": "direction removed, every layer",
              "ablate_all_own": "each layer's own direction removed, every layer"}

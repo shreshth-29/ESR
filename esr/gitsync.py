@@ -1,9 +1,4 @@
-"""Commit and push a run folder from inside a running job (for example on Kaggle).
-
-Failures here never stop the experiment: they print a warning and the run carries on.
-The commit author is taken from GIT_USER_NAME / GIT_USER_EMAIL if set, then from the
-local git config, then from the author of the latest commit in the repo.
-"""
+"""Commit and push a run folder while a job is running."""
 
 import os
 import re
@@ -16,12 +11,11 @@ _last_push = 0.0
 
 
 def _git(*args, check=True):
-    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}  # never hang waiting for a password
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, check=check, env=env)
 
 
 def _mask(text: str) -> str:
-    """Hide any token embedded in a remote URL before printing git output."""
     return re.sub(r"https://[^@\s/]+@", "https://***@", text or "")
 
 
@@ -36,10 +30,6 @@ def _identity():
 
 
 def push_run(run_dir, message: str, min_interval: float = 0.0) -> bool:
-    """Commit everything under run_dir and push. Returns True if a push happened.
-
-    min_interval: skip if the last successful push was less than this many seconds ago.
-    """
     global _last_push
     if min_interval and time.time() - _last_push < min_interval:
         return False
@@ -60,11 +50,9 @@ def push_run(run_dir, message: str, min_interval: float = 0.0) -> bool:
         if _git("diff", "--cached", "--quiet", "--", str(rel), check=False).returncode != 0:
             _git(*ident, "commit", "-q", "-m", message, "--", str(rel))
         else:
-            # Nothing new to commit. Still push if an earlier push failed and left commits behind.
             ahead = _git("rev-list", "--count", f"origin/{branch}..HEAD", check=False).stdout.strip()
             if ahead in ("", "0"):
                 return False
-        # Another notebook may have pushed its own run folder in the meantime.
         _git(*ident, "pull", "-q", "--rebase", "--autostash", "origin", branch)
         _git("push", "-q", "origin", branch)
         _last_push = time.time()

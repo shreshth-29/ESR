@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
-# One-time setup on a rented GPU machine (Vast.ai, RunPod, any Linux box with Python and CUDA).
-# Run it from a terminal inside the repo, after exporting your three tokens:
-#
-#   export HF_TOKEN=hf_...  GH_TOKEN=ghp_...  ANTHROPIC_API_KEY=sk-ant-...
-#   bash scripts/vast/setup_vast.sh 70b        # or 8b for a cheap rehearsal
-#
-# It installs packages, sets up git so results can be pushed, checks GPUs and disk,
-# and downloads the model, the SAE and the feature labels, so the paid run starts immediately.
+# Set up a rented GPU machine for the Llama-70B session.
+
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 PROFILE="${1:-70b}"

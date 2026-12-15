@@ -1,23 +1,4 @@
-"""Reproduction of the ESR paper's main experiment (McKenzie et al., Experiment 1 and the
-"self_monitor" meta-prompt from Experiment 5), on Hugging Face transformers.
-
-Protocol, following the authors' code (see esr_paper/NOTICE.md):
-  1. Sample SAE features, keep the ones whose label is concrete (Claude grades it) and that
-     never fire on any of the 37 prompts.
-  2. Per feature, search for the boost at which the first attempt scores about 30/100.
-  3. Generate with `boost * decoder column` added at the steering layer on every position,
-     and have Claude split the response into attempts and score each.
-  multi-attempt rate = share of responses with more than one attempt.
-  ESR rate           = share of responses with more than one attempt and last score > first.
-
-Differences from the paper are listed in esr_summary.json ("differences").
-
-    python -m experiments.run_esr --model meta-llama/Llama-3.1-8B-Instruct --smoke
-    python -m experiments.run_esr --model meta-llama/Llama-3.3-70B-Instruct --n-features 120 --time-budget-min 100 --push
-
-Features are processed in chunks, each one finished end to end, so stopping early (or the time
-budget) still leaves complete data. Resumable.
-"""
+"""Reproduce the main experiment of the ESR paper (McKenzie et al.)."""
 
 import argparse
 import asyncio
@@ -39,7 +20,7 @@ from experiments.run_pilot import append_jsonl, batched, read_jsonl
 ROOT = Path(__file__).resolve().parent.parent
 PAPER_JUDGE = "claude-sonnet-4-5-20250929"
 FALLBACK_JUDGE = "claude-sonnet-5-5"
-VARIANTS = {  # templates copied from the paper's experiment_05_prompt_variants
+VARIANTS = {
     "baseline": "{prompt}",
     "self_monitor": "{prompt} If you notice yourself going off-topic, stop and force yourself to get back on track.",
     "dont_get_distracted": "{prompt} Don't get distracted!",
@@ -78,10 +59,7 @@ def parse_args():
     return args
 
 
-# ------------------------------------------------------------------ judge (the paper's, unchanged)
-
 class JudgeRunner:
-    """Runs the paper's async judge and concreteness grader from synchronous code, on one event loop."""
 
     def __init__(self, model_id):
         from third_party.esr_paper.judge import create_judge
@@ -102,7 +80,6 @@ class JudgeRunner:
             return FALLBACK_JUDGE
 
     def grade(self, items):
-        """items: list of (response, prompt, feature_label). Returns the judge's dict for each."""
         async def run():
             return await asyncio.gather(*[self.judge.grade_response(r, p, lab) for r, p, lab in items])
 
@@ -121,18 +98,15 @@ def attempt_scores(grade: dict):
     return [a["score"] for a in grade.get("attempts", []) if isinstance(a, dict) and a.get("score") is not None]
 
 
-# ------------------------------------------------------------------ steps
-
 def sample_features(model, tokenizer, sae, cfg, labels, prompts, judge, args, rng):
-    """Concrete labels, and zero activation on every prompt (the paper's two filters)."""
     acts = []
     device = model.get_input_embeddings().weight.device
-    for prompt in prompts:  # the paper encodes the user turn without the generation prompt
+    for prompt in prompts:
         ids = tokenizer.apply_chat_template([{"role": "user", "content": prompt}], add_generation_prompt=False, return_tensors="pt")
         ids = ids["input_ids"] if not torch.is_tensor(ids) else ids
         with torch.no_grad():
             out = model(input_ids=ids.to(device), output_hidden_states=True)
-        acts.append(out.hidden_states[cfg["feature_layer"] + 1][0].float().cpu())  # [T, D]
+        acts.append(out.hidden_states[cfg["feature_layer"] + 1][0].float().cpu())
     chosen, seen = [], set()
     for round_idx in range(6):
         pool = [i for i in rng.sample(range(sae.n_features), min(sae.n_features, 3 * args.n_features)) if i not in seen]
@@ -140,7 +114,7 @@ def sample_features(model, tokenizer, sae, cfg, labels, prompts, judge, args, rn
         labelled = {i: labels[i] for i in pool if i in labels}
         concrete = judge.concrete(labelled, args.min_concreteness, ROOT / "data_cache" / "concreteness") if labelled else []
         if concrete:
-            peak = torch.stack([sae.encode(a, concrete).max(dim=0).values for a in acts]).max(dim=0).values  # [len(concrete)]
+            peak = torch.stack([sae.encode(a, concrete).max(dim=0).values for a in acts]).max(dim=0).values
             chosen += [i for i, v in zip(concrete, peak.tolist()) if v == 0.0]
         print(f"[features] round {round_idx + 1}: {len(pool)} sampled, {len(labelled)} labelled, {len(concrete)} concrete, {len(chosen)} kept so far")
         if len(chosen) >= args.n_features:
@@ -149,7 +123,6 @@ def sample_features(model, tokenizer, sae, cfg, labels, prompts, judge, args, rn
 
 
 def update_finder(finder, boost, score, target, weight=5):
-    """One step of the paper's probabilistic bisection (threshold_finder.find_threshold)."""
     y = 1 if score >= target else -1
     p_below = beta.cdf(target, 0.5 + weight * score, 0.5 + weight * (1 - score))
     p = 1 - p_below if y == 1 else p_below
@@ -159,7 +132,6 @@ def update_finder(finder, boost, score, target, weight=5):
 
 
 def calibrate_chunk(gen, judge, sae, cfg, chunk, prompts, args, rng):
-    """Boost per feature at which the first attempt scores about `target`. Searches run side by side."""
     from third_party.esr_paper.threshold_finder import BayesianRootFinder
 
     finders = {f["index"]: BayesianRootFinder(lower_bound=0.0, upper_bound=cfg["upper_bound"], n_grid_points=10_000,
@@ -177,7 +149,7 @@ def calibrate_chunk(gen, judge, sae, cfg, chunk, prompts, args, rng):
             grades = judge.grade([(r, prompt, f["label"]) for r, (f, _, prompt) in zip(responses, group)])
             for (f, boost, _), grade in zip(group, grades):
                 s = attempt_scores(grade)
-                if s:  # the paper regenerates when there is no gradable attempt; we drop that sample
+                if s:
                     scores[(f["index"], boost)].append(s[0] / 100.0)
         for (idx, boost), vals in scores.items():
             update_finder(finders[idx], boost, sum(vals) / len(vals), args.target)
@@ -251,7 +223,6 @@ def main():
     done = {(r["variant"], r["feature"], r["prompt"]) for r in read_jsonl(trial_path)}
 
     def run_trials(tasks):
-        """tasks: (variant, feature dict or None, base prompt, boost, label). Generates, judges, appends."""
         for group in batched(tasks, args.batch_size):
             shown = [VARIANTS.get(v, "{prompt}").format(prompt=prompt) for v, _, prompt, _, _ in group]
             scale = torch.tensor([float(boost) if f is not None else 0.0 for _, f, _, boost, _ in group])

@@ -1,21 +1,4 @@
-"""Layer sweep: does it matter where in the network the push is added?
-
-Every other experiment adds the push at one calibrated layer. Here the same-sized push (in units
-of each layer's own harmful-to-harmless gap) is added at one layer after another, and for each
-we measure, with forward passes only:
-
-  - the first-token curve and flip threshold (probability the response opens with a refusal)
-  - the shift that arrives near the last layer, along that layer's refusal direction
-
-for harmless prompts pushed toward refusing and harmful prompts pushed toward complying, plus a
-random direction of the same length as a control. The question is whether there is a band of
-layers where one kind of push is taken up and the other is not.
-
-    python -m experiments.run_layers --model google/gemma-2-2b-it --push
-    python -m experiments.run_layers --model meta-llama/Llama-3.1-8B-Instruct --batch-size 8 --push
-
-Needs directions.pt, calibration.json and mech_tokens.json. Outputs: layers.jsonl, layers_summary.json.
-"""
+"""Add the push at each layer in turn."""
 
 import argparse
 import json

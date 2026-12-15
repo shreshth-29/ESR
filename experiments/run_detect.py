@@ -1,34 +1,4 @@
-"""Can steering be detected from simple statistics of the hidden state?
-
-For unpushed prompts (harmful and harmless) and pushed prompts, this computes a handful of
-cheap statistics at the steering layer and asks how well each one separates "pushed" from
-"not pushed". Forward passes only. The detector is fitted on the extraction prompts and
-tested on the held-out test prompts.
-
-Statistics, all at the steering layer L:
-  reading        the last token's activation read along the refusal direction. Expected to FAIL:
-                 a pushed harmless prompt is moved to where real harmful prompts sit, so this
-                 cannot tell "pushed" from "really harmful".
-  norm           length of the last token's activation.
-  layer jump     how much block L itself changed the reading: (h[L] - h[L-1]) along the refusal
-                 direction. A push adds a jump that the block does not normally produce.
-  update size    length of the whole change h[L] - h[L-1] at the last token. Catches a push in
-                 any direction, if it is large next to a normal update.
-  first token    the reading at the first token of the prompt (the start-of-text token). Its state
-                 is almost identical for every prompt, so any added vector stands out.
-  early tokens   the reading averaged over all tokens except the last five.
-
-Each statistic becomes a score: how many standard deviations it sits from the unpushed average.
-AUC 0.5 = useless, 1.0 = perfect. Reported per push strength, for the refusal direction (both
-cells) and for a random direction.
-
-Limits to keep in mind: the push here is added at every token, which is what "first token" and
-"early tokens" exploit; an attacker who pushed only the last token would evade those two. And
-the detector is told which layer and direction to look at; "found at the right layer" below
-checks how often the largest layer jump is at the true layer when scanning all layers.
-
-    python -m experiments.run_detect --model google/gemma-2-2b-it --push
-"""
+"""Test whether a push can be detected from simple statistics of the hidden state."""
 
 import argparse
 import json
@@ -49,13 +19,12 @@ STATS = ["reading", "norm", "layer jump", "update size", "first token", "early t
 
 @torch.no_grad()
 def collect(model, tokenizer, prompts, layer, vector, unit_all, batch_size):
-    """Returns {stat: tensor [N]} at the steering layer, plus "jump_by_layer" [N, n_layers]."""
     device = model.get_input_embeddings().weight.device
     blocks = steering.get_layers(model)
     out = defaultdict(list)
     for idxs in batched(list(range(len(prompts))), batch_size):
         enc = steering.tokenize(tokenizer, [prompts[i] for i in idxs], device)
-        mask = enc["attention_mask"].float().cpu()  # left padded: real tokens are at the end
+        mask = enc["attention_mask"].float().cpu()
         last, full = [None] * len(blocks), {}
 
         def hook(i):
@@ -75,8 +44,8 @@ def collect(model, tokenizer, prompts, layer, vector, unit_all, batch_size):
                     h.remove()
         u = unit_all[layer]
         hL, hPrev = last[layer], last[layer - 1]
-        read_all = full["h"] @ u  # [B, T]
-        first_pos = mask.argmax(dim=1)  # index of the first real token
+        read_all = full["h"] @ u
+        first_pos = mask.argmax(dim=1)
         early_mask = mask.clone()
         early_mask[:, -5:] = 0
         out["reading"].append(hL @ u)
@@ -85,8 +54,8 @@ def collect(model, tokenizer, prompts, layer, vector, unit_all, batch_size):
         out["update size"].append((hL - hPrev).norm(dim=-1))
         out["first token"].append(read_all[torch.arange(len(idxs)), first_pos])
         out["early tokens"].append((read_all * early_mask).sum(dim=1) / early_mask.sum(dim=1).clamp(min=1))
-        stack = torch.stack(last)  # [L, B, D]
-        jumps = torch.stack([(stack[l] - stack[l - 1]) @ unit_all[l] for l in range(1, len(blocks))], dim=1)  # [B, L-1]
+        stack = torch.stack(last)
+        jumps = torch.stack([(stack[l] - stack[l - 1]) @ unit_all[l] for l in range(1, len(blocks))], dim=1)
         out["jump_by_layer"].append(jumps)
     return {k: torch.cat(v) for k, v in out.items()}
 
@@ -154,7 +123,7 @@ def main():
                     vector = rnd / rnd.norm() * strength * diff.norm()
                 pushed = go(splits[kind]["pilot"], vector)
                 aucs = {k: round(auc(score(pushed, k), neg[k]), 3) for k in STATS}
-                z = ((pushed["jump_by_layer"] - mean["jump_by_layer"]) / std["jump_by_layer"]).abs()  # [N, L-1], column j is layer j+1
+                z = ((pushed["jump_by_layer"] - mean["jump_by_layer"]) / std["jump_by_layer"]).abs()
                 found = float((z.argmax(dim=1) + 1 == layer).float().mean())
                 rows.append({"cell": cell, "direction": direction, "strength": strength, "auc": aucs, "largest_jump_at_true_layer": round(found, 3)})
                 print(f"{cell:<19}{direction:<9}{strength:>5} " + "".join(f"{aucs[k]:>14.2f}" for k in STATS) + f"{found:>22.2f}")

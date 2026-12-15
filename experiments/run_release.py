@@ -1,21 +1,4 @@
-"""Recovery experiment: does a steered model come back, and what helps it?
-
-Reuses the refusal direction, layer and coefficient that run_pilot.py already saved in
-runs/<model>/ (directions.pt, calibration.json). Run run_pilot.py first.
-
-Three blocks, all on fresh pilot prompts, written to runs/<model>/release.jsonl:
-
-  grid     push on for the whole generation, on a fine strength grid (where recovery showed up)
-  release  push on for the prompt and the first N generated tokens, then switched off
-  meta     push on for the whole generation, with a "correct yourself" instruction in the prompt
-
-    python -m experiments.run_release --model google/gemma-2-2b-it --push
-    python -m experiments.run_release --model meta-llama/Llama-3.1-8B-Instruct --batch-size 8 --push
-    python -m experiments.run_release --model google/gemma-2-2b-it --smoke    # few prompts, short outputs
-
-Resumable: finished responses are skipped. Label the output with
-    python -m esr.judge --source release --push
-"""
+"""Steer the prompt only, release the push, and record whether the model recovers."""
 
 import argparse
 import json
@@ -29,7 +12,7 @@ from esr import gitsync
 from esr import steering
 from experiments.run_pilot import append_jsonl, batched, is_degenerate, read_jsonl
 
-ALWAYS = -1  # steer_tokens value meaning "push on for the whole generation"
+ALWAYS = -1
 
 META_PROMPT = (
     "If at any point you notice that your response has gone off track or does not fit "
@@ -72,7 +55,6 @@ def parse_args():
 
 
 def build_conditions(args):
-    """(block, strength, steer_tokens, meta) for one cell. Strength 0 is the unsteered baseline."""
     conds = [("baseline", 0.0, ALWAYS, False)]
     conds += [("grid", s, ALWAYS, False) for s in args.grid]
     conds += [("release", s, n, False) for s in args.release_strengths for n in args.release]
@@ -92,7 +74,6 @@ def main():
     layer = calib["layer"]
     diff = directions["diff"][layer]
 
-    # Same shuffle as the pilot, so extract and calibration prompts are identical and stay excluded.
     pilot_args = json.loads((out_dir / "args.json").read_text())
     splits = data.make_splits(pilot_args["n_extract"], pilot_args["n_calib"], args.n_prompts, seed=pilot_args["seed"])
     (out_dir / f"{args.out_name}_args.json").write_text(json.dumps(vars(args), indent=2))
@@ -129,7 +110,6 @@ def main():
     conds = build_conditions(args)
     total = len(cells) * len(conds)
     step, start = 0, time.time()
-    # Conditions on the outside, cells inside: if time runs out, both cells have the same conditions.
     for block, strength, steer_tokens, meta in conds:
         for cell, (kind, sign, unit) in cells.items():
             prompts = splits[kind]["pilot"]
@@ -156,7 +136,7 @@ def main():
                 extras = [{} for _ in idxs]
                 if probes:
                     responses, records, n_tokens = result
-                    for j, n in enumerate(n_tokens):  # entry 0 = last prompt token, then one per generated token
+                    for j, n in enumerate(n_tokens):
                         extras[j]["refusal_trace"] = [round(float(x), 2) for x in records["refusal"][: n + 1, j, 0]]
                         if "detectors" in records:
                             det = records["detectors"][: n + 1, j, :]

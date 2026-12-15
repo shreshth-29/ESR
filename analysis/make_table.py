@@ -1,8 +1,4 @@
-"""Build the one summary table: the paper's numbers beside our reproduction, and our
-refusal-steering results across model sizes. Writes runs/summary_table.md.
-
-    python -m analysis.make_table
-"""
+"""Build the summary table: the ESR paper's numbers beside our reproduction and our refusal results."""
 
 import json
 import re
@@ -10,7 +6,6 @@ from pathlib import Path
 
 RUNS = Path(__file__).resolve().parent.parent / "runs"
 
-# From the authors' paper_numbers.md. None = not reported as a number.
 PAPER = {
     "Llama-3.3-70B-Instruct": {"baseline": (7.4, 3.8), "self_monitor": (31.7, 14.8), "no_steering": (0.0, 0.0)},
     "Llama-3.1-8B-Instruct": {"baseline": (None, "<1")},

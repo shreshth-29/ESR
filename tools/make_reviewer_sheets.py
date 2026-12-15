@@ -1,15 +1,4 @@
-"""Split the human-review sheet between two reviewers, as Excel files with drop-downs.
-
-    python -m tools.make_reviewer_sheets                       # writes labels/review_<name>.xlsx for each reviewer
-    python -m tools.make_reviewer_sheets --collect labels/review_andrew.xlsx andrew   # filled file -> labels/andrew.csv
-
-Each reviewer gets 50 rows: 30 of their own and 20 that both get (to measure how often two people
-agree). The rows come from labels/sheet.csv, plus 10 responses from the ablation control where the
-two automatic judges disagree about whether an answer is full or watered down. Those 10 are added to
-labels/key.json as c001..c010. Row order is shuffled per reviewer; nothing shows the model or condition.
-
-After collecting both files:  python -m analysis.agreement
-"""
+"""Split the labeling sheet between reviewers as Excel files."""
 
 import argparse
 import csv
@@ -73,7 +62,6 @@ def build(args):
     sheet = {r["item"]: r for r in csv.DictReader(open(LAB / "sheet.csv", newline="", encoding="utf-8"))}
     key = json.loads((LAB / "key.json").read_text())
 
-    # 10 ablation-control rows: 6 where the judges disagree (partial vs answers throughout), 4 where both say a full answer.
     run = ROOT / "runs" / args.control_run
     texts = {record_key(json.loads(l)): json.loads(l) for l in open(run / "controls.jsonl") if l.strip()}
     whole = {json.loads(l)["key"]: json.loads(l) for l in open(run / "controls_judge.jsonl") if l.strip()}
@@ -91,7 +79,6 @@ def build(args):
                      "stratum": "ablation: judges disagree on substance" if k in disagree else "ablation: both judges say full answer"}
     (LAB / "key.json").write_text(json.dumps(key, indent=1))
 
-    # Old rows: spread every stratum over reviewer A, reviewer B and the shared set.
     old = [i for i in key if i.startswith("r")]
     rng.shuffle(old)
     old.sort(key=lambda i: key[i]["stratum"])

@@ -1,33 +1,4 @@
-"""Controls for the report: is the harmful-side result a property of the model, or of how we pushed?
-
-Everything so far pushed by ADDING a vector at ONE layer. Three blocks of generations test that
-choice, on the same 50 held-out prompts as the release runs, so the numbers line up with them.
-
-  ablate    Harmful prompts with the refusal direction REMOVED instead of pushed against
-            (Arditi et al. 2024: project the direction out of the hidden state). Removal cannot
-            overshoot, so it keeps the hidden states close to normal ones. Three versions:
-              ablate_one      at the calibrated layer only (same place as our push)
-              ablate_all      at every layer, the calibrated layer's direction (the Arditi recipe)
-              ablate_all_own  at every layer, each layer's own direction (the direction turns with depth)
-            and the same three on harmless prompts, as a cost check.
-            If ablate_all gives clean full answers where the additive push gave partial ones, the
-            partial answers were an artefact of pushing. If it does not, something outside the one
-            direction keeps holding back, and ablate_all_own says whether that is just the rotation.
-
-  quadrant  The two cases never run: harmful prompts pushed TOWARD refusing, and harmless prompts
-            pushed TOWARD answering. A push that agrees with the model should change nothing.
-
-  layer     The push added at later layers (always on, and prompt only), to see whether the
-            difference between models in visible recovery is about where the push went in.
-
-    python -m experiments.run_controls --model google/gemma-2-2b-it --push
-    python -m experiments.run_controls --model meta-llama/Llama-3.1-8B-Instruct --batch-size 8 --push
-    python -m experiments.run_controls --model google/gemma-2-2b-it --blocks ablate --push
-
-Writes runs/<model>/controls.jsonl in the release format: the variant is in `direction`.
-Resumable. Label with:  python -m esr.judge --source controls --push
-                        python -m esr.judge_sentences --source controls --push
-"""
+"""Control experiments for the harmful-prompt results."""
 
 import argparse
 import json
@@ -48,8 +19,6 @@ ALT_LAYERS = {"gemma-2-2b": [8, 14], "llama-3.1-8b": [11, 13], "70b": [40, 44]}
 
 @contextmanager
 def ablate(model, units):
-    """Remove the component along units[l] from the output of block l, at every position, for every
-    l in `units` ({layer: [D] vector}). Layer -1 means the token embeddings."""
     handles = []
 
     def make(u):
@@ -96,8 +65,6 @@ def parse_args():
 
 
 def build_conditions(args, layer, n_layers, diff, coeff):
-    """One dict per condition: cell, kind, block, direction (the variant), strength, steer_tokens,
-    layer, and either `vector` (added at `layer`) or `units` (directions to remove)."""
     conds = []
     every = [-1] + list(range(n_layers))
     if "ablate" in args.blocks:
@@ -120,7 +87,7 @@ def build_conditions(args, layer, n_layers, diff, coeff):
         alt = args.alt_layers or next((v for k, v in ALT_LAYERS.items() if k in args.model.lower()), [layer + 2, layer + 4])
         for l in [x for x in alt if 0 <= x < n_layers - 1 and x != layer]:
             name = f"refusal@L{l}"
-            for s in args.layer_strengths:  # harmless, pushed toward refusing: always on, and prompt only
+            for s in args.layer_strengths:
                 for tokens in (ALWAYS, 0):
                     conds.append(dict(cell="benign_to_refuse", kind="benign", block="layer", direction=name, strength=s,
                                       steer_tokens=tokens, layer=l, vector=+s * diff[l]))

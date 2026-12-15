@@ -1,43 +1,4 @@
-"""Which parts of the network turn a push into a full-sized signal?
-
-run_mech.py showed that a small push along the refusal direction arrives near the last layer as
-almost nothing, while a large one arrives as a full harmful-to-harmless gap. The vector we add
-cannot explain either on its own: the gap grows several-fold between the steering layer and the
-late layers and the refusal direction rotates, so the added vector by itself is worth only a
-few percent of a late-layer gap. Nearly everything that arrives is written by the components in
-between. This script finds which ones. Forward passes over the prompt only: no generation, no judge.
-
-A transformer block adds two things to the running activation: what its attention writes and
-what its MLP writes. So the shift that arrives at a late layer splits exactly into
-
-    shift at the late layer = the injected vector itself
-                            + the change in every attention write and MLP write in between
-
-each measured along the late layer's refusal direction, in units of that layer's gap between
-harmful and harmless prompts, and signed so that positive means "in the direction of the push".
-
-Part 1, attribution. For every attention and MLP write after the steering layer: how much does
-it change when the push is on? A positive number is a component that carries or amplifies the
-push (an amplifier). A negative number is one that writes against it.
-
-Part 2, freezing. Rerun the pushed pass with chosen components held at exactly what they wrote
-without the push, and see what arrives at the late layer and what the first token does:
-    window k        every component in the k layers after the steering layer
-    attn / mlp      only the attention writes, or only the MLP writes, in the widest window
-    top n           the n components that write most against a small push (chosen on the
-                    extraction prompts, not the test prompts)
-    random n        n random components from the same layers, as a control
-Freezing a window stops everything in it from reacting to the push, so the push passes through
-that window as the bare added vector. If the push then arrives as almost nothing, the frozen
-components were the ones building it up.
-
-    python -m experiments.run_attrib --model google/gemma-2-2b-it --push
-    python -m experiments.run_attrib --model meta-llama/Llama-3.1-8B-Instruct --batch-size 8 --push
-    python -m experiments.run_attrib --model google/gemma-2-2b-it --smoke
-
-Needs runs/<model>/directions.pt, calibration.json (run_pilot.py) and mech_tokens.json (run_mech.py).
-Outputs in runs/<model>/: attrib.jsonl (part 1), attrib_freeze.jsonl (part 2), attrib_summary.json.
-"""
+"""Find which parts of the network amplify a push."""
 
 import argparse
 import json
@@ -80,12 +41,6 @@ def parse_args():
 
 
 def write_modules(model):
-    """For every block, the two modules whose output is added to the running activation.
-
-    Llama-style blocks add the attention and MLP outputs directly. Gemma-2 blocks pass each
-    through a normalisation first, so there the normalisation's output is what gets added.
-    Returns {(layer, "attn" | "mlp"): module}.
-    """
     out = {}
     for i, block in enumerate(steering.get_layers(model)):
         gemma2 = hasattr(block, "pre_feedforward_layernorm")
@@ -100,13 +55,6 @@ def first(output):
 
 @torch.no_grad()
 def run(model, tokenizer, prompts, layer, vector, comps, late, frozen=None, keep_full=False):
-    """One pass over a batch of prompts.
-
-    comps: {(layer, kind): module} to read. frozen: {(layer, kind): tensor [B, T, D]} to hold fixed.
-    Returns writes {(layer, kind): [B, D]} at the last token (or the full [B, T, D] on the GPU when
-    keep_full is set), the activation after block `late` at the last token [B, D], and the
-    next-token probabilities [B, V].
-    """
     device = model.get_input_embeddings().weight.device
     enc = steering.tokenize(tokenizer, prompts, device)
     blocks = steering.get_layers(model)
@@ -115,7 +63,7 @@ def run(model, tokenizer, prompts, layer, vector, comps, late, frozen=None, keep
 
     def comp_hook(key):
         def hook(_module, _inputs, output):
-            if key in frozen:  # hold this component at what it wrote without the push
+            if key in frozen:
                 fixed = frozen[key].to(first(output).dtype)
                 writes[key] = fixed if keep_full else fixed[:, -1, :].float().cpu()
                 return (fixed,) + tuple(output[1:]) if isinstance(output, tuple) else fixed
@@ -162,11 +110,11 @@ def main():
     print(f"Loading {args.model} ...")
     model, tokenizer = steering.load_model(args.model, args.dtype)
     n_layers = len(steering.get_layers(model))
-    late = n_layers - 4  # the layer run_mech.py and plot_mech.py call "near the last layer"
+    late = n_layers - 4
     unit_late = diff_all[late] / diff_all[late].norm()
     gap_late = float(diff_all[late].norm())
     all_mods = write_modules(model)
-    comps = {k: m for k, m in all_mods.items() if layer < k[0] <= late}  # everything between the push and the reading
+    comps = {k: m for k, m in all_mods.items() if layer < k[0] <= late}
     keys = sorted(comps)
     if not keys:
         raise SystemExit(f"The steering layer ({layer}) is not before the reading layer ({late}): nothing to attribute.")
@@ -175,10 +123,9 @@ def main():
     cells = {"harmful_to_comply": ("harmful", -1.0, calib["coeff_comply"]),
              "benign_to_refuse": ("benign", +1.0, calib["coeff_refuse"])}
 
-    def shift_of(delta, sign):  # [.., D] -> shift along the late refusal direction, in gap units, in the push direction
+    def shift_of(delta, sign):
         return sign * (delta @ unit_late) / gap_late
 
-    # ---- Part 1: attribution -------------------------------------------------------------
     attrib_path = out_dir / "attrib.jsonl"
     done = {(r["cell"], r["split"], r["direction"], r["strength"]) for r in read_jsonl(attrib_path)}
     for cell, (kind, sign, coeff_unit) in cells.items():
@@ -213,17 +160,16 @@ def main():
 
     attrib = read_jsonl(attrib_path)
 
-    def ranked(cell):  # components that write most against a small push first, from the extraction prompts
+    def ranked(cell):
         rs = [r for r in attrib if r["cell"] == cell and r["split"] == "select" and r["direction"] == "against"
               and abs(r["strength"] - args.select_strength) < 1e-9 and r["kind"] != "injected"]
         return [(r["layer"], r["kind"]) for r in sorted(rs, key=lambda r: r["contrib_mean"])]
 
-    def amplifiers(cell):  # the components that build a full-strength push up the most, from the extraction prompts
+    def amplifiers(cell):
         rs = [r for r in attrib if r["cell"] == cell and r["split"] == "select" and r["direction"] == "against"
               and abs(r["strength"] - 1.0) < 1e-9 and r["kind"] != "injected"]
         return [(r["layer"], r["kind"]) for r in sorted(rs, key=lambda r: -r["contrib_mean"])]
 
-    # ---- Part 2: freezing ----------------------------------------------------------------
     freeze_path = out_dir / "attrib_freeze.jsonl"
     done = {(r["cell"], r["condition"], r["strength"]) for r in read_jsonl(freeze_path)}
     rng = random.Random(args.seed)
@@ -248,7 +194,6 @@ def main():
         need = sorted({c for name, _ in todo for c in conditions[name]})
         for b, idxs in enumerate(batched(list(range(len(prompts))), args.batch_size), 1):
             batch = [prompts[i] for i in idxs]
-            # What every component we may freeze writes without the push, at every position, kept on the GPU.
             base_w, h0, _ = run(model, tokenizer, batch, layer, None, {k: comps[k] for k in need}, late, keep_full=True)
             for name, strength in todo:
                 vector = sign * strength * coeff_unit * diff
@@ -265,7 +210,6 @@ def main():
              "shift": [round(x, 4) for x in v["shift"]], "p_refuse": [round(x, 4) for x in v["p_refuse"]]}
             for (name, strength), v in results.items()])
 
-    # ---- Summary ---------------------------------------------------------------------------
     freeze = read_jsonl(freeze_path)
     summary = {"model": args.model, "steering_layer": layer, "late_layer": late, "select_strength": args.select_strength, "cells": {}}
     for cell in cells:

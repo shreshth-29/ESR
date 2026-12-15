@@ -1,13 +1,4 @@
-"""Grade again the reproduction trials the judge failed on (it refused some responses about
-chemical synthesis and weapons), then recompute the summary.
-
-Tries the original judge model once more, then a second model for the ones that still fail.
-Trials that stay ungraded keep counting as "not multi-attempt", as before. Needs no GPU.
-
-    export ANTHROPIC_API_KEY=...
-    python -m experiments.regrade_esr --push
-    python -m experiments.regrade_esr --runs runs/Llama-3.3-70B-Instruct --models claude-sonnet-5-5
-"""
+"""Grade again the reproduction trials that the judge could not grade."""
 
 import argparse
 import json

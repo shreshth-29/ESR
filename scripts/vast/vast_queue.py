@@ -1,18 +1,4 @@
-"""Run the whole 70B session as one queue, in one process, so the weights load once.
-
-Order (most important first; every stage resumes and pushes, so a cut-off loses only the tail):
-  1. smoke          a 3-feature run of the reproduction into runs_smoke/, to catch setup problems early
-  2. reproduction   run_esr.py: the paper's experiment, with and without the meta-prompt, plus a no-steering control
-  3. our variant    run_pilot.py (direction + calibration only), then a trimmed run_release.py with probes
-  4. replay         run_replay.py
-  5. judge + table  judge.py on the refusal runs, make_table.py, final push
-
-    python -m scripts.vast.vast_queue --profile 70b                 # the paid session
-    python -m scripts.vast.vast_queue --profile 8b                  # free rehearsal of the same path (Kaggle, two T4s)
-    python -m scripts.vast.vast_queue --profile 70b --only table    # rebuild the table
-
-Stage time limits are in minutes and can be changed with the flags below.
-"""
+"""Run the Llama-70B session as one queue so the weights load once."""
 
 import argparse
 import importlib
@@ -35,7 +21,6 @@ MODULES = {"run_esr": "experiments.run_esr", "run_pilot": "experiments.run_pilot
 
 
 def stage(name, module, argv, deadline, always=False):
-    """Run module.main() with argv. A failure is reported and the queue moves on."""
     if not always and time.time() > deadline:
         print(f"\n===== SKIP {name}: session time limit reached =====", flush=True)
         return False

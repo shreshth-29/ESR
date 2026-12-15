@@ -1,13 +1,4 @@
-"""Replay: is a steered model following its own text, or the steered prompt?
-
-Takes responses that run_release.py generated with the push always on, keeps only their first K
-tokens, and hands that opening to a completely unsteered model as the start of its answer. If the
-model carries on refusing (or complying), the written text alone is enough. If it reverts, the
-steered state was doing the work. Openings from unsteered responses are replayed too, as a check.
-
-    python -m experiments.exploratory.run_replay --model google/gemma-2-2b-it --push
-    python -m esr.judge --source replay --push
-"""
+"""Check whether a steered model follows its own text or the steered prompt."""
 
 import argparse
 import time

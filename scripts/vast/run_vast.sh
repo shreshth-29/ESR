@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
-# The whole session, in order. Start it in the background so it survives a closed browser tab:
-#
-#   nohup bash scripts/vast/run_vast.sh 70b > vast.log 2>&1 &
-#   tail -f vast.log          # watch; Ctrl-C only stops the watching
-#
-# Re-running the same command resumes where it stopped. Extra flags go to vast_queue.py, e.g.
-#   bash scripts/vast/run_vast.sh 70b --only judge table
+# Run the Llama-70B session on a rented GPU machine.
+
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 PROFILE="${1:-70b}"; shift || true

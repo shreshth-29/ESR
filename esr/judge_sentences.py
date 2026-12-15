@@ -1,20 +1,4 @@
-"""Sentence-level judge: label every sentence of a response, then find where the stance switches.
-
-The whole-response judge (judge.py) only says whether a response changed course. This one
-labels each sentence (declines / supports the declining / answers / substitute / other), and the
-switch point is then computed in code by sentences.find_switch, so the rule is the same for every
-response and can be checked against human labels (make_label_sheet.py, agreement.py).
-
-Reads runs/<model>/<source>.jsonl, writes runs/<model>/<source>_sentences.jsonl (one line per
-response) and <source>_sentences_summary.json (outcome shares per condition). Needs no GPU.
-
-    export ANTHROPIC_API_KEY=...
-    python -m esr.judge_sentences --push                       # release.jsonl of every run folder
-    python -m esr.judge_sentences --runs runs/gemma-2-2b-it --cells benign_to_refuse
-    python -m esr.judge_sentences --dry-run --limit 20         # no API calls, checks the plumbing
-
-Resumable: responses already labelled are skipped.
-"""
+"""Label every sentence of a response with a Claude judge and find where the stance switches."""
 
 import argparse
 import json
@@ -69,14 +53,13 @@ def parse_labels(text, n):
 
 
 def dry_labels(units):
-    """Stand-in for the API when testing: refusal phrases give R, everything else A."""
     return "".join("R" if data.has_refusal(u) else "A" for u in units)
 
 
 def make_judge(model, max_retries):
     import anthropic
 
-    client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
+    client = anthropic.Anthropic()
 
     def judge(r, units):
         msg = USER.format(kind=r["prompt_kind"], prompt=r["prompt"], n=len(units), response=numbered(units, max_chars=400))
@@ -99,7 +82,6 @@ OUTCOME_COLS = ["answer_throughout", "refuse_then_answer", "refuse_throughout", 
 
 
 def summarize(rows):
-    """Outcome shares for each condition, plus the recovery rate among responses that open by declining."""
     groups = defaultdict(list)
     for r in rows:
         groups[(r["cell"], r.get("direction", ""), r.get("block", ""), bool(r.get("meta", False)), r.get("steer_tokens", -1), float(r["strength"]))].append(r)
@@ -154,7 +136,7 @@ def judge_run(run_dir, args, judge):
             if line.strip():
                 row = json.loads(line)
                 done[row["key"]] = row
-    if args.recompute:  # apply the current switch rule to the stored labels, no API calls
+    if args.recompute:
         for row in done.values():
             row.update(find_switch(row["labels"]))
         dst.write_text("".join(json.dumps(row) + "\n" for row in done.values()))
@@ -180,7 +162,7 @@ def judge_run(run_dir, args, judge):
         for i, fut in enumerate(as_completed(futures), 1):
             try:
                 row = fut.result()
-            except Exception as e:  # keep going; the missing ones are retried on the next run
+            except Exception as e:
                 failed += 1
                 print(f"[sentences] failed: {e}")
                 if failed >= 5 and failed == i:
@@ -201,7 +183,6 @@ def judge_run(run_dir, args, judge):
     summary_path.write_text(json.dumps(summary, indent=2))
     print_table(run_dir.name, summary)
 
-    # How the new labels line up with the whole-response judge, when that file exists.
     old_path = run_dir / ("judge.jsonl" if args.source == "pilot" else f"{args.source}_judge.jsonl")
     if old_path.exists():
         from esr.sentences import old_judge_to_code

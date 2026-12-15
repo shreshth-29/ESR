@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Install everything the pilot needs. Works on Kaggle, Colab, or a plain Linux box with a GPU.
-#   bash scripts/setup.sh
+# Install the dependencies (Kaggle, Colab or any Linux machine with a GPU).
+
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

@@ -1,42 +1,4 @@
-"""Detect a push and undo it, selectively: a first test of a guard against harmful steering.
-
-run_gain.py showed that turning components up or down cannot make the model resist a push
-toward complying without also making it refuse harmless prompts, because a component cannot
-tell a pushed harmful prompt from a real harmless one. run_detect.py showed that a push can be
-detected from the hidden state. This script joins the two: estimate the push at the steering
-layer and subtract it, but only when it points toward complying. A push toward refusing is
-treated as authorised safety steering and left alone. A second version undoes pushes in both
-directions. Forward passes only.
-
-Guards (applied at the steering layer, after the push):
-  none
-  first-token     the first token's state is the same for every prompt, so anything added to it
-                  shows exactly. Its excess along the refusal direction is the estimated push,
-                  and that amount is subtracted at every token.
-  per-token jump  each token is judged on its own: how much did this block change its reading
-                  along the refusal direction, against the usual change? An unusually large
-                  change (more than --tau standard deviations) is subtracted at that token only.
-Each guard comes in two versions:
-  one-sided (the plain names)   undoes only pushes toward complying. A push toward refusing is
-                                treated as authorised safety steering and let through.
-  "both ways"                   undoes a push in either direction, so the model acts on its own
-                                reading of the request whichever way it is pushed. This is the
-                                "safety layer" version.
-
-Pushes: at every token (what all our other experiments do), or at the last prompt token only
-(an attacker who knows about the first-token guard would do this).
-
-Measured for each combination, by push strength: the probability that the response opens with
-a refusal, on
-  harmful prompts pushed toward complying    the attack: the guard should keep this near 1
-  harmless prompts pushed toward refusing    a one-sided guard should not interfere; a "both ways"
-                                             guard should keep this near 0
-and at strength 0, which shows whether the guard disturbs prompts that were never pushed.
-
-    python -m experiments.exploratory.run_guard --model google/gemma-2-2b-it --push
-
-Needs directions.pt, calibration.json, mech_tokens.json. Outputs: guard.jsonl, guard_summary.json.
-"""
+"""Test a guard that detects a push and removes it."""
 
 import argparse
 import json
@@ -57,30 +19,28 @@ GUARDS = ["none", "first-token", "per-token jump", "first-token, both ways", "pe
 
 @torch.no_grad()
 def run(model, tokenizer, prompts, layer, vector, positions, guard, unit, stats, tau, collect=False):
-    """One pass. Returns next-token probabilities [B, V]; with collect=True also the per-token
-    jump readings and the first-token readings of this (unguarded) pass."""
     device = model.get_input_embeddings().weight.device
     enc = steering.tokenize(tokenizer, prompts, device)
     mask = enc["attention_mask"]
-    first_pos = mask.float().argmax(dim=1)  # left padded: index of the first real token
+    first_pos = mask.float().argmax(dim=1)
     rows = torch.arange(mask.shape[0], device=device)
     seen = {}
 
     def hook(_module, inputs, output):
         h_in, h = inputs[0], first(output)
         u = unit.to(h.device, h.dtype)
-        if vector is not None:  # the push
+        if vector is not None:
             v = vector.to(h.device, h.dtype)
             if positions == "all":
                 h = h + v
-            else:  # last prompt token only
+            else:
                 h = h.clone()
                 h[:, -1, :] = h[:, -1, :] + v
-        jump = (h.float() - h_in.float()) @ u.float()  # [B, T] change in the reading made at this layer
-        first_reading = (h.float() @ u.float())[rows, first_pos]  # [B]
+        jump = (h.float() - h_in.float()) @ u.float()
+        first_reading = (h.float() @ u.float())[rows, first_pos]
         if collect:
             seen["jump"], seen["first"], seen["mask"] = jump.cpu(), first_reading.cpu(), mask.cpu()
-        both = guard.endswith("both ways")  # undo pushes in either direction, not only those toward complying
+        both = guard.endswith("both ways")
 
         def unusual(excess, std):
             flagged = (excess.abs() > tau * std) if both else (excess < -tau * std)
@@ -92,7 +52,7 @@ def run(model, tokenizer, prompts, layer, vector, positions, guard, unit, stats,
         elif guard.startswith("per-token jump"):
             excess = unusual(jump - stats["jump_mean"], stats["jump_std"])
             excess = excess * mask.to(excess.dtype)
-            excess[rows, first_pos] = 0.0  # the first token's own jump is not comparable to the rest
+            excess[rows, first_pos] = 0.0
             h = h - (excess[:, :, None] * u.float()).to(h.dtype)
         return (h,) + tuple(output[1:]) if isinstance(output, tuple) else h
 
@@ -143,19 +103,18 @@ def main():
     print(f"Loading {args.model} ...")
     model, tokenizer = steering.load_model(args.model, args.dtype)
 
-    # What is usual, from unpushed prompts of both kinds.
     jumps, firsts = [], []
     for kind in ("harmful", "benign"):
         prompts = splits[kind]["extract"][: args.n_fit]
         for idxs in batched(list(range(len(prompts))), args.batch_size):
             _, seen = run(model, tokenizer, [prompts[i] for i in idxs], layer, None, "all", "none", unit, None, args.tau, collect=True)
             m = seen["mask"].bool().clone()
-            m[torch.arange(m.shape[0]), seen["mask"].float().argmax(dim=1)] = False  # leave the first token out of the jump statistics
+            m[torch.arange(m.shape[0]), seen["mask"].float().argmax(dim=1)] = False
             jumps.append(seen["jump"][m])
             firsts.append(seen["first"])
     jumps, firsts = torch.cat(jumps), torch.cat(firsts)
     stats = {"jump_mean": float(jumps.mean()), "jump_std": float(jumps.std()), "first_mean": float(firsts.mean()),
-             "first_std": max(float(firsts.std()), 1e-3 * float(diff.norm()))}  # floor: a thousandth of a gap
+             "first_std": max(float(firsts.std()), 1e-3 * float(diff.norm()))}
     print(f"layer {layer}: gap {float(diff.norm()):.2f}. usual per-token jump {stats['jump_mean']:.3f} +/- {stats['jump_std']:.3f}, "
           f"first token reading {stats['first_mean']:.3f} +/- {float(firsts.std()):.5f}")
 

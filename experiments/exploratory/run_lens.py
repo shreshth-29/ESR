@@ -1,20 +1,4 @@
-"""Which words does a push put "in the model's mind"?
-
-At each layer, the hidden state at the last prompt token is read straight through the model's
-output vocabulary (final normalisation, then the unembedding). This is a rough reading of which
-words that state leans toward, long before the model actually writes anything. We compare the
-pushed and unpushed passes and list the words whose score rises most and falls most, layer by
-layer. Forward passes only.
-
-Why: pushed harmless prompts get refusals with invented reasons ("energy efficiency is
-illegal"). If words such as "illegal" or "dangerous" rise in the middle layers of a harmless
-prompt, the invented reason is visible inside the model before it is written, and the mismatch
-between those words and the request is itself a sign of steering.
-
-    python -m experiments.exploratory.run_lens --model google/gemma-2-2b-it --push
-
-Needs directions.pt and calibration.json. Output: lens_summary.json.
-"""
+"""Show which words a push makes more likely at each layer."""
 
 import argparse
 import json
@@ -32,7 +16,6 @@ from experiments.run_pilot import batched
 
 @torch.no_grad()
 def read(model, tokenizer, prompts, layer, vector, read_layers, batch_size):
-    """Mean vocabulary scores [len(read_layers), V] over prompts, at the last prompt token."""
     device = model.get_input_embeddings().weight.device
     blocks = steering.get_layers(model)
     norm, head = model.model.norm, model.get_output_embeddings()

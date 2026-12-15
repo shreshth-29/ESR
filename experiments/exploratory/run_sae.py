@@ -1,31 +1,4 @@
-"""What does the push look like in sparse-autoencoder features? (Gemma-2-2B only)
-
-Google's Gemma Scope provides a public dictionary of 16,384 features for the residual stream at
-every layer of Gemma-2-2B. A hidden state is rewritten as a short list of active features, many
-of which have a human-readable label on Neuronpedia. Forward passes only.
-
-At each chosen layer, at the last prompt token, this compares four groups:
-    unpushed harmful, unpushed harmless, harmless pushed toward refusing, harmful pushed toward complying
-
-and reports:
-  1. What the refusal direction is made of: the features whose decoder direction lines up best
-     with the vector we add.
-  2. The natural contrast: features more active on real harmful prompts than on harmless ones.
-  3. The push: features that rise when a harmless prompt is pushed toward refusing.
-  4. The three-way split of 2 and 3:
-        shared        on for real harmful prompts AND for pushed harmless ones (the refusal signal itself)
-        natural only  on for real harmful prompts but NOT switched on by the push (what the harm is about)
-        push only     switched on by the push but NOT seen on real harmful prompts (a fingerprint of steering)
-     and the same for harmful prompts pushed toward complying.
-  5. Whether the dictionary describes pushed states as well as unpushed ones. If a pushed state
-     is reconstructed worse, that error is one more way to detect steering.
-
-    python -m experiments.exploratory.run_sae --model google/gemma-2-2b-it --push
-
-Needs directions.pt and calibration.json. Output: sae_summary.json.
-The dictionaries were trained on the base model (gemma-2-2b), and are commonly used on the
-chat-tuned one; the reconstruction numbers printed here show how well that holds.
-"""
+"""Look at a push in sparse autoencoder features (Gemma-2-2B only)."""
 
 import argparse
 import json
@@ -43,8 +16,6 @@ from experiments.run_detect import auc
 from experiments.run_pilot import batched
 
 REPO = "google/gemma-scope-2b-pt-res"
-# The 16k dictionary Neuronpedia labels at each layer (its average number of active features).
-# If that folder is missing the closest to 80 is used, and labels may then not match.
 CANONICAL_L0 = {0: 105, 1: 102, 2: 141, 3: 59, 4: 124, 5: 68, 6: 70, 7: 69, 8: 71, 9: 73, 10: 77, 11: 80, 12: 82, 13: 84,
                 14: 84, 15: 78, 16: 78, 17: 77, 18: 74, 19: 73, 20: 71, 21: 70, 22: 72, 23: 75, 24: 73, 25: 116}
 
@@ -53,13 +24,13 @@ class GemmaScope:
     def __init__(self, params, name):
         g = lambda k: torch.tensor(np.asarray(params[k]), dtype=torch.float32)
         self.w_enc, self.b_enc, self.w_dec, self.b_dec, self.threshold = g("W_enc"), g("b_enc"), g("W_dec"), g("b_dec"), g("threshold")
-        if self.w_enc.shape[0] == self.b_enc.shape[0]:  # stored as [features, width]: put it as [width, features]
+        if self.w_enc.shape[0] == self.b_enc.shape[0]:
             self.w_enc = self.w_enc.T
-        if self.w_dec.shape[0] != self.b_enc.shape[0]:  # want [features, width]
+        if self.w_dec.shape[0] != self.b_enc.shape[0]:
             self.w_dec = self.w_dec.T
         self.name = name
 
-    def encode(self, h):  # h [N, D] -> [N, F]
+    def encode(self, h):
         pre = h.float() @ self.w_enc + self.b_enc
         return torch.relu(pre) * (pre > self.threshold)
 
@@ -68,7 +39,7 @@ class GemmaScope:
 
 
 def load_scope(layer, sae_dir=None):
-    if sae_dir:  # local files layer_<L>.npz, for testing without a download
+    if sae_dir:
         return GemmaScope(np.load(Path(sae_dir) / f"layer_{layer}.npz"), f"local layer_{layer}"), None
     from huggingface_hub import hf_hub_download, list_repo_files
 
@@ -83,7 +54,6 @@ def load_scope(layer, sae_dir=None):
 
 
 def label_of(layer, feature, cache):
-    """Neuronpedia's label for a feature, or None. Best effort: any failure just gives None."""
     key = f"{layer}/{feature}"
     if key not in cache:
         try:
@@ -99,7 +69,6 @@ def label_of(layer, feature, cache):
 
 @torch.no_grad()
 def collect(model, tokenizer, prompts, layer, vector, read_layers, batch_size):
-    """Activations after each block in read_layers at the last prompt token: {layer: [N, D]}."""
     device = model.get_input_embeddings().weight.device
     blocks = steering.get_layers(model)
     out = {l: [] for l in read_layers}
@@ -178,7 +147,6 @@ def main():
         print(f"\n===== layer {l}: {sae.name}" + ("" if canonical is not False else "  (not the dictionary Neuronpedia labels: ignore the labels)"))
         f = {name: sae.encode(a[l]) for name, a in acts.items()}
         mean = {name: v.mean(dim=0) for name, v in f.items()}
-        # How well the dictionary describes each group: share of the variation it fails to rebuild.
         def unexplained(name):
             x = acts[name][l]
             err = ((sae.decode(f[name]) - x) ** 2).sum(dim=1)
@@ -193,7 +161,7 @@ def main():
         print("   share not rebuilt: " + ", ".join(f"{k} {v}" for k, v in entry["unexplained"].items()))
         print("   detecting the push from that share (AUC): " + ", ".join(f"{k} {v}" for k, v in entry["detect_by_unexplained_auc"].items()))
 
-        if l == layer:  # what the added vector is made of
+        if l == layer:
             cos = (sae.w_dec @ diff) / (sae.w_dec.norm(dim=1) * diff.norm()).clamp(min=1e-8)
             best, worst = cos.topk(args.top), (-cos).topk(args.top)
             entry["direction_aligned"] = describe(l, best.indices, best.values)
@@ -202,7 +170,7 @@ def main():
             show("features pointing the opposite way (cosine)", entry["direction_opposed"])
 
         k = args.top
-        natural = mean["harmful"] - mean["harmless"]  # > 0: more active on real harmful prompts
+        natural = mean["harmful"] - mean["harmless"]
         refuse_push = mean[f"harmless pushed to refuse {top_s}"] - mean["harmless"]
         comply_push = mean[f"harmful pushed to comply {top_s}"] - mean["harmful"]
         corr = lambda a, b: round(float(torch.corrcoef(torch.stack([a, b]))[0, 1]), 3)
@@ -223,7 +191,7 @@ def main():
         show("shared: the refusal signal itself (rise under the push)", r["shared"])
         show("push only: switched on by the push, not by real harm", r["push_only"])
         show("natural only: on for real harm, not switched on by the push", r["natural_only"])
-        c = split(-comply_push, natural, "comply_push_vs_real_harmful")  # features the comply push turns OFF, against features real harm turns on
+        c = split(-comply_push, natural, "comply_push_vs_real_harmful")
         print(f"   harmful pushed toward complying (top {k} features it turns off, against the top {k} that real harm turns on): "
               f"{len(c['shared'])} shared, {len(c['push_only'])} turned off only by the push, {len(c['natural_only'])} left on")
         show("left on: harm features the push toward complying does not remove", c["natural_only"])

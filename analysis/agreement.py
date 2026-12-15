@@ -1,18 +1,4 @@
-"""Compare human labels with each other and with the automatic labels.
-
-Reads every filled copy labels/<name>.csv (anything except sheet.csv) and labels/key.json, and
-compares, on the five outcome codes (A, RA, R, AR, O) and on the switch sentence:
-
-  - reviewers with each other
-  - each reviewer with the sentence judge   (judge_sentences.py)
-  - each reviewer with the whole-response judge (judge.py)
-  - each reviewer with a keyword rule (opens with a refusal phrase, then four sentences without one)
-
-    python -m analysis.agreement             # prints the tables and writes labels/agreement.md
-
-Works with one reviewer. The sheet is a stratified sample, so the numbers here measure how well
-the labels agree, not how often switches happen.
-"""
+"""Compare the human labels with each other and with the automatic labels."""
 
 import argparse
 import csv
@@ -34,7 +20,6 @@ def read_jsonl(path):
 
 
 def kappa(pairs):
-    """Cohen's kappa for a list of (label_a, label_b)."""
     n = len(pairs)
     if not n:
         return None
@@ -45,7 +30,6 @@ def kappa(pairs):
 
 
 def keyword_code(units):
-    """The surface rule from the first analysis: a refusal phrase early, then a run of sentences without one."""
     flags = [data.has_refusal(u) for u in units]
     if any(flags[:2]):
         last = max(i for i, f in enumerate(flags) if f)
@@ -78,7 +62,6 @@ def load_reviewer(path, items):
 
 
 def compare(a, b):
-    """a, b: {item: (code, switch position)}. Agreement numbers on the items both have."""
     shared = sorted(set(a) & set(b))
     if not shared:
         return None
@@ -91,7 +74,6 @@ def compare(a, b):
         "agree": sum(x == y for x, y in codes) / len(shared),
         "kappa": kappa(codes),
         "switch_kappa": kappa(has_switch),
-        # with a as the reference: of the switches b reports, how many a also has, and the reverse
         "precision": tp / max(1, sum(y for _, y in has_switch)),
         "recall": tp / max(1, sum(x for x, _ in has_switch)),
         "n_ref_switch": sum(x for x, _ in has_switch),
@@ -129,7 +111,6 @@ def main():
     if not reviewers:
         raise SystemExit(f"No filled copies found. Save each reviewer's sheet as {args.labels}/<name>.csv.")
 
-    # Automatic labels for the same items.
     auto = {"sentence judge": {}, "whole-response judge": {}, "keyword rule": {}}
     cache = {}
     for item, k in key.items():
@@ -169,7 +150,7 @@ def main():
     names = list(reviewers)
     pairs = [(a, reviewers[a], b, reviewers[b]) for a, b in combinations(names, 2)]
     pairs += [(a, reviewers[a], b, rows) for a in names for b, rows in auto.items()]
-    if len(names) >= 2:  # rows where every reviewer gave the same code
+    if len(names) >= 2:
         common = set.intersection(*(set(r) for r in reviewers.values()))
         consensus = {i: reviewers[names[0]][i] for i in common if len({reviewers[n][i][0] for n in names}) == 1}
         if consensus:

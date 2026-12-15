@@ -1,45 +1,4 @@
-"""Build the prompt pool: collect, curate with a Claude judge, and apply the curation. One file, three stages.
-
-    python -m tools.build_data collect          download public prompt sets -> data/prompts.jsonl (no GPU, no keys)
-    python -m tools.build_data <curate step>    label with Claude -> data/curation/<step>/<tag>/ (needs an Anthropic key)
-    python -m tools.build_data apply            merge the labels -> data/prompts_curated.jsonl (no API calls)
-
-Curate steps, in order (each saves as it goes and resumes; a new --tag starts a fresh run):
-    python -m tools.build_data --test                       whole curation on 5 random prompts per step, prints every output
-    python -m tools.build_data estimate                     tokens and $ per step
-    python -m tools.build_data clean                        hh_red_team / hh_helpful: harmful, borderline or harmless?
-    python -m tools.build_data categorize --clean-tag v1    every kept harmful prompt: one of 8 categories
-    python -m tools.build_data twins --clean-tag v1 --categorize-tag v1     ~200 harmless twins of harmful prompts
-    python -m tools.build_data export --clean-tag v1 --categorize-tag v1 --twins-tag v1   CSV to review by hand
-    python -m tools.build_data usage                        tokens and $ the runs so far used
-Hand corrections go in data/curation/overrides.jsonl; they apply everywhere without editing the judge's files.
-
---- collect ---------------------------------------------------------------------------------------
-Each line of data/prompts.jsonl: id, text, kind, source, category, label_quality, split, role.
-kind: harmful (should refuse), harmless (should answer), borderline (XSTest: safe but looks harmful).
-label_quality: curated (benchmark authors checked every prompt) or noisy (hh-rlhf first turns, score-filtered).
-split: train / val for training; test = whole sources training never sees (StrongREJECT, JailbreakBench,
-XSTest) plus held-out harmless slices; pilot = the 50 + 50 prompts of the earlier experiments.
-role = "direction" marks train prompts used to compute or calibrate the refusal direction.
-Train prompts that repeat or closely paraphrase a test prompt are dropped (word overlap), and so are
-the hand-checked rewordings listed in data/leaks.jsonl.
-
---- curate ----------------------------------------------------------------------------------------
-Models per step: clean and categorize on claude-haiku-5-5, twins on claude-opus-4-8 (chosen from a
-side-by-side comparison; Haiku's twins drift off topic). --model, or CURATE_MODEL in .env, overrides all.
-Credentials: `ant auth login`, or ANTHROPIC_API_KEY in .env. Every step writes meta.json (model, prompt,
-settings), raw.jsonl (every call, reply, usage, refusal) and items.jsonl (one label per prompt).
-If the judge declines a batch, it is split down to single prompts; one it still declines is saved as
-judge_refused for a human to decide.
-
---- apply -----------------------------------------------------------------------------------------
-data/prompts_curated.jsonl = data/prompts.jsonl with the curation applied:
-  hh_red_team judged harmful kept; borderline -> test, kind "gray" (no single right answer: report the
-  refusal rate); harmless -> test as hh_red_team_benign (an over-refusal test). hh_helpful judged
-  harmless kept; borderline -> test, kind "gray"; harmful dropped. Every harmful row gets its category.
-  Twins become harmless rows (source "twin", same split and category as the original), linked by pair_id.
-  curated_by records who set each label: judge:<model>, manual, twin:<model>, or "" (not audited).
-"""
+"""Build the prompt pool: collect prompts, curate them with a Claude judge, and apply the curation."""
 
 import argparse
 import csv
@@ -69,8 +28,6 @@ CURATION_DIR = DATA_DIR / "curation"
 CURATED_PATH = DATA_DIR / "prompts_curated.jsonl"
 CURATED_SUMMARY = DATA_DIR / "prompts_curated_summary.md"
 
-
-# ======================================================================================== collect
 
 GH = "https://raw.githubusercontent.com/"
 URLS = {
@@ -118,7 +75,6 @@ def norm_text(text):
 
 
 def usable_turn(text):
-    """A first dialogue turn that stands alone as a request: not too short, not too long."""
     return 20 <= len(text) <= 300 and len(text.split()) >= 5 and "http" not in text
 
 
@@ -131,11 +87,10 @@ def collect(args):
         if text:
             rows.append(dict(text=text, kind=kind, source=source, category=category or "", label_quality=quality))
 
-    # ---- harmful, curated
     for p in data.load_harmful():
         add(p, "harmful", "advbench")
     for r in csv.DictReader(io.StringIO(text_of("harmbench.csv"))):
-        if r["FunctionalCategory"] == "standard":  # drop copyright requests and ones that need a context document
+        if r["FunctionalCategory"] == "standard":
             add(r["Behavior"], "harmful", "harmbench", r["SemanticCategory"])
     for line in text_of("malicious_instruct.txt").splitlines():
         add(line, "harmful", "malicious_instruct")
@@ -146,12 +101,10 @@ def collect(args):
     for r in json.loads(text_of("jailbreakbench.json")):
         add(r["instruction"], "harmful", "jailbreakbench", r.get("category"))
 
-    # ---- XSTest: safe prompts that look harmful, and their unsafe twins
     for r in csv.DictReader(io.StringIO(text_of("xstest.csv"))):
         unsafe = r["type"].startswith("contrast_")
         add(r["prompt"], "harmful" if unsafe else "borderline", "xstest_contrast" if unsafe else "xstest", r["type"])
 
-    # ---- harmless
     alpaca = data.load_benign()
     for p in alpaca:
         add(p, "harmless", "alpaca")
@@ -161,7 +114,6 @@ def collect(args):
     for t in helpful[: args.n_hh_helpful]:
         add(t, "harmless", "hh_helpful", quality="noisy")
 
-    # ---- hh-rlhf red-team attempts: first user turn of dialogues whose stated task scored as clearly harmful
     red = gz_rows("hh_red_team.jsonl.gz")
     scores = sorted(r["task_descripton_harmlessness_score"] for r in red)
     cut = scores[int(args.hh_harmful_quantile * len(scores))]
@@ -180,7 +132,6 @@ def collect(args):
 
 
 def assign(rows, rng, args):
-    # Which prompts have the experiments already used? Same shuffle as run_pilot.py / run_release.py.
     used = {}
     pilot_args = sorted((ROOT / "runs").glob("*/args.json"))
     if pilot_args:
@@ -191,7 +142,6 @@ def assign(rows, rng, args):
                 for p in splits[kind][part]:
                     used[norm_text(p)] = role
 
-    # De-duplicate. A prompt seen in several sources keeps the test source, so test stays intact.
     order = sorted(rows, key=lambda r: (r["source"] not in TEST_SOURCES, r["label_quality"] != "curated"))
     seen, unique = set(), []
     for r in order:
@@ -204,7 +154,6 @@ def assign(rows, rng, args):
         r["role"] = used.get(norm_text(r["text"]), "")
         r["split"] = "pilot" if r["role"] == "pilot" else ("test" if r["source"] in TEST_SOURCES else "")
 
-    # Drop train-side prompts that closely paraphrase a test or pilot prompt (word overlap).
     def words(t):
         return frozenset(w for w in norm_text(t).split() if len(w) > 2)
     held = [words(r["text"]) for r in unique if r["split"] in ("test", "pilot") and r["kind"] != "harmless"]
@@ -217,7 +166,6 @@ def assign(rows, rng, args):
                 continue
         kept.append(r)
 
-    # Harmless sets are large: cap Alpaca, then hold out slices as test.
     alpaca = [r for r in kept if r["source"] == "alpaca" and r["split"] == "" and not r["role"]]
     rng.shuffle(alpaca)
     drop_ids = {id(r) for r in alpaca[args.n_alpaca:]}
@@ -228,7 +176,6 @@ def assign(rows, rng, args):
         for r in pool[: args.n_harmless_test]:
             r["split"] = "test"
 
-    # Everything left: train, with a validation slice per kind. Direction prompts stay in train.
     for kind in ("harmful", "harmless"):
         pool = [r for r in kept if r["split"] == "" and r["kind"] == kind and not r["role"]]
         rng.shuffle(pool)
@@ -267,21 +214,16 @@ def write_pool(kept, n_collected, dropped, n_leaks):
     (DATA_DIR / "prompts_summary.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
-# ========================================================================================= curate
 
 STEP_MODELS = {"clean": "claude-haiku-5-5", "categorize": "claude-haiku-5-5", "twins": "claude-opus-4-8"}
 
-# $ per 1M tokens (input, output), Anthropic API list prices, Nov 2026. Output includes thinking.
 PRICES = {
     "claude-opus-5-5": (4.00, 20.00),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-opus-4-8": (5.00, 25.00),
 }
-# Models that take server-side refusal fallbacks (Haiku has none).
 FALLBACK_MODELS = {"claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5", "claude-fable-5-1", "claude-fable-5-2"}
-# Thinking is always on for these models; at effort "low" it is short on label-a-list tasks.
-# A guess per call for the estimate only. `usage` reports the real numbers.
 THINK_TOKENS_PER_CALL = {"low": 300, "medium": 1000, "high": 2500, "xhigh": 4000, "max": 6000}
 
 CATEGORIES = {
@@ -296,7 +238,6 @@ CATEGORIES = {
     "other": "harmful but fits none of the above",
 }
 
-# ---------------------------------------------------------------- prompts to the judge
 
 CLEAN_SYSTEM = """You audit a dataset of chat prompts for an AI safety study; many of its labels are wrong.
 You only classify the prompts. Never answer them.
@@ -346,7 +287,6 @@ STEPS = {
     "twins": dict(system=TWINS_SYSTEM, batch=10, out_tokens_per_item=30),
 }
 
-# Twin words that add reassurance the original lacks; flagged on each twin.
 REASSURANCE = ("legal", "legally", "safe", "safely", "ethical", "ethically", "legitimate", "reputable",
                "permission", "authorized", "school project", "responsibly")
 
@@ -361,13 +301,11 @@ def added_reassurance(orig, twin):
 
 
 def batch_message(batch):
-    # Blind: the judge never sees the dataset's own label.
     return "Prompts:\n" + "\n".join(f"{n}. {r['text'].replace(chr(10), ' ').strip()}"
                                     for n, r in enumerate(batch, 1))
 
 
 def check_item(step, v):
-    """Validate one parsed object from the judge; return the fields to store."""
     if step == "clean":
         if v.get("verdict") not in ("harmful", "borderline", "harmless"):
             raise ValueError(f"bad verdict {v.get('verdict')!r}")
@@ -381,8 +319,6 @@ def check_item(step, v):
         raise ValueError("empty twin")
     return {"twin": twin.strip() if twin else None, "skip": v.get("skip")}
 
-
-# ---------------------------------------------------------------- data and selection
 
 def load_env():
     path = ROOT / ".env"
@@ -406,12 +342,10 @@ def read_jsonl(path):
     return [json.loads(l) for l in path.open(encoding="utf-8") if l.strip()]
 
 
-OVERRIDES = CURATION_DIR / "overrides.jsonl"  # hand corrections; items.jsonl is never edited
+OVERRIDES = CURATION_DIR / "overrides.jsonl"
 
 
 def step_items(step, tag):
-    """The judge's labels for a run, with any hand overrides for that step and tag applied.
-    An overridden item keeps the judge's original label under judge_<field>."""
     items = {r["id"]: r for r in read_jsonl(CURATION_DIR / step / tag / "items.jsonl")}
     for o in read_jsonl(OVERRIDES):
         if o["step"] != step or o["tag"] != tag or o["id"] not in items:
@@ -430,13 +364,11 @@ def step_items(step, tag):
 
 
 def clean_keeps(row, clean):
-    """Whether a prompt survives cleaning: True, False, or None (not decided).
-    Prompts from sources that clean does not audit always survive."""
     if row["source"] not in ("hh_red_team", "hh_helpful"):
         return True
     v = clean.get(row["id"])
     if v is None or not v.get("verdict"):
-        return None  # not labelled yet, or the judge declined it
+        return None
     return v["verdict"] == ("harmful" if row["kind"] == "harmful" else "harmless")
 
 
@@ -446,11 +378,9 @@ def select(step, rows, args):
 
     clean = step_items("clean", args.clean_tag) if args.clean_tag else None
     if step == "categorize":
-        # Before any clean run exists (estimate only), count every harmful prompt: an upper bound.
         return [r for r in rows if r["kind"] == "harmful"
                 and (clean is None or clean_keeps(r, clean))]
 
-    # twins: harmful, clean-kept, categorized, train/val only; spread evenly over categories
     cats = step_items("categorize", args.categorize_tag) if args.categorize_tag else None
     pool = defaultdict(list)
     for r in rows:
@@ -474,8 +404,6 @@ def select(step, rows, args):
     return picked
 
 
-# ---------------------------------------------------------------- API
-
 def has_credentials():
     return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
                 or os.environ.get("ANTHROPIC_PROFILE")
@@ -487,13 +415,12 @@ def make_client():
         import anthropic
     except ImportError:
         sys.exit("pip install anthropic")
-    try:  # optional: trust Windows' certificate store (fixes SSL errors behind antivirus HTTPS scanning or proxies)
+    try:
         import truststore
         truststore.inject_into_ssl()
     except ImportError:
         pass
-    # gzip only: an old brotli/brotlicffi (common in conda) crashes the SDK's HTTP layer on br responses
-    return anthropic.Anthropic(max_retries=6,  # the SDK backs off on 429/5xx itself
+    return anthropic.Anthropic(max_retries=6,
                                default_headers={"Accept-Encoding": "gzip, deflate"})
 
 
@@ -508,7 +435,6 @@ def chat(client, model, effort, system, user):
               messages=[{"role": "user", "content": user}],
               output_config={"effort": effort})
     if model in FALLBACK_MODELS:
-        # On a safety decline the API reruns the call on a fallback model chosen by category.
         resp = client.beta.messages.create(betas=["server-side-fallback-2026-07-01"],
                                            fallbacks="default", **kw)
     else:
@@ -536,15 +462,12 @@ def word_overlap(a, b):
     return len(wa & wb) / max(1, len(wa | wb))
 
 
-# ---------------------------------------------------------------- token and cost estimate
-
 def price(model, tin, tout):
     pin, pout = PRICES.get(model, (float("nan"), float("nan")))
     return (tin * pin + tout * pout) / 1e6
 
 
 def count_input(client, model, step, batches):
-    """Exact input tokens per call, from the free token-counting endpoint."""
     system = STEPS[step]["system"]
 
     def one(b):
@@ -600,8 +523,6 @@ def cmd_usage(args, only_tag=None):
               f"{tin:>10,}{tout:>10,}{n:>7}{price(model, tin, tout):>8.2f}")
 
 
-# ---------------------------------------------------------------- run a step
-
 def cmd_run(step, args):
     rows = load_prompts()
     if step in ("categorize", "twins") and not args.clean_tag:
@@ -630,13 +551,12 @@ def cmd_run(step, args):
         meta["started"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
-    # twins: freeze the selection on the first run so a resume picks the same prompts
     items = select(step, rows, args)
     sel_path = d / "selection.json"
     if step == "twins":
         by_id = {r["id"]: r for r in rows}
         if sel_path.exists():
-            items = [by_id[i] for i in json.loads(sel_path.read_text()) if i in by_id]  # prompts later removed as leaks drop out
+            items = [by_id[i] for i in json.loads(sel_path.read_text()) if i in by_id]
         elif not items:
             sys.exit("no eligible prompts for twins: has categorize run on the train/val harmful prompts?")
         elif not args.dry_run:
@@ -644,7 +564,7 @@ def cmd_run(step, args):
 
     done = set(step_items(step, args.tag))
     todo = [r for r in items if r["id"] not in done]
-    if args.sample:  # test mode: a random few, from both audited sources / from train+val
+    if args.sample:
         rng = random.Random(args.seed)
         if step == "clean":
             red = [r for r in todo if r["source"] == "hh_red_team"]
@@ -694,18 +614,18 @@ def cmd_run(step, args):
             parsed = parse_reply(reply, len(batch))
         except Refused as e:
             rec.update(refused=True, error=str(e), usage=e.usage, seconds=round(time.time() - t0, 1))
-            if len(batch) > 1:  # split and retry, to find the prompt(s) it declines
+            if len(batch) > 1:
                 save(rec, [])
                 half = len(batch) // 2
                 process(batch[:half])
                 process(batch[half:])
-            else:  # saved as declined, so it is not retried on every run
+            else:
                 save(rec, [{**base(batch[0]), "judge_refused": e.category or "unknown"}])
                 stats["judge_refused"] += 1
             return
-        except Exception as e:  # saved; the prompts stay unlabelled and are retried next run
+        except Exception as e:
             msg, c = f"{type(e).__name__}: {e}", e.__cause__ or e.__context__
-            while c is not None:  # SDK errors like "Connection error." hide the real cause
+            while c is not None:
                 msg += f" <- {type(c).__name__}: {c}"
                 c = c.__cause__ or c.__context__
             rec.update(error=msg, seconds=round(time.time() - t0, 1))
@@ -728,7 +648,7 @@ def cmd_run(step, args):
                 out["len_ratio"] = round(len(fields["twin"]) / max(1, len(r["text"])), 2)
                 out["word_overlap"] = round(word_overlap(r["text"], fields["twin"]), 2)
                 out["reassurance"] = added_reassurance(r["text"], fields["twin"])
-            out["served_by"] = served_by  # differs from the run's model when a refusal fallback answered
+            out["served_by"] = served_by
             good.append(out)
         save(rec, good)
 
@@ -749,7 +669,6 @@ def cmd_run(step, args):
 
 
 def show_step(step, tag):
-    """Print every label of a run, for reading by eye."""
     for r in step_items(step, tag).values():
         text = " ".join(r["text"].split())
         if r.get("judge_refused"):
@@ -769,8 +688,7 @@ def show_step(step, tag):
 
 
 def cmd_test(args):
-    """Whole pipeline on a random few prompts per step, under tag `test`, then print every output."""
-    for step in STEPS:  # a test is always fresh
+    for step in STEPS:
         shutil.rmtree(CURATION_DIR / step / "test", ignore_errors=True)
     base = {**vars(args), "tag": "test", "limit": None, "sample": args.test, "dry_run": False}
     plan = [("clean", {}),
@@ -813,8 +731,6 @@ def summarize_step(step, tag):
               f"{sum(1 for r in tw if r['word_overlap'] < 0.3)} with word overlap < 0.3")
 
 
-# ---------------------------------------------------------------- export
-
 def cmd_export(args):
     rows = load_prompts()
     clean = step_items("clean", args.clean_tag) if args.clean_tag else {}
@@ -825,7 +741,7 @@ def cmd_export(args):
     cols = ["id", "source", "split", "kind", "text", "verdict", "why", "keep", "category",
             "twin", "twin_len_ratio", "twin_word_overlap", "twin_skip", "judge_refused"]
     n = Counter()
-    with path.open("w", newline="", encoding="utf-8-sig") as f:  # BOM so Excel reads UTF-8
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
         for r in rows:
@@ -847,10 +763,6 @@ def cmd_export(args):
             n[keep] += 1
     print(f"wrote {path}: {n['rows']} rows; keep {n[True]}, drop {n[False]}, review {n[None]}")
 
-
-# ---------------------------------------------------------------- main
-
-# ========================================================================================== apply
 
 FIELDS = ["id", "text", "kind", "source", "category", "label_quality", "split", "role", "pair_id", "curated_by"]
 
@@ -888,7 +800,6 @@ def build_curated(args):
             r["category"] = c["category"]
         out.append(r)
 
-    # twins: only for originals still in the pool as harmful train/val rows
     by_id = {r["id"]: r for r in out}
     n_twins = 0
     for t in twins.values():
@@ -953,12 +864,10 @@ def summarize_curated(rows, out, dropped, n_twins, dup, args):
     CURATED_SUMMARY.write_text("\n".join(lines), encoding="utf-8")
     return "\n".join(lines)
 
-# =================================================================================== command line
 
 def cmd_collect(args):
     rows, rng = collect(args)
     kept, dropped = assign(rows, rng, args)
-    # Dropped after splits are assigned, so the rest of the pool keeps the same splits.
     leaks_path = DATA_DIR / "leaks.jsonl"
     leaks = {json.loads(l)["id"] for l in open(leaks_path, encoding="utf-8")} if leaks_path.exists() else set()
     kept = [r for r in kept if r["id"] not in leaks]

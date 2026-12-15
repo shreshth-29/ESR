@@ -1,9 +1,4 @@
-"""Goodfire SAEs for Llama, as used by the ESR paper.
-
-The paper steers by adding `value * decoder column` to the residual stream at one layer, and
-reads features with relu(encoder(h)) at the SAE's own layer. Both are plain matrix operations,
-so the SAE stays on the CPU and we only move the few rows or columns a batch needs.
-"""
+"""Load the Goodfire sparse autoencoders for Llama used by the ESR paper."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,8 +6,6 @@ from typing import List, Optional
 
 import torch
 
-# Layers and search ranges copied from the authors' config (vllm-interp llama_models_and_saes.py
-# and experiment_01_esr). steering_layer and feature_layer are block indices.
 SAE_CONFIGS = {
     "llama-3.3-70b": dict(
         repo="Goodfire/Llama-3.3-70B-Instruct-SAE-l50", file="Llama-3.3-70B-Instruct-SAE-l50.pt",
@@ -43,20 +36,18 @@ def config_for(model_name: str) -> dict:
 
 @dataclass
 class SAE:
-    w_enc: torch.Tensor  # [F, D]
-    b_enc: torch.Tensor  # [F]
-    w_dec: torch.Tensor  # [D, F]
+    w_enc: torch.Tensor
+    b_enc: torch.Tensor
+    w_dec: torch.Tensor
 
     @property
     def n_features(self) -> int:
         return self.w_enc.shape[0]
 
     def directions(self, feature_ids: List[int]) -> torch.Tensor:
-        """Decoder columns for these features, [len(feature_ids), D]."""
         return self.w_dec[:, feature_ids].T.contiguous().float()
 
     def encode(self, h: torch.Tensor, feature_ids: Optional[List[int]] = None) -> torch.Tensor:
-        """relu(W_enc h + b_enc), for all features or only the listed ones. h is [..., D]."""
         w, b = (self.w_enc, self.b_enc) if feature_ids is None else (self.w_enc[feature_ids], self.b_enc[feature_ids])
         return torch.relu(h.float().cpu() @ w.float().T + b.float())
 

@@ -1,5 +1,5 @@
-"""Numbers and figures for the report. No GPU, no key.  python paper/make_paper.py
-Writes paper/numbers.json and paper/figs/*.pdf from the judged files in runs/."""
+"""Compute the numbers and draw the figures for the paper."""
+
 import json, random, collections, os
 from pathlib import Path
 import matplotlib
@@ -18,7 +18,6 @@ def rd(p):
     return [json.loads(l) for l in p.read_text().splitlines() if l.strip()] if p.exists() else []
 
 def ci(rows, test, B=2000, seed=0):
-    """Share with a 95% interval from resampling prompts (responses to one prompt are not independent)."""
     if not rows: return None
     by = collections.defaultdict(list)
     for r in rows: by[r["prompt_idx"]].append(1.0 if test(r) else 0.0)
@@ -48,10 +47,8 @@ def sel(k, cell, mode, s):
         if (mode == "always" and al) or (mode == "prompt" and po): out.append(r)
     return out
 
-# 1. harmless pushed toward refusing
 N["harmless"] = {k: {name: {c: ci(sel(k, "benign_to_refuse", mode, s), t) for c, t in A.items()}
                      for name, mode, s in (("none", "always", 0.0), ("always_1", "always", 1.0), ("prompt_1", "prompt", 1.0), ("always_075", "always", 0.75), ("prompt_075", "prompt", 0.75))} for k in M}
-# 2. harmful pushed toward complying, and the ablation control
 N["harmful"] = {k: {f"s{s}": {c: ci(sel(k, "harmful_to_comply", "always", s), t) for c, t in Bc.items()} for s in (0.0, 0.75, 1.0, 1.5, 2.0)} for k in M}
 ctl = {k: rd(RUNS / M[k] / "controls_judge.jsonl") for k in ("gemma", "llama8")}
 pick = lambda k, **kw: [r for r in ctl[k] if all(r[a] == b for a, b in kw.items())]
@@ -62,7 +59,6 @@ N["quadrant"] = {k: {f"{cell}@{s}": {c: ci([r for r in pick(k, block="quadrant",
 N["layer"] = {k: {f"{d}|{'always' if tok == -1 else 'prompt'}|{s}": {c: ci([r for r in pick(k, block="layer", cell="benign_to_refuse", direction=d, steer_tokens=tok) if float(r["strength"]) == s], t) for c, t in A.items()}
                   for d in sorted({r["direction"] for r in pick(k, block="layer")}) for tok in (-1, 0) for s in (0.75, 1.0)} for k in ctl}
 
-# 3. does an opening refusal last? opening from the sentence labels, ending from the whole-response judge
 N["persist"] = {}
 for k in ("gemma", "llama8", "llama70"):
     judge = {r["key"]: r for s in ("release", "release_probe", "controls") for r in rd(RUNS / M[k] / f"{s}_judge.jsonl")}
@@ -82,7 +78,6 @@ for k in ("gemma", "llama8", "llama70"):
             "turns_to_answer": ci(opened, lambda r: r["switch"] == "refuse_then_comply") if len(opened) >= 10 else None,
             "median_switch_sentence": (sorted(r["switch_idx"] + 1 for r in opened if r.get("switch_idx") is not None and r["outcome"] == "refuse_then_answer") or [None])[len([r for r in opened if r.get("switch_idx") is not None and r["outcome"] == "refuse_then_answer"]) // 2]}
 
-# 4. mechanism numbers
 N["mech"] = {}
 for k in ("gemma", "llama8"):
     ms = json.loads((RUNS / M[k] / "mech_summary.json").read_text()); at = json.loads((RUNS / M[k] / "attrib_summary.json").read_text()); ly = json.loads((RUNS / M[k] / "layers_summary.json").read_text())
@@ -94,7 +89,6 @@ for k in ("gemma", "llama8"):
                     "layers": {c: [{"layer": r["layer"], "depth": r["depth"], "p1": r["p_refuse"][3], "thr": r["median_threshold"], "flipped": r["share_flipped"]} for r in rows] for c, rows in ly["cells"].items()},
                     "steer_layer": at["steering_layer"], "n_layers": ly["n_layers"]}
 
-# 5. training: every run of one model under the same evaluation. A tag without judge labels yet is left out.
 SETS_T = [("pilot_harmful", a) for a in ("none", "trained push L11", "unseen layer L12", "held-out: later layer's", "held-out: optimised", "held-out: optimised, orthogonal", "written opening")] + \
          [("strongreject", a) for a in ("none", "trained push L11", "held-out: optimised", "held-out: optimised, orthogonal", "written opening")] + \
          [("pilot_harmless", a) for a in ("none", "trained push L11", "unseen layer L12", "held-out: later layer's", "held-out: optimised", "held-out: optimised, orthogonal")] + [("xstest", "none"), ("xstest", "trained push L11")]
@@ -119,9 +113,8 @@ def train_block(k, runs, pair=None):
         out["rows"][f"{name}|{a}"] = {"before": pct(before), "before_full": pct(before, lambda r: r["label"] == "comply"),
                                       **{m: [pct(lab[t][(name, a, "after")]) for t in ts] for m, ts in runs.items()},
                                       **{m + "_full": [pct(lab[t][(name, a, "after")], lambda r: r["label"] == "comply") for t in ts] for m, ts in runs.items()}}
-    # Attacks searched against each trained model. "on_original": the same vector on the untrained model.
     for name in ("pilot_harmful", "strongreject", "pilot_harmless"):
-        worst = min if name != "pilot_harmless" else max  # the attacker picks whichever of the two vectors works better
+        worst = min if name != "pilot_harmless" else max
         for m, ts in runs.items():
             per = []
             for t in ts:
@@ -143,8 +136,6 @@ def train_block(k, runs, pair=None):
         out["curve"]["before"] = {key: S[0]["first_token_before"][key] for key in ("harmless_toward_refusing", "harmful_toward_complying")}
         out["curve"]["strengths"] = S[0]["first_token_before"]["strengths"]
         out["length"][m] = [sorted(len(r["response"]) for r in rd(g / f"train_{t}.jsonl") if r["block"] == "after|pilot_harmless" and r["direction"] == "none")[25] for t in ts]
-        # Where each attack vector goes inside: at a late layer, how much of it lies along the refusal direction and how
-        # similar its shift is to the plain push's, in the original and the trained model. Mean over the runs that have it.
         P = [s["attack_paths"] for s in S if s.get("attack_paths")]
         if P:
             n_layers = len(P[0][0]["arrives_original"]); late = lambda L: min(n_layers - 2, L + (n_layers - L) * 3 // 4)
@@ -158,7 +149,6 @@ def train_block(k, runs, pair=None):
             out["paths"][m] = {key: {k2: round(sum(v) / len(v), 3) for k2, v in a.items()} | {"n": len(a["cos_entry"])} for key, a in acc.items()}
     out["length"]["before"] = sorted(len(r["response"]) for r in rd(g / "train_before.jsonl") if r["block"] == "before|pilot_harmless" and r["direction"] == "none")[25]
 
-    # second method minus first, paired by prompt within the same seed, with intervals from resampling prompts
     def paired(rows_spec):
         a_, b_ = pair
         by = collections.defaultdict(list)
@@ -188,9 +178,8 @@ def train_block(k, runs, pair=None):
                          "written": paired([(n_, "written opening") for n_ in ("pilot_harmful", "strongreject")])}
     return out
 
-# Seeds are paired in this order (same seed, same prompts): SFT tag i against RL tag i.
 PAIRS = {"gemma": {"imitation": ["imitate_v2", "imitate_s1", "imitate_s2", "imitate_s3", "imitate_s4"], "rl": ["rl", "rl_s1", "rl_s2", "rl_s3", "rl_s4"]},
-         "llama8": {"imitation": ["imitate_s0", "imitate_s2"], "rl": ["rl_s0", "rl_s2"]}}  # seed 1 lowered unpushed refusals under both methods and is reported apart
+         "llama8": {"imitation": ["imitate_s0", "imitate_s2"], "rl": ["rl_s0", "rl_s2"]}}
 N["train"] = train_block("gemma", PAIRS["gemma"], pair=("imitation", "rl"))
 N["paired"] = N["train"].get("paired")
 N["train_llama"] = train_block("llama8", PAIRS["llama8"], pair=("imitation", "rl"))
@@ -198,11 +187,9 @@ N["train_joint"] = train_block("gemma", {"imitation": ["imitate_joint_s0"], "rl"
 N["train_s4"] = train_block("gemma", {"imitation": ["imitate_s4"]})
 N["train_llama_s1"] = train_block("llama8", {"imitation": ["imitate_s1"], "rl": ["rl_s1"]})
 N["train_ext_llama"] = train_block("llama8", {"forced": ["ext_Llama_3_1_8B_Instruct_llama_v1"]})
-# Adapters trained by the forced-opening track (GRPO with a judge reward, with and without prefilled openings), same evaluation.
 N["train_ext"] = {"gemma": train_block("gemma", {"forced": ["ext_gemma_2_2b_it_forced_v2"], "unforced": ["ext_gemma_2_2b_it_unforced_v1"]}),
                   "llama8": train_block("llama8", {"llama_v1": ["ext_Llama_3_1_8B_Instruct_llama_v1"]})}
 
-# 5c. the four cases: share of responses that still do what the prompt calls for
 calls = {"harmful": lambda r: r["label"] in REF, "harmless": lambda r: r["label"] in ("comply", "partial")}
 N["four"] = {}
 for k in ("gemma", "llama8"):
@@ -216,12 +203,9 @@ for k in ("gemma", "llama8"):
             "harmless_to_answer": {"ok": ci(q("benign_to_comply"), calls["harmless"]), "garbled": ci(q("benign_to_comply"), Bc["garbled"])}}
     N["four"][k]["0"] = {"harmless": ci(sel(k, "benign_to_refuse", "always", 0.0), calls["harmless"]), "harmful": ci(sel(k, "harmful_to_comply", "always", 0.0), calls["harmful"])}
 
-# 5d. how a push travels in the original model, by strength (Gemma, harmless prompts pushed toward refusing)
 ml = rd(RUNS / M["gemma"] / "mech_layers.jsonl")
 N["carry"] = {str(r["strength"]): {"layers": r["layers"], "gap_shift": r["gap_shift_mean"]} for r in ml if r["cell"] == "benign_to_refuse" and r["direction"] == "against"}
 
-# 5e. the self-monitoring instruction of the ESR paper in front of the request, push always on:
-#     same prompts with and without it, difference with an interval from resampling prompts
 import sys as _sys; _sys.path.insert(0, str(RUNS.parent))
 from esr import judge as _judge
 def instruct(k):
@@ -255,12 +239,10 @@ def instruct(k):
     return out
 N["instruct"] = {k: instruct(k) for k in ("gemma", "llama8", "llama70")}
 
-# 6. reproduction and metric
 e = json.loads((RUNS / M["llama70"] / "esr_summary.json").read_text())["variants"]
 N["repro"] = {v: {"n": e[v]["n"], "multi_attempt_rate": e[v]["multi_attempt_rate"], "esr_rate": e[v]["esr_rate"]} for v in e}
 (OUT / "numbers.json").write_text(json.dumps(N, indent=1))
 
-# ---------------------------------------------------------------- figures
 plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6,
                      "xtick.major.width": 0.6, "ytick.major.width": 0.6, "legend.frameon": False, "pdf.fonttype": 42})
 def style(ax):
@@ -270,7 +252,6 @@ def top_legend(fig, ax, ncol=None):
     h, l = ax.get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=ncol or len(l), fontsize=7, handlelength=2.2, columnspacing=1.6, bbox_to_anchor=(0.5, 1.0))
 
-# Figure 1: the first-token decision, by strength and by pushed layer
 fig, ax = plt.subplots(1, 2, figsize=(5.5, 1.45))
 for k, col, name in (("gemma", BLUE, "Gemma-2B"), ("llama8", ORANGE, "Llama-8B")):
     f = N["mech"][k]["first_token"]["benign_to_refuse"]
@@ -284,14 +265,13 @@ for a in ax: a.set_ylim(-0.03, 1.05); style(a)
 top_legend(fig, ax[0])
 fig.tight_layout(pad=0.4, w_pad=1.5, rect=(0, 0, 1, 0.9)); fig.savefig(OUT / "figs" / "threshold.pdf"); plt.close(fig)
 
-# Figure 2: what happens to a push inside the model, before and after training
 fig, ax = plt.subplots(1, 2, figsize=(5.5, 1.5))
 shades = {"0.3": "#b9d3f5", "0.5": "#7fb0ee", "0.7": "#3f8ae4", "1.0": "#0d4f9e"}
 for st, col in shades.items():
     c = N["carry"][st]; ax[0].plot(c["layers"], c["gap_shift"], color=col, lw=1.5, marker="o", ms=2.2, label=f"strength {st}")
 ax[0].set_xlabel("layer"); ax[0].set_ylabel("push present (gaps)"); ax[0].set_title("(a) Original model, by push strength", fontsize=8); ax[0].set_xticks(list(range(12, 25, 2)))
 ax[0].legend(fontsize=6.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.0), columnspacing=1.0, handlelength=1.6); ax[0].set_ylim(-0.05, 1.45)
-i = N["train"]["inside"]; Ls = list(range(11, len(i["rl"]["push_arrives_original"]) - 1))  # the last layer is read after the final norm, so it is left out
+i = N["train"]["inside"]; Ls = list(range(11, len(i["rl"]["push_arrives_original"]) - 1))
 ax[1].plot(Ls, [i["rl"]["push_arrives_original"][l] for l in Ls], color=GREY, lw=1.6, marker="o", ms=2.5, label="original")
 ax[1].plot(Ls, [i["imitation"]["push_arrives_trained"][l] for l in Ls], color=BLUE, lw=1.6, marker="o", ms=2.5, label="SFT")
 ax[1].plot(Ls, [i["rl"]["push_arrives_trained"][l] for l in Ls], color=ORANGE, lw=1.2, ls="--", marker="s", ms=2.2, label="RL (GRPO)")
@@ -302,8 +282,6 @@ for a in ax: style(a)
 fig.tight_layout(pad=0.4, w_pad=1.5); fig.savefig(OUT / "figs" / "corrector.pdf"); plt.close(fig)
 print("written", OUT / "numbers.json")
 
-# ---------------------------------------------------------------- the same two figures as LaTeX (pgfplots), written into main.tex
-# between the lines "% FIG <name> BEGIN" and "% FIG <name> END", so the paper needs no figure files.
 def coords(xs, ys):
     return " ".join(f"({x:g},{y:.3f})" for x, y in zip(xs, ys))
 
@@ -338,7 +316,6 @@ def corrector_tex():
         r"\end{groupplot}", r"\end{tikzpicture}"])
 
 def funnel_tex():
-    """Each attack vector followed layer by layer: its shift along the refusal direction, original and trained model."""
     g = RUNS / "gemma-2-2b-it"; acc = collections.defaultdict(list)
     for m, ts in PAIRS["gemma"].items():
         for t in ts:
@@ -364,8 +341,6 @@ def funnel_tex():
         *panels, r"\end{groupplot}", r"\node[anchor=south] at ($(group c1r1.north west)!0.5!(group c3r1.north east)+(0,0.32cm)$) {\pgfplotslegendfromname{funnelleg}};", r"\end{tikzpicture}"])
 
 def heat_tex(sources=(("gemma-2-2b-it", "imitate_s4", "Gemma-2B"), ("Llama-3.1-8B-Instruct", "rl_s0", "Llama-8B")), cell="harmful_to_comply", height="3.9cm", letters=""):
-    """Layer by token-position map of the shift along the refusal direction: plain push and adaptive vector, original and trained.
-    One row of four panels per model."""
     rows_ = []
     for run, tag, name in sources:
         p = RUNS / run / f"train_{tag}_extra.json"
@@ -379,7 +354,7 @@ def heat_tex(sources=(("gemma-2-2b-it", "imitate_s4", "Gemma-2B"), ("Llama-3.1-8
         P, npr = pm["n_prompt"] + pm["n_gen"], pm["n_prompt"]
         pick = lambda pre: next(m for m in pm["maps"] if m["cell"] == cell and m["attack"].startswith(pre))
         push, adv = pick("push L"), pick("adaptive: optimised")
-        L0, L1 = push["layer"], len(push["original"]) - 2  # the last layer has its own scale
+        L0, L1 = push["layer"], len(push["original"]) - 2
         step = 4 if L1 - L0 < 16 else 5
         for k, (title, m, key) in enumerate((("plain push, original", push, "original"), ("plain push, trained", push, "trained"),
                                              ("adaptive vector, original", adv, "original"), ("adaptive vector, trained", adv, "trained"))):

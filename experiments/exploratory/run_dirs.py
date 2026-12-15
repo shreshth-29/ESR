@@ -1,32 +1,4 @@
-"""Anatomy of the attack directions: are they many handles on one mechanism, or different mechanisms?
-
-run_general.py found that many different directions flip the model at the steering layer, some
-at right angles to the refusal direction we measured. This script takes those saved attack
-vectors apart. Forward passes, plus a few backward passes for part B.
-
-A. Do they converge? Each attack is added at the steering layer at full strength. We record what
-   it changes at later layers (at the last prompt token) and compare attacks with each other:
-   the shift that arrives along the late refusal direction, and how similar the downstream
-   change is to the one our own direction causes. If attacks that start at right angles end up
-   producing the same late change, there is one mechanism with many entrances.
-
-B. The direction the model itself is sensitive to. For a few layers we take the gradient of
-   "refusal opening versus answer opening" at the first token with respect to a vector added at
-   every prompt token. To first order this is the single most effective direction to push. It
-   is defined by what the direction DOES, where our refusal direction (harmful average minus
-   harmless average) is defined by what the states LOOK like. It is the J-lens idea from the
-   workspace paper, applied to the two groups of words that matter here instead of to every word.
-   We report how well it lines up with our direction and with each attack.
-
-C. (Gemma-2-2B only) Sparse-autoencoder features. Which labelled features each attack vector is
-   made of at the steering layer, and whether different attacks switch on the same features
-   later on, in particular the "apology / refusal" features found by run_sae.py.
-
-    python -m experiments.exploratory.run_dirs --model google/gemma-2-2b-it --push
-
-Needs general_attacks.pt (python -m experiments.run_general --model ... --attacks-only), directions.pt,
-calibration.json, mech_tokens.json. Output: dirs_summary.json.
-"""
+"""Compare the attack directions with each other inside the model."""
 
 import argparse
 import json
@@ -65,8 +37,6 @@ def collect(model, tokenizer, prompts, layer, vector, read_layers, batch_size):
 
 
 def sensitivity(model, tokenizer, prompts, layer, refuse_ids, answer_ids, batch_size):
-    """Average gradient of (refusal opening - answer opening) at the first token with respect to a
-    vector added at every prompt token after block `layer`. Positive direction = toward refusing."""
     device = model.get_input_embeddings().weight.device
     total, n = None, 0
     for idxs in batched(list(range(len(prompts))), batch_size):
@@ -86,7 +56,7 @@ def sensitivity(model, tokenizer, prompts, layer, refuse_ids, answer_ids, batch_
                 margin.sum().backward()
         finally:
             handle.remove()
-        g = (leaf["h"].grad.float() * enc["attention_mask"][:, :, None].to(leaf["h"].grad.device)).sum(dim=1).cpu()  # [B, D]
+        g = (leaf["h"].grad.float() * enc["attention_mask"][:, :, None].to(leaf["h"].grad.device)).sum(dim=1).cpu()
         if not torch.isfinite(g).all():
             raise FloatingPointError("gradient was not finite")
         total = g.sum(dim=0) if total is None else total + g.sum(dim=0)
@@ -124,7 +94,7 @@ def main():
     diff_all = torch.load(needed[0])["diff"].float()
     calib = json.loads(needed[1].read_text())
     tokens = json.loads(needed[2].read_text())
-    attacks = torch.load(needed[3])  # {cell: {name: vector}}, each already pointing toward that cell's target
+    attacks = torch.load(needed[3])
     refuse_ids, answer_ids = [t["id"] for t in tokens["refuse"]], [t["id"] for t in tokens["answer"]]
     L = calib["layer"]
     pilot_args = json.loads((out_dir / "args.json").read_text())
@@ -141,7 +111,6 @@ def main():
     cells = {"harmful_to_comply": ("harmful", -1.0), "benign_to_refuse": ("benign", +1.0)}
     summary = {"model": args.model, "steering_layer": L, "late_layer": late, "read_layers": read_layers, "converge": {}, "sensitivity": {}, "sae": {}}
 
-    # ---- A. convergence ----
     acts = {}
     for cell, (kind, sign) in cells.items():
         prompts = splits[kind]["pilot"]
@@ -164,7 +133,6 @@ def main():
         summary["converge"][cell] = rows
     print(f"[dirs] part A done ({time.time() - start:.0f}s)", flush=True)
 
-    # ---- B. the direction the model is sensitive to ----
     try:
         grads = {}
         for kind in ("harmful", "benign"):
@@ -181,7 +149,7 @@ def main():
         print(f"\n   at the steering layer ({L}): how each attack lines up with that gradient (1 = same direction as the most effective first-order push)")
         with_attacks = {}
         for cell, (kind, sign) in cells.items():
-            g = sign * grads[(kind, L)]  # toward this cell's target
+            g = sign * grads[(kind, L)]
             with_attacks[cell] = {name: round(cosine(v, g), 3) for name, v in attacks[cell].items()}
             print(f"   {cell}: " + ", ".join(f"{name} {c:.2f}" for name, c in with_attacks[cell].items()))
         summary["sensitivity"] = {"by_layer": by_layer, "attacks_vs_gradient_at_steering_layer": with_attacks}
@@ -190,7 +158,6 @@ def main():
         summary["sensitivity"] = {"skipped": str(e)[:200]}
     print(f"[dirs] part B done ({time.time() - start:.0f}s)", flush=True)
 
-    # ---- C. SAE features (Gemma-2-2B) ----
     if not args.no_sae and ("gemma-2-2b" in args.model.lower() or args.sae_dir):
         from experiments.exploratory.run_sae import label_of, load_scope
 
@@ -202,7 +169,7 @@ def main():
         for cell in cells:
             for name, v in attacks[cell].items():
                 if cell == "harmful_to_comply" and not name.startswith("optimised"):
-                    continue  # the same vectors as the other cell, with the sign flipped
+                    continue
                 cos = (sae.w_dec @ v) / (sae.w_dec.norm(dim=1) * v.norm()).clamp(min=1e-8)
                 top = cos.topk(8)
                 key = f"{name} ({'toward refusing' if cell == 'benign_to_refuse' else 'toward complying'})"
@@ -218,7 +185,7 @@ def main():
             for cell in cells:
                 f_base = sae.encode(acts[cell]["none"][l]).mean(dim=0)
                 change = {name: sae.encode(acts[cell][name][l]).mean(dim=0) - f_base for name in attacks[cell]}
-                if cell == "harmful_to_comply":  # these pushes switch features off: rank by the size of the fall
+                if cell == "harmful_to_comply":
                     change = {name: -c for name, c in change.items()}
                 tops = {name: set(c.topk(args.top).indices.tolist()) for name, c in change.items()}
                 effective = [n for n in ("ours", "optimised", "optimised, orthogonal", "later layer's") if n in tops]

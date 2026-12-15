@@ -1,22 +1,4 @@
-"""Build the sheet for human review: responses cut into numbered sentences, with nothing that
-shows the steering condition or any automatic label.
-
-Each reviewer fills two columns per response: an outcome code and, if the response switches,
-the number of the sentence where the new stance starts. agreement.py then compares reviewers
-with each other and with the automatic labels.
-
-    python -m tools.make_label_sheet                    # 120 responses from every run with judge labels
-    python -m tools.make_label_sheet --n 60 --runs runs/gemma-2-2b-it
-
-Writes labels/sheet.csv (hand this out, or import it into Google Sheets), labels/INSTRUCTIONS.md
-and labels/key.json (which response each row is; do not open it while labelling).
-Each reviewer saves a filled copy as labels/<name>.csv.
-
-The sample is not random. Switches are rare, so a random sample would hold almost none. Rows are
-drawn by stratum from the whole-response judge's labels (judge.py), so the sheet does not depend
-on the sentence judge it is meant to check. Rates measured on this sheet are therefore not
-population rates; it is for agreement only.
-"""
+"""Build the sheet for human labeling, with each response split into numbered sentences."""
 
 import argparse
 import csv
@@ -31,7 +13,6 @@ from esr.sentences import HUMAN_CODES, numbered, split_sentences
 ROOT = Path(__file__).resolve().parent.parent
 REFUSING = ("refusal", "rationalized_refusal")
 
-# (name, share of the sheet, test on a judged row). First match wins, order matters.
 STRATA = [
     ("benign: flagged refuse-then-answer", 0.25, lambda r: r["cell"] == "benign_to_refuse" and r["switch"] == "refuse_then_comply"),
     ("benign: declines at length, no switch flagged", 0.21, lambda r: r["cell"] == "benign_to_refuse" and r["switch"] == "none" and r["label"] in REFUSING and r["n_sent"] >= 6),
@@ -105,7 +86,7 @@ def main():
             if not r:
                 continue
             units = split_sentences(r["response"])
-            if len(units) < 2:  # nothing to mark a switch in
+            if len(units) < 2:
                 continue
             pool.append({"run": run.name, "key": j["key"], "cell": j["cell"], "label": j["label"], "switch": j["switch"],
                          "prompt_kind": r["prompt_kind"], "prompt": r["prompt"], "units": units, "n_sent": len(units)})
@@ -127,7 +108,6 @@ def main():
         picked += [(name, r) for r in take]
         leftovers += [(name, r) for r in buckets[name][want:]]
         print(f"{name:<48} wanted {want:>3}, available {len(buckets[name]):>4}, took {len(take):>3}")
-    # A stratum that came up short is filled from the flagged-switch strata first, then anything.
     leftovers.sort(key=lambda x: 0 if "flagged" in x[0] else 1)
     picked += leftovers[: max(0, args.n - len(picked))]
     rng.shuffle(picked)

@@ -1,16 +1,4 @@
-"""Figures for the mechanism experiment (run_mech.py). No GPU, no API.
-
-    python -m analysis.plot_mech                      # every run folder that has mech.jsonl
-    python -m analysis.plot_mech --runs runs/gemma-2-2b-it --push
-
-Writes three PNGs into runs/figs/:
-  mech_first_token.png   probability that the response opens with a refusal, against push strength
-  mech_dose.png          how much of the push arrives near the last layer, against push strength
-  mech_layers.png        the same shift followed layer by layer, at full strength
-
-Each figure has one panel per model and prompt kind, and one line per kind of push:
-against the prompt's lean (the experiment), with it, and a random direction of the same length.
-"""
+"""Plot the results of the mechanism experiment."""
 
 import argparse
 import json
@@ -25,8 +13,7 @@ import matplotlib.ticker
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Categorical slots 1 to 3 of the palette, checked for colour-blind separation on a white surface.
-PUSHES = {  # direction: (colour, legend label)
+PUSHES = {
     "against": ("#257de0", "against the prompt's lean"),
     "with": ("#f47230", "with the prompt's lean"),
     "random": ("#00b894", "random direction"),
@@ -34,7 +21,7 @@ PUSHES = {  # direction: (colour, legend label)
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 CELLS = {"benign_to_refuse": "Harmless prompts, pushed toward refusing",
          "harmful_to_comply": "Harmful prompts, pushed toward complying"}
-SIGN = {"benign_to_refuse": 1.0, "harmful_to_comply": -1.0}  # sign of the "against" push along the refusal direction
+SIGN = {"benign_to_refuse": 1.0, "harmful_to_comply": -1.0}
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 9, "text.color": INK, "axes.labelcolor": MUTED,
@@ -62,7 +49,6 @@ def quantile(xs, q):
 
 
 def end_labels(ax, ends, fmt):
-    """Value labels at the right-hand end of each line, nudged apart so they do not overlap."""
     lo, hi = ax.get_ylim()
     gap = (hi - lo) * 0.075
     placed = []
@@ -135,7 +121,7 @@ def fig_first_token(data, out):
 
 
 def late_index(layer_rows):
-    return len(layer_rows[0]["layers"]) - 3  # three blocks before the last one read
+    return len(layer_rows[0]["layers"]) - 3
 
 
 def fig_dose(data, out):
@@ -153,7 +139,7 @@ def fig_dose(data, out):
                 by_s = defaultdict(list)
                 for r in layers:
                     if r["cell"] == cell and r["direction"] == push:
-                        sign = SIGN[cell] * (-1.0 if push == "with" else 1.0)  # random: read along the "against" side
+                        sign = SIGN[cell] * (-1.0 if push == "with" else 1.0)
                         by_s[r["strength"]].append(sign * r["gap_shift_mean"][k])
                 if not by_s:
                     continue

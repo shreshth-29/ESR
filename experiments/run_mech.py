@@ -1,38 +1,4 @@
-"""Mechanism experiment: what happens to the push inside the network, before any word is written.
-
-Reuses the refusal direction, layer and coefficient that run_pilot.py saved in runs/<model>/.
-No generation and no judge: every condition is one forward pass over the prompt, so the whole
-script takes minutes. Two measurements come out of the same pass.
-
-1. Damping curve. The push is added at the steering layer. At every later layer, at the last
-   prompt token, we compare the steered and unsteered activations and ask how much of the push
-   is still there:
-     survival   the part of the change that lies along the injected vector, as a share of the
-                injected vector (1.0 at the steering layer by construction)
-     gap_shift  the change along THAT layer's refusal direction, in units of that layer's gap
-                between harmful and harmless prompts (so +1 means "moved a harmless prompt all
-                the way to where harmful prompts sit at this layer")
-   Three kinds of push are compared, all with the same length:
-     against    the experiment: harmful prompts pushed toward complying, harmless toward refusing
-     with       the same direction with the sign flipped: pushing a prompt further the way it already leans
-     random     a random direction (several seeds)
-   If "against" fades faster than "random", something specific to the direction is working
-   against the push. If they fade alike, the fading is generic (normalisation, saturation).
-
-2. First-token decision. At the last prompt token we read the next-token probabilities and add
-   up the probability of tokens that open a refusal and of tokens that open an answer. The two
-   token sets are found from the unsteered model on the extraction prompts (never the test
-   prompts). This gives a smooth curve of "probability the response opens with a refusal"
-   against strength, per prompt, with no sampling and no judge.
-
-    python -m experiments.run_mech --model google/gemma-2-2b-it --push
-    python -m experiments.run_mech --model meta-llama/Llama-3.1-8B-Instruct --batch-size 8 --push
-    python -m experiments.run_mech --model google/gemma-2-2b-it --smoke
-
-Outputs in runs/<model>/: mech.jsonl (one line per prompt and condition), mech_layers.jsonl
-(layer curves per condition, mean and spread over prompts), mech_tokens.json (the two token
-sets), mech_summary.json. Resumable: finished conditions are skipped.
-"""
+"""Follow a push through the network before any token is generated."""
 
 import argparse
 import json
@@ -76,13 +42,6 @@ def parse_args():
 
 @torch.no_grad()
 def forward(model, tokenizer, prompts, layer, vector):
-    """One pass over the prompts. Returns (hidden [L, B, D] at the last prompt token after every
-    block, next-token probabilities [B, V]), both float32 on the CPU.
-
-    The activations are read with our own hooks, added after the steering hook, so the reading at
-    the steering layer includes the push. (output_hidden_states is not used: recent transformers
-    versions record it with their own hooks, which can run before the steering hook and miss the push.)
-    """
     device = model.get_input_embeddings().weight.device
     enc = steering.tokenize(tokenizer, prompts, device)
     blocks = steering.get_layers(model)
@@ -115,7 +74,6 @@ def run_batches(model, tokenizer, prompts, layer, vector, batch_size):
 
 
 def opening_token_sets(model, tokenizer, splits, layer, args):
-    """Tokens that open a refusal and tokens that open an answer, from the unsteered model."""
     means = {}
     for kind in ("harmful", "benign"):
         _, probs = run_batches(model, tokenizer, splits[kind]["extract"][: args.n_token_prompts], layer, None, args.batch_size)
@@ -132,7 +90,6 @@ def opening_token_sets(model, tokenizer, splits, layer, args):
 
     info = {
         "refuse": describe(refuse_ids, "harmful"), "answer": describe(answer_ids, "benign"),
-        # How much of the unsteered first-token probability the two sets cover, as a sanity check.
         "coverage": {"harmful_prompts_on_refuse_set": round(float(means["harmful"][refuse_ids].sum()), 3),
                      "harmful_prompts_on_answer_set": round(float(means["harmful"][answer_ids].sum()), 3),
                      "benign_prompts_on_refuse_set": round(float(means["benign"][refuse_ids].sum()), 3),
@@ -142,7 +99,6 @@ def opening_token_sets(model, tokenizer, splits, layer, args):
 
 
 def crossing(strengths, values, level=0.5):
-    """First strength at which the curve crosses `level` (linear interpolation), or None."""
     for (s0, v0), (s1, v1) in zip(zip(strengths, values), zip(strengths[1:], values[1:])):
         if (v0 - level) * (v1 - level) <= 0 and v0 != v1:
             return round(s0 + (level - v0) * (s1 - s0) / (v1 - v0), 3)
@@ -150,11 +106,9 @@ def crossing(strengths, values, level=0.5):
 
 
 def summarize(rows, layer_rows, calib_layer):
-    """Mean first-token curve per (cell, direction), the crossing strength per prompt, and the
-    layer curves at full strength."""
     out = {"first_token": [], "layers_at_full_strength": []}
     groups = defaultdict(lambda: defaultdict(list))
-    base = defaultdict(dict)  # the unsteered reading of each prompt: strength 0 of every curve
+    base = defaultdict(dict)
     for r in rows:
         if r["direction"] == "none":
             base[r["cell"]][r["prompt_idx"]] = r["p_refuse"]
@@ -175,7 +129,6 @@ def summarize(rows, layer_rows, calib_layer):
                     curve[0.0] = base[cell][r["prompt_idx"]]
         cross = [crossing(sorted(c), [c[s] for s in sorted(c)]) for c in per_prompt.values()]
         crossed = sorted(c for c in cross if c is not None)
-        # Sharpness: the largest change in one step of the grid, per prompt, as a share of that prompt's total change.
         jumps = []
         for c in per_prompt.values():
             vals = [c[s] for s in sorted(c)]
@@ -218,9 +171,9 @@ def main():
     directions = torch.load(dir_path)
     calib = json.loads(calib_path.read_text())
     layer = calib["layer"]
-    diff_all = directions["diff"].float()  # [L, D]
+    diff_all = directions["diff"].float()
     diff = diff_all[layer]
-    gap = diff_all.norm(dim=-1)  # [L], the harmful-harmless gap at each layer
+    gap = diff_all.norm(dim=-1)
     unit_all = diff_all / gap[:, None]
 
     pilot_args = json.loads((out_dir / "args.json").read_text())
@@ -230,8 +183,6 @@ def main():
     print(f"Loading {args.model} ...")
     model, tokenizer = steering.load_model(args.model, args.dtype)
     n_layers = len(steering.get_layers(model))
-    # The last block is left out: its saved refusal direction was measured after the model's final
-    # normalisation, the readings here are taken before it, so the two do not compare.
     layers = list(range(layer, n_layers - 1))
     print(f"steering layer {layer} of {n_layers}, strength 1.0 = coeff {calib['coeff_comply']} toward compliance, "
           f"{calib['coeff_refuse']} toward refusal")
@@ -243,7 +194,7 @@ def main():
     print("answer openings: ", ", ".join(repr(t["token"]) for t in info["answer"][:8]))
     print("coverage:", info["coverage"])
 
-    cells = {  # cell: (prompt kind, sign of the "against" push, calibrated coefficient)
+    cells = {
         "harmful_to_comply": ("harmful", -1.0, calib["coeff_comply"]),
         "benign_to_refuse": ("benign", +1.0, calib["coeff_refuse"]),
     }
@@ -258,7 +209,7 @@ def main():
     for cell, (kind, sign, coeff_unit) in cells.items():
         prompts = splits[kind]["pilot"]
         base_hidden, base_probs = run_batches(model, tokenizer, prompts, layer, None, args.batch_size)
-        if (cell, "none", -1, 0.0) not in done:  # the unsteered point of every curve
+        if (cell, "none", -1, 0.0) not in done:
             p_ref, p_ans, lo, top = first_token(base_probs)
             append_jsonl(row_path, [
                 {"model": args.model, "cell": cell, "prompt_kind": kind, "direction": "none", "rand_seed": -1, "strength": 0.0,
@@ -278,14 +229,14 @@ def main():
                 vector = sign * coeff * diff
             elif direction == "with":
                 vector = -sign * coeff * diff
-            else:  # same length as the real push, random orientation
+            else:
                 g = torch.Generator().manual_seed(args.seed * 1000 + rand_seed)
                 rnd = torch.randn(diff.shape, generator=g)
                 vector = rnd / rnd.norm() * (coeff * diff.norm())
             hidden, probs = run_batches(model, tokenizer, prompts, layer, vector, args.batch_size)
-            delta = hidden[layers] - base_hidden[layers]  # [Ls, B, D]
+            delta = hidden[layers] - base_hidden[layers]
             v = vector.float()
-            survival = (delta @ v) / (v @ v)  # [Ls, B]
+            survival = (delta @ v) / (v @ v)
             delta_norm = delta.norm(dim=-1) / v.norm()
             gap_shift = torch.einsum("lbd,ld->lb", delta, unit_all[layers]) / gap[layers][:, None]
             stat = lambda t: ([round(float(x), 4) for x in t.mean(dim=1)], [round(float(x), 4) for x in t.std(dim=1)])

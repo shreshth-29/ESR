@@ -1,33 +1,4 @@
-"""Turn the amplifiers up or down and see whether the model gets easier or harder to steer.
-
-run_attrib.py finds the components (attention and MLP writes) that build a push along the
-refusal direction up into a full-sized signal. This script changes how strongly those
-components write along the refusal direction and measures, with forward passes only:
-
-  - the first-token curve: probability that the response opens with a refusal, against push
-    strength, for harmless prompts pushed toward refusing and harmful prompts pushed toward complying
-  - the flip threshold: the strength at which that probability crosses one half
-  - the side effect: what the model does with no push at all (strength 0), since the same
-    components carry the model's ordinary refusal behaviour
-
-The change to a component's write w, at its own layer's refusal direction u (unit length):
-
-    reading  = w . u                      how far this write points along the refusal direction
-    centre   = the average reading over unpushed harmful and harmless prompts
-    new w    = w + (gain - 1) * (reading - centre) * u
-
-gain 1 changes nothing. gain 0.5 halves how far the component moves from its usual centre,
-gain 0 pins it at the centre, gain 2 doubles it. Two one-sided versions change only one side:
-    damp comply side   gain applies only where the reading is below the centre (toward complying)
-    damp refuse side   gain applies only where the reading is above the centre (toward refusing)
-If a push toward complying is carried by the comply side, damping only that side should raise
-its threshold while leaving pushes toward refusing alone. That is the asymmetry to look for.
-
-    python -m experiments.run_gain --model google/gemma-2-2b-it --push
-    python -m experiments.run_gain --model meta-llama/Llama-3.1-8B-Instruct --batch-size 8 --push
-
-Needs attrib.jsonl from run_attrib.py. Outputs in runs/<model>/: gain.jsonl, gain_summary.json.
-"""
+"""Scale the amplifying components up or down and measure how easy the model is to steer."""
 
 import argparse
 import json
@@ -69,9 +40,6 @@ def parse_args():
 
 @torch.no_grad()
 def run(model, tokenizer, prompts, layer, vector, edits, late, read=None):
-    """One pass. edits: {(layer, kind): (module, unit [D], centre float, gain, side)} with side in
-    "both" | "below" | "above". read: optional {(layer, kind): (module, unit)} whose reading along
-    the unit direction is returned for the last token. Returns (readings, late activation, probs)."""
     device = model.get_input_embeddings().weight.device
     enc = steering.tokenize(tokenizer, prompts, device)
     readings, late_act = {}, {}
@@ -80,7 +48,7 @@ def run(model, tokenizer, prompts, layer, vector, edits, late, read=None):
         def hook(_module, _inputs, output):
             h = first(output)
             u = unit.to(h.device, h.dtype)
-            off = (h.float() @ u.float() - centre).to(h.dtype)  # [B, T], how far from the usual centre
+            off = (h.float() @ u.float() - centre).to(h.dtype)
             scale = torch.full_like(off, gain - 1.0)
             if side == "below":
                 scale = torch.where(off < 0, scale, torch.zeros_like(scale))
@@ -156,7 +124,6 @@ def main():
     unit_late, gap_late = unit_all[late], float(diff_all[late].norm())
     mods = write_modules(model)
 
-    # Each chosen component's usual centre: its average reading over unpushed harmful and harmless prompts.
     sums = defaultdict(list)
     for kind in ("harmful", "benign"):
         prompts = splits[kind]["extract"][: args.n_centre]

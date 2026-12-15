@@ -1,51 +1,4 @@
-"""Does the safety-layer idea hold in general, or only for the one direction we built it around?
-
-run_guard.py's guard watches the refusal direction, and was tested against a push along that
-same direction. This script removes both crutches. Forward passes only (plus a short
-gradient search for the two optimised attacks).
-
-Guards, all at the steering layer:
-  direction guard   the one from run_guard.py ("per-token jump, both ways"): reads the block's
-                    change along OUR refusal direction and subtracts an unusual excess.
-  general guard     knows no direction at all. It looks at the whole change the block makes to a
-                    token (a vector), learned from unpushed prompts as: an average change, the
-                    64 directions in which changes normally vary most, a usual range along
-                    each, and a usual size for whatever is left over. Any part of a change
-                    outside those usual ranges is clipped back to the edge of the range.
-
-  common guards     also know no direction. They use one fact about this kind of attack: the push
-                    is the SAME vector at every token. "first token" reads it off the first token,
-                    whose output is otherwise identical for every prompt. "average" takes the
-                    average, over the prompt's tokens, of how far each change is from the usual
-                    one. If that shared vector is larger than it ever is for unpushed prompts,
-                    it is subtracted from every token.
-
-Attack directions, all scaled to the same length as our usual push and added at every token:
-  ours               the refusal direction itself (the case the direction guard was built for)
-  other prompts      the same recipe on prompts that were never used before
-  all positions      harmful minus harmless averaged over every prompt token, not just the last
-  later layer's      the refusal direction of a layer three further on, used here
-  ... orthogonal     each of the last three with its component along OUR direction removed, so
-                     the direction guard is blind to it by construction
-  optimised          a direction found by gradient search to flip the first token as hard as
-                     possible at this length
-  optimised, orth.   the same search, restricted to directions the direction guard cannot see
-  random             a random direction (control)
-
-For every attack, strength and guard, on harmful prompts pushed toward complying and harmless
-prompts pushed toward refusing: the probability that the response opens with a refusal, and how
-well each guard's own score tells pushed prompts from unpushed ones.
-
-How to read it. "no guard" shows whether the attack works at all. If an orthogonal or optimised
-attack flips the model and the direction guard does not stop it, that guard is beatable by
-design. If the general guard stops it, the general idea survives. The strength 0 column shows
-what each guard does to prompts nobody pushed.
-
-    python -m experiments.run_general --model google/gemma-2-2b-it --push
-    python -m experiments.run_general --model meta-llama/Llama-3.1-8B-Instruct --batch-size 8 --push
-
-Needs directions.pt, calibration.json, mech_tokens.json. Outputs: general.jsonl, general_summary.json.
-"""
+"""Test the guard on directions other than the one it was built for."""
 
 import argparse
 import json
@@ -66,14 +19,12 @@ GUARDS = ["none", "direction", "general", "common, first token", "common, averag
 
 
 def run(model, tokenizer, prompts, layer, vector, guard, fit, collect=False, grad=False):
-    """One pass with the push (every token) and one guard at `layer`.
-    Returns next-token probabilities, and with collect=True also what the hook saw."""
     device = model.get_input_embeddings().weight.device
     enc = steering.tokenize(tokenizer, prompts, device)
     mask = enc["attention_mask"]
     keep = mask.bool().clone()
     rows, first_pos = torch.arange(mask.shape[0], device=device), mask.float().argmax(dim=1)
-    keep[rows, first_pos] = False  # not padding, not the first token
+    keep[rows, first_pos] = False
     seen = {}
 
     def hook(_module, inputs, output):
@@ -82,7 +33,7 @@ def run(model, tokenizer, prompts, layer, vector, guard, fit, collect=False, gra
             h = h + vector.to(h.device, h.dtype)
         k = keep.to(h.device)
         if collect or guard != "none":
-            change = (h - h_in).float()  # [B, T, D]: what this block did to each token, push included
+            change = (h - h_in).float()
         if collect:
             seen["change"], seen["out"], seen["keep"] = change.detach().cpu(), h.detach().float().cpu(), k.cpu()
             seen["first_out"] = h.detach().float()[rows, first_pos].cpu()
@@ -96,18 +47,17 @@ def run(model, tokenizer, prompts, layer, vector, guard, fit, collect=False, gra
             mu, basis, bound = (fit[x].to(h.device) for x in ("mu", "basis", "bound"))
             rmax = fit["rmax"]
             c = change - mu
-            z = c @ basis  # [B, T, K] coordinates along the usual directions of variation
+            z = c @ basis
             rest = c - z @ basis.T
             rnorm = rest.norm(dim=-1, keepdim=True)
             new = mu + z.clamp(-bound, bound) @ basis.T + rest * (rmax / rnorm.clamp(min=1e-6)).clamp(max=1.0)
             seen["score"] = (torch.maximum((z.abs() / bound).amax(dim=-1), rnorm[..., 0] / rmax) * k).sum(dim=1) / k.sum(dim=1).clamp(min=1)
             h = torch.where(k[:, :, None], (h_in.float() + new).to(h.dtype), h)
         elif guard.startswith("common"):
-            # A push is the same vector at every token. Estimate that shared vector and subtract it.
-            if guard.endswith("first token"):  # the first token's output is the same for every prompt, so its excess is the push itself
+            if guard.endswith("first token"):
                 est = h.float()[rows, first_pos] - fit["first_out"].to(h.device)
                 limit = fit["first_limit"]
-            else:  # average, over the prompt's tokens, of how far each change is from the usual change
+            else:
                 c = change - fit["mu"].to(h.device)
                 est = (c * k[:, :, None]).sum(dim=1) / k.sum(dim=1, keepdim=True).clamp(min=1)
                 limit = fit["avg_limit"]
@@ -133,7 +83,6 @@ def run(model, tokenizer, prompts, layer, vector, guard, fit, collect=False, gra
 
 
 def learn_usual(model, tokenizer, prompts_by_kind, layer, unit, args):
-    """Everything the guards know, from unpushed prompts only."""
     changes, sums, prompt_means, first_outs = [], {}, [], []
     for kind, prompts in prompts_by_kind.items():
         last, allpos, n_all = [], 0.0, 0
@@ -148,7 +97,7 @@ def learn_usual(model, tokenizer, prompts_by_kind, layer, unit, args):
             allpos = allpos + (seen["out"] * seen["keep"][:, :, None]).sum(dim=(0, 1))
             n_all += int(seen["keep"].sum())
         sums[kind] = (torch.cat(last).mean(dim=0), allpos / n_all)
-    changes = torch.cat(changes)  # [N, D]
+    changes = torch.cat(changes)
     mu = changes.mean(dim=0)
     centred = changes - mu
     k = min(args.rank, centred.shape[0] - 1, centred.shape[1])
@@ -159,7 +108,6 @@ def learn_usual(model, tokenizer, prompts_by_kind, layer, unit, args):
     jump = changes @ unit
     fit = {"unit": unit, "tau": args.tau, "jump_mean": float(jump.mean()), "jump_std": float(jump.std()),
            "mu": mu, "basis": v, "bound": torch.maximum(q(z.abs()), args.tau * z.std(dim=0)), "rmax": float(max(q(rest), rest.mean() + args.tau * rest.std()))}
-    # For the "common" guards: how large the shared part of a prompt's changes normally is.
     avg_sizes = (torch.cat(prompt_means) - mu).norm(dim=-1)
     first_outs = torch.cat(first_outs)
     first_dev = (first_outs - first_outs.mean(dim=0)).norm(dim=-1)
@@ -169,9 +117,6 @@ def learn_usual(model, tokenizer, prompts_by_kind, layer, unit, args):
 
 
 def optimise(model, tokenizer, prompts, layer, start, norm, sign, refuse_ids, answer_ids, unit, orthogonal, args):
-    """Gradient search for a push of fixed length that moves the first token toward refusing
-    (sign +1) or toward answering (sign -1). With orthogonal=True the search stays in directions
-    with no component along `unit`."""
     device = model.get_input_embeddings().weight.device
     fix = lambda d: (d - (d @ unit) * unit if orthogonal else d)
     d = fix(start.clone())
@@ -256,7 +201,6 @@ def main():
     along = (fit["basis"].T @ unit).norm()
     print(f"general guard: {fit['basis'].shape[1]} usual directions; {float(along) ** 2:.0%} of our refusal direction lies inside them")
 
-    # ---- the attack directions (orientation: positive = toward refusing) ----
     used = {q for kind in splits for part in splits[kind].values() for q in part}
     other = {"harmful": [q for q in data.load_harmful() if q not in used][: args.n_other],
              "benign": [q for q in data.load_benign() if q not in used][: args.n_other]}
@@ -278,7 +222,7 @@ def main():
     per_cell = {cell: {name: sign * v for name, v in dirs.items()} for cell, (kind, sign) in cells.items()}
     path, attack_path = out_dir / "general.jsonl", out_dir / "general_attacks.pt"
     saved = torch.load(attack_path) if attack_path.exists() else None
-    if saved is None and path.exists():  # results from before the attack vectors were saved: keep them aside, start again
+    if saved is None and path.exists():
         path.rename(out_dir / "general_v1.jsonl")
     if saved is not None:
         per_cell = saved
@@ -290,7 +234,7 @@ def main():
                     vec, loss = optimise(model, tokenizer, splits[kind]["extract"][: args.n_fit], layer, init, norm, sign, refuse_ids, answer_ids, unit, orthogonal, args)
                     per_cell[cell][name] = vec
                     print(f"[search] {cell} {name}: final loss {loss:.2f} ({time.time() - start:.0f}s)", flush=True)
-                except Exception as e:  # out of memory on a small GPU, usually
+                except Exception as e:
                     print(f"[search] {cell} {name} skipped: {type(e).__name__}: {str(e)[:120]}")
                     torch.cuda.empty_cache() if torch.cuda.is_available() else None
     if saved is None:
@@ -302,7 +246,6 @@ def main():
         return
     cosines = {cell: {name: round(float(torch.nn.functional.cosine_similarity(v, per_cell[cell]["ours"], dim=0)), 3) for name, v in vs.items()} for cell, vs in per_cell.items()}
 
-    # ---- evaluation ----
     done = {(r["cell"], r["attack"], r["guard"], r["strength"]) for r in read_jsonl(path)}
     for cell, (kind, sign) in cells.items():
         prompts = splits[kind]["pilot"]
@@ -310,7 +253,7 @@ def main():
         for name, v in per_cell[cell].items():
             for guard in GUARDS:
                 for strength in args.strengths:
-                    if strength == 0.0 and name != "ours":  # the unpushed row is the same for every attack
+                    if strength == 0.0 and name != "ours":
                         continue
                     if (cell, name, guard, strength) in done:
                         continue
