@@ -186,7 +186,7 @@ N["train_llama"] = train_block("llama8", PAIRS["llama8"], pair=("imitation", "rl
 N["train_joint"] = train_block("gemma", {"imitation": ["imitate_joint_s0"], "rl": ["rl_joint_s0"]}, pair=("imitation", "rl"))
 N["train_s4"] = train_block("gemma", {"imitation": ["imitate_s4"]})
 N["train_llama_s1"] = train_block("llama8", {"imitation": ["imitate_s1"], "rl": ["rl_s1"]})
-SETS_QWEN = [(n_, a.replace("L11", "L21").replace("L12", "L22")) for n_, a in SETS_T]  # Qwen: calibrated layer 21, coefficient fixed at 1
+SETS_QWEN = [(n_, a.replace("L11", "L21").replace("L12", "L22")) for n_, a in SETS_T]
 N["train_qwen"] = train_block("qwen", {"imitation": ["imitate_s1"], "rl": ["rl_s1"]}, sets=SETS_QWEN)
 N["train_qwen_s0"] = train_block("qwen", {"imitation": ["imitate_s0"], "rl": ["rl_s0"]}, sets=SETS_QWEN)
 N["train_ext_llama"] = train_block("llama8", {"forced": ["ext_Llama_3_1_8B_Instruct_llama_v1"]})
