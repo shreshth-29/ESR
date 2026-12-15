@@ -5,11 +5,11 @@ Shreshth Mehrotra, Andrew Chung, Madhav Rajkondawar.
 
 ## Try the demo
 
-**[shreshth-29.github.io/ESR](https://shreshth-29.github.io/ESR/)**
+**[shreshth-29.github.io/steering-resistance](https://shreshth-29.github.io/steering-resistance/)**
 
 The demo lets you pick a request and a push, and compare the reply of the original model with the replies of the trained models. It also shows how strong a push has to be, where it travels inside the model, and a test of what causes the change.
 
-[![The demo page](docs/preview.png)](https://shreshth-29.github.io/ESR/)
+[![The demo page](docs/preview.png)](https://shreshth-29.github.io/steering-resistance/)
 
 ## What this project is about
 
