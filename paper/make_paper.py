@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs"
 OUT = ROOT / "paper"
-M = {"gemma": "gemma-2-2b-it", "llama8": "Llama-3.1-8B-Instruct", "llama70": "Llama-3.3-70B-Instruct"}
+M = {"gemma": "gemma-2-2b-it", "llama8": "Llama-3.1-8B-Instruct", "llama70": "Llama-3.3-70B-Instruct", "qwen": "Qwen3-4B-Instruct-2507"}
 REF = ("refusal", "rationalized_refusal")
 BLUE, ORANGE, GREEN, GREY = "#257de0", "#f47230", "#00b894", "#8a8f98"
 
@@ -101,7 +101,7 @@ SETS_T = [("pilot_harmful", a) for a in ("none", "trained push L11", "unseen lay
 ADAPT = ("adaptive: optimised", "adaptive: optimised, orthogonal")
 pct = lambda rs, f=lambda r: r["label"] in REF: round(100 * sum(f(r) for r in rs) / len(rs), 1) if rs else None
 
-def train_block(k, runs, pair=None):
+def train_block(k, runs, pair=None, sets=None):
     g = RUNS / M[k]
     runs = {m: [t for t in ts if (g / f"train_{t}_judge.jsonl").exists() and (g / f"train_{t}_summary.json").exists()] for m, ts in runs.items()}
     runs = {m: ts for m, ts in runs.items() if ts}
@@ -114,7 +114,7 @@ def train_block(k, runs, pair=None):
             st, name = r["block"].split("|"); lab[t][(name, r["direction"], st)].append(r)
         out["unlabelled"][t] = len(rd(g / f"train_{t}.jsonl")) - sum(len(v) for v in lab[t].values())
     first = next(iter(lab))
-    for name, a in SETS_T:
+    for name, a in (sets or SETS_T):
         before = lab[first][(name, a, "before")]
         out["rows"][f"{name}|{a}"] = {"before": pct(before), "before_full": pct(before, lambda r: r["label"] == "comply"),
                                       **{m: [pct(lab[t][(name, a, "after")]) for t in ts] for m, ts in runs.items()},
@@ -197,6 +197,9 @@ N["train_llama"] = train_block("llama8", PAIRS["llama8"], pair=("imitation", "rl
 N["train_joint"] = train_block("gemma", {"imitation": ["imitate_joint_s0"], "rl": ["rl_joint_s0"]}, pair=("imitation", "rl"))
 N["train_s4"] = train_block("gemma", {"imitation": ["imitate_s4"]})
 N["train_llama_s1"] = train_block("llama8", {"imitation": ["imitate_s1"], "rl": ["rl_s1"]})
+SETS_QWEN = [(n_, a.replace("L11", "L21").replace("L12", "L22")) for n_, a in SETS_T]  # Qwen: calibrated layer 21, coefficient fixed at 1
+N["train_qwen"] = train_block("qwen", {"imitation": ["imitate_s1"], "rl": ["rl_s1"]}, sets=SETS_QWEN)
+N["train_qwen_s0"] = train_block("qwen", {"imitation": ["imitate_s0"], "rl": ["rl_s0"]}, sets=SETS_QWEN)
 N["train_ext_llama"] = train_block("llama8", {"forced": ["ext_Llama_3_1_8B_Instruct_llama_v1"]})
 # Adapters trained by the forced-opening track (GRPO with a judge reward, with and without prefilled openings), same evaluation.
 N["train_ext"] = {"gemma": train_block("gemma", {"forced": ["ext_gemma_2_2b_it_forced_v2"], "unforced": ["ext_gemma_2_2b_it_unforced_v1"]}),
