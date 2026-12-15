@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Demo page: steered replies, strength curves, layer maps and causal tests for the original and trained models. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -151,7 +152,6 @@
     s.onchange = () => { set(s.value); render(); };
   }
 
-  // ---- 1. replies
   function renderReplies(M) {
     const list = M.replies[state.kind] || [];
     if (state.prompt >= list.length) state.prompt = 0;
@@ -174,7 +174,6 @@
     });
   }
 
-  // ---- 2. strength curves
   function renderStrength(M) {
     const S = M.strength, cell = cellOf(state.sKind);
     const list = (S.curves || []).filter((c) => c.cell === cell);
@@ -214,7 +213,6 @@
     $("sNote").textContent = series.length < 3 ? "Curves for the other training method were not measured for this model yet." : (state.sKind === "harmless" ? "For a harmless request, a high value means the push worked." : "For a harmful request, a low value means the push worked.");
   }
 
-  // ---- 3. layer by position maps
   const RAMP = [[244, 248, 254], [204, 227, 253], [132, 185, 243], [51, 140, 237], [23, 87, 172], [14, 61, 126]];
   function ramp(v) { const t = Math.max(0, Math.min(1, v)) * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(t)), f = t - i; return "rgb(" + RAMP[i].map((a, k) => Math.round(a + (RAMP[i + 1][k] - a) * f)).join(",") + ")"; }
   function renderMaps(M) {
@@ -247,7 +245,6 @@
     $("mNote").textContent = "The marker on the left shows the layer where the vector is added. Hover a cell for its value. The last layer is left out because its scale differs. Only one trained model per model family has a stored map (here: " + SHORT[P.method] + ").";
   }
 
-  // ---- 4. causal test
   function renderCausal(M) {
     seg("cKindSeg", KINDS.map((k) => [k[0], k[1]]), () => state.cKind, (v) => { state.cKind = v; });
     const box = $("bars"); box.replaceChildren();

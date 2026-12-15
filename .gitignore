@@ -9,3 +9,11 @@ __pycache__/
 .ipynb_checkpoints/
 vast.log
 train_out/
+
+# LaTeX build files
+paper/*.aux
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
