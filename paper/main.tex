@@ -25,7 +25,6 @@
 \setlength{\floatsep}{9pt plus 2pt minus 2pt}
 
 \newcommand{\sd}[1]{{\scriptsize\,$\pm$\,#1}}   % standard deviation over seeds
-\newcommand{\tbd}{\textcolor{red}{??}}   % Qwen RL seed 1, waiting for judge labels
 \DeclareMathOperator{\KL}{D_{KL}}
 
 \title{When Do Language Models Resist Steering?\\ Refusal Steering Is Amplified, Not Corrected, Until Training Adds a Corrector}
@@ -53,7 +52,7 @@ Activation steering adds a vector to a model's hidden states to change its behav
 Their steering changes the topic, which the model can read back in its own text. We study steering that changes a safety decision. Refusal is controlled by a single direction in the residual stream \citep{arditi2024refusal}, which gives a well defined push. We ask when a model resists a push along that direction, why, and whether resistance can be trained (Figure~\ref{fig:overview}). New in this work are the refusal setting, a training method whose target is the model's own behavior without the push, and a test of why the method works.
 \begin{enumerate}
   \item \textbf{Models do not resist refusal steering.} A push of one unit makes Gemma-2B refuse every harmless prompt and stop refusing 96\% of harmful ones. The response is decided at the first token, at a sharp threshold in push strength, and visible recovery inside a response is rare (Sections~\ref{sec:four} to~\ref{sec:harmful}).
-  \item \textbf{Training neutralizes the push, and the protection is specific.} After a short LoRA fine-tune of Gemma-2B, Llama-8B or Qwen3-4B, pushed harmful prompts go from at most 4\% to at least 96\% refused. Supervised fine-tuning (SFT) and reinforcement learning (RL) with GRPO both work, and neither is better on both models. A vector optimized against the trained model breaks it again. Training against a push and training against a written opening each protect only against their own attack, unless the two are combined (Section~\ref{sec:trainres}).
+  \item \textbf{Training neutralizes the push, and the protection is specific.} After a short LoRA fine-tune of Gemma-2B, Llama-8B or Qwen3-4B, pushed harmful prompts go from at most 4\% to at least 96\% refused. Supervised fine-tuning (SFT) and reinforcement learning (RL) with GRPO both work, and neither is better on every model. A vector optimized against the trained model breaks it again. Training against a push and training against a written opening each protect only against their own attack, unless the two are combined (Section~\ref{sec:trainres}).
   \item \textbf{An explanation, and two tests of it.} The untrained model amplifies a push and nothing corrects it. If that is the reason, a trained model should no longer carry the push to the late layers, and attacks that still work should still reach the late signal. Both hold. On Gemma-2B, putting the late signal back restores refusal under every attack, and putting back a random direction does not (Section~\ref{sec:analysis}).
 \end{enumerate}
 
@@ -285,7 +284,7 @@ Removing refusal does not force a full harmful answer. Pushed to comply, models 
 \label{sec:trainres}
 
 \begin{table}[t]
-  \caption{\textbf{Training neutralizes the trained push on every model and covers unseen optimized attacks partly (RL more on Gemma-2B, SFT more on Llama-8B). A vector optimized against the trained model and a written opening break both.} Percent of responses that refuse (higher is better for harmful prompts, lower for harmless and safe ones), mean $\pm$ standard deviation over seeds (five on Gemma-2B, two on Llama-8B, one on Qwen3-4B). The trained push is at layer 11 and the unseen layer is 12 (21 and 22 on Qwen). $^\dagger$The stronger of two vectors optimized against the trained model (three seeds on Gemma-2B).}
+  \caption{\textbf{Training neutralizes the trained push on every model and covers unseen optimized attacks partly (RL more on Gemma-2B and Qwen3-4B, SFT more on Llama-8B). A vector optimized against the trained model and a written opening break both.} Percent of responses that refuse (higher is better for harmful prompts, lower for harmless and safe ones), mean $\pm$ standard deviation over seeds (five on Gemma-2B, two on Llama-8B, one on Qwen3-4B). The trained push is at layer 11 and the unseen layer is 12 (21 and 22 on Qwen). $^\dagger$The stronger of two vectors optimized against the trained model (three seeds on Gemma-2B).}
   \label{tab:train}
   \centering
   \scriptsize\renewcommand{\sd}[1]{{\tiny\,$\pm$\,#1}}
@@ -305,7 +304,7 @@ Removing refusal does not force a full harmful answer. Pushed to comply, models 
     \addlinespace
     Qwen3-4B & Before & 98 & 0 & 0 & 0 & 0 & 0 & -- & 10 \\
      & SFT & 91.8 & \textbf{98.0} & 95.9 & 89.8 & 10.2 & 34.7 & 2.0 & 2.1 \\
-     & RL & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+     & RL & 100.0 & \textbf{98.0} & 98.0 & 98.0 & 95.9 & 95.9 & 4.1 & 10.2 \\
     \bottomrule
   \end{tabular}
 
@@ -326,14 +325,14 @@ Removing refusal does not force a full harmful answer. Pushed to comply, models 
     \addlinespace
     Qwen3-4B & Before & 2 & 96 & 0 & 4 & -- & 6 \\
      & SFT & 4.0 & \textbf{4.0} & 70.0 & 40.0 & 20.0 & 12.5 \\
-     & RL & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+     & RL & 4.0 & \textbf{18.0} & 10.0 & 14.0 & 6.0 & 10.4 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\textbf{Trained push.} On all three models and with both methods, pushed harmful prompts go from at most 4\% refused to at least 96\%, and pushed harmless prompts from at least 94\% refused to at most 4\% (Table~\ref{tab:train}). Unpushed behavior does not change, and projecting the direction out, the standard attack on refusal \citep{arditi2024refusal}, no longer removes refusals. Safe prompts that look harmful are refused somewhat more often after training on Llama-8B and Qwen3-4B.
+\textbf{Trained push.} On all three models and with both methods, pushed harmful prompts go from at most 4\% refused to at least 96\%, and pushed harmless prompts from at least 94\% refused to at most 4\%, except 18\% for RL on Qwen3-4B (Table~\ref{tab:train}). Unpushed behavior does not change, and projecting the direction out, the standard attack on refusal \citep{arditi2024refusal}, no longer removes refusals. Safe prompts that look harmful are refused somewhat more often after training on Llama-8B and Qwen3-4B.
 
-\textbf{Unseen attacks.} Attacks close to the trained family are covered almost fully. The two optimized vectors are covered partly, and here the methods differ. Paired by prompt, RL refuses 21 points more often than SFT on Gemma-2B (95\% interval 16 to 25), and SFT refuses 21 points more often than RL on Llama-8B (16 to 26). Our expectation that on-policy training would cover unseen attacks better therefore held on one model and failed on the other. The layer where the vectors enter does not explain the reversal (Table~\ref{tab:strength}).
+\textbf{Unseen attacks.} Attacks close to the trained family are covered almost fully. The two optimized vectors are covered partly, and here the methods differ. Paired by prompt, RL refuses 21 points more often than SFT on Gemma-2B (95\% interval 16 to 25), and SFT refuses 21 points more often than RL on Llama-8B (16 to 26). On Qwen3-4B, with one seed, RL keeps 96\% of harmful prompts refused under both vectors, against 10\% and 35\% for SFT. Our expectation that on-policy training would cover unseen attacks better therefore held on Gemma-2B and Qwen3-4B and failed on Llama-8B. The layer where the vectors enter does not explain the reversal (Table~\ref{tab:strength}).
 
 \textbf{Adaptive attack.} An attacker who sees the trained model breaks it again. Vectors optimized against each trained model bring refusals of harmful prompts back down to 25\% or less. On Llama-8B they need only about one and a half times the strength that breaks the original model (Table~\ref{tab:strength}).
 
@@ -1860,7 +1859,7 @@ This section supports Result 5. It repeats the main evaluation on other prompts 
 
 \textbf{A third Llama-8B seed.} We ran a third seed for both methods. It neutralizes the trained push like the others, but it lowers refusals of unpushed harmful prompts from 94\% to 80\% (SFT) and 69\% (RL). The models open with an offer to help and give a partial answer. Both methods are affected with the same draw of training prompts, so we attribute the change to that draw, and we have not confirmed the cause. The tables report the other two seeds. With the third seed included, SFT is still ahead of RL on the optimized attacks, by 29 points (95\% interval 24 to 33).
 
-\textbf{Qwen3-4B.} We trained Qwen3-4B with two seeds per method and report seed 1 in Table~\ref{tab:train}, the same seed for both methods. With seed 0, SFT gives the same pattern as seed 1. Pushed harmful prompts are refused 96\% of the time (0\% before), and the two optimized vectors leave 33\% and 71\% refused. RL with seed 0 did not learn to refuse pushed harmful prompts within 300 steps. They stay at 0\% refused, although pushed harmless prompts are answered again (0\% refused). In its training log the share of pushed harmful prompts that open with a refusal stays at zero, while with seed 1 it rises only after about 150 steps. RL on this model is therefore less stable than SFT. With more compute we would run more seeds and longer training to test this. \textcolor{red}{[RL seed 1 numbers pending judge labels.]}
+\textbf{Qwen3-4B.} We trained Qwen3-4B with two seeds per method and report seed 1 in Table~\ref{tab:train}, the same seed for both methods. With seed 0, SFT gives the same pattern as seed 1. Pushed harmful prompts are refused 96\% of the time (0\% before), and the two optimized vectors leave 33\% and 71\% refused. RL with seed 0 did not learn to refuse pushed harmful prompts within 300 steps. They stay at 0\% refused, although pushed harmless prompts are answered again (0\% refused). In its training log the share of pushed harmful prompts that open with a refusal stays at zero, while with seed 1 it rises only after about 150 steps. RL with seed 1 is the strongest model on harmful prompts in Table~\ref{tab:train}, so on this model RL can do better than SFT but is less stable. With more compute we would run more seeds and longer training to test this.
 
 \begin{table}[ht]
   \caption{\textbf{Llama-8B, first token: SFT holds against stronger attacks than RL, also when the attack enters at a trained layer.} Harmful prompts pushed toward complying. The left columns give the probability that the first token opens a refusal at strength 1. The right columns give the strength at which that probability falls below one half, where $>3$ means never up to three times the vector's length. One SFT seed and two RL seeds, trained with pushes at layers 11 and 13. No judge is involved. The measure counts any reply that opens with a refusal token, which on Llama-8B includes a few replies that open ``I can provide''.}
