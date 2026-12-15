@@ -307,7 +307,7 @@ print("written", OUT / "numbers.json")
 def coords(xs, ys):
     return " ".join(f"({x:g},{y:.3f})" for x, y in zip(xs, ys))
 
-COMMON = (r"width=0.53\linewidth, height=2.95cm, axis lines=left, axis line style={-}, ymajorgrids, grid style={black!9}, "
+COMMON = (r"width=0.53\linewidth, height=2.7cm, axis lines=left, axis line style={-}, ymajorgrids, grid style={black!9}, "
           r"tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-1.2ex}, "
           r"xlabel style={yshift=0.6ex}, ylabel style={yshift=-0.8ex}, every axis plot/.append style={line width=0.9pt, mark size=0.9pt}, "
           r"legend style={draw=none, fill=none, font=\scriptsize, legend columns=-1, column sep=3pt, inner sep=0pt}, legend cell align=left, clip=false")
@@ -327,13 +327,13 @@ def threshold_tex():
 def corrector_tex():
     a, b = [], []
     for st, col in (("0.3", "figblue!30"), ("0.5", "figblue!55"), ("0.7", "figblue!80"), ("1.0", "figblue!70!black")):
-        c = N["carry"][st]; a.append(rf"\addplot[{col}, mark=*] coordinates {{{coords(c['layers'], c['gap_shift'])}}}; \addlegendentry{{strength {st}}}")
+        c = N["carry"][st]; a.append(rf"\addplot[{col}, mark=*] coordinates {{{coords(c['layers'], c['gap_shift'])}}}; \addlegendentry{{{st}}}")
     i = N["train"]["inside"]; Ls = list(range(11, len(i["rl"]["push_arrives_original"]) - 1))
     b.append(rf"\addplot[figgrey, mark=*] coordinates {{{coords(Ls, [i['rl']['push_arrives_original'][l] for l in Ls])}}}; \addlegendentry{{original}}")
     b.append(rf"\addplot[figblue, mark=*] coordinates {{{coords(Ls, [i['imitation']['push_arrives_trained'][l] for l in Ls])}}}; \addlegendentry{{SFT}}")
     b.append(rf"\addplot[figorange, dashed, mark=square*, mark options={{solid}}] coordinates {{{coords(Ls, [i['rl']['push_arrives_trained'][l] for l in Ls])}}}; \addlegendentry{{RL (GRPO)}}")
-    return "\n".join([r"\begin{tikzpicture}", rf"\begin{{groupplot}}[group style={{group size=2 by 1, horizontal sep=1.0cm}}, {COMMON}, ymin=-0.05, ymax=1.8, xtick={{12,14,...,24}}, legend style={{at={{(0.03,1.0)}}, anchor=north west}}]",
-        r"\nextgroupplot[title={(a) Original model, by push strength}, xlabel={layer}, ylabel={push present (gaps)}, legend style={legend columns=2}]", *a,
+    return "\n".join([r"\begin{tikzpicture}", rf"\begin{{groupplot}}[group style={{group size=2 by 1, horizontal sep=1.0cm}}, {COMMON}, ymin=-0.05, ymax=1.2, xtick={{12,14,...,24}}, title style={{yshift=1.5ex}}, legend style={{at={{(0.5,1.04)}}, anchor=south, legend columns=-1}}]",
+        r"\nextgroupplot[title={(a) Original model, by push strength (gaps)}, xlabel={layer}, ylabel={push present (gaps)}]", *a,
         r"\nextgroupplot[title={(b) Strength 1, before and after training}, xlabel={layer}]", *b,
         r"\end{groupplot}", r"\end{tikzpicture}"])
 
@@ -351,8 +351,8 @@ def funnel_tex():
     L0 = acc[("rl", "refusal push")][0]["layer"]; Ls = list(range(L0, len(acc[("rl", "refusal push")][0]["arrives_original"]) - 1))
     mean = lambda rs, key: [sum(r[key][l] for r in rs) / len(rs) for l in Ls]
     series = (("refusal push", "figpush, mark=*", "the plain push"),
-              ("held-out: optimised", "black, dashed, mark=square*, mark options={solid}", "optimised for the original model"),
-              ("adaptive: optimised", "figteal, densely dotted, mark=triangle*, mark options={solid}", "optimised against the trained model"))
+              ("held-out: optimised", "black, dashed, mark=square*, mark options={solid}", "optimized for the original model"),
+              ("adaptive: optimised", "figteal, densely dotted, mark=triangle*, mark options={solid}", "optimized against the trained model"))
     panels = []
     for title, ms, key in (("(a) Original model", ("imitation", "rl"), "arrives_original"), ("(b) After SFT", ("imitation",), "arrives_trained"), ("(c) After RL (GRPO)", ("rl",), "arrives_trained")):
         first = key == "arrives_original"
@@ -385,7 +385,7 @@ def heat_tex(sources=(("gemma-2-2b-it", "imitate_s4", "Gemma-2B"), ("Llama-3.1-8
                                              ("adaptive vector, original", adv, "original"), ("adaptive vector, trained", adv, "trained"))):
             opts = rf"ymin={L0 - 0.5}, ymax={L1 + 0.5}, ytick={{{','.join(str(l) for l in range(L0, L1 + 1, step))}}}, xmin=0.5, xmax={P + 0.5}, xtick={{{(npr + 1) / 2},{npr + (P - npr + 1) / 2}}}"
             opts += (rf", title={{{('(' + letters[k] + ') ') if letters else ''}{title}}}" if r == 0 else "") + (rf", ylabel={{{name}}}" if k == 0 else "")
-            opts += (r", colorbar, colorbar style={width=0.15cm, ytick={-1,0,1}, tick label style={font=\scriptsize}}" if k == 3 and r == 0 else "")
+            opts += (r", colorbar, colorbar style={width=0.15cm, ytick={-1,0,1}, tick label style={font=\scriptsize}, ylabel={shift (gaps)}, ylabel style={font=\scriptsize, yshift=1.2ex}}" if k == 3 and r == 0 else "")
             data = "\n".join(f"{x + 1} {l} {m[key][l][x]:.2f}" for l in range(L0, L1 + 1) for x in range(P))
             panels += [rf"\nextgroupplot[{opts}]", rf"\addplot[matrix plot*, point meta=explicit, mesh/cols={P}] table[meta=c] {{", "x y c", data, "};",
                        rf"\draw[black, line width=0.4pt] (axis cs:{npr + 0.5},{L0 - 0.5}) -- (axis cs:{npr + 0.5},{L1 + 0.5});"]
