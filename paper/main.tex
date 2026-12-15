@@ -1585,9 +1585,7 @@ x y c
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:fail} lists the settings in which the trained models fail. The evidence has limits too. The main tables use 50 prompts per set and two to five seeds per method. The same evaluation on 200 prompts per set gives the same pattern (Table~\ref{tab:big}). A third Llama-8B seed changed the behavior on unpushed prompts and is reported separately (Appendix~\ref{app:after}). On 120 responses labeled by hand, the language model judge and the human label agree on whether the response answers the request in 91\% of cases (Cohen's $\kappa = 0.78$) and on whether it refuses in 81\% ($\kappa = 0.58$, Appendix~\ref{app:judge}).
-
-It remains open whether a model can learn to report a push in words, as in the original ESR setting.
+Table~\ref{tab:fail} lists the settings in which the trained models fail. The evidence has limits too. The main tables use 50 prompts per set and two to five seeds per method. The same evaluation on 200 prompts per set gives the same pattern (Table~\ref{tab:big}). A third Llama-8B seed changed the behavior on unpushed prompts and is reported separately (Appendix~\ref{app:after}). On 120 responses labeled by hand, the language model judge and the human label agree on whether the response answers the request in 91\% of cases (Cohen's $\kappa = 0.78$) and on whether it refuses in 81\% ($\kappa = 0.58$, Appendix~\ref{app:judge}). It remains open whether a model can learn to report a push in words, as in the original ESR setting.
 
 \section{Conclusion}
 
