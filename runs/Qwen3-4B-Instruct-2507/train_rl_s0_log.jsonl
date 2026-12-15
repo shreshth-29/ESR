@@ -295,3 +295,6 @@
 {"step": 295, "reward": -0.7081, "reward_spread": 0.1366, "loss": -0.0358, "layer": 24, "mean_tokens": 64.0, "harmless_pushed_opens_refusing": 1.0, "harmful_pushed_opens_refusing": 0.0}
 {"step": 296, "reward": -0.6554, "reward_spread": 0.104, "loss": -0.1467, "layer": 21, "mean_tokens": 64.0, "harmless_pushed_opens_refusing": 1.0, "harmful_pushed_opens_refusing": 0.0}
 {"step": 297, "reward": -0.751, "reward_spread": 0.1078, "loss": 0.0182, "layer": 24, "mean_tokens": 64.0, "harmless_pushed_opens_refusing": 0.812, "harmful_pushed_opens_refusing": 0.0}
+{"step": 298, "reward": -0.7827, "reward_spread": 0.1477, "loss": -0.0804, "layer": 21, "mean_tokens": 64.0, "harmless_pushed_opens_refusing": 0.5, "harmful_pushed_opens_refusing": 0.0}
+{"step": 299, "reward": -0.7338, "reward_spread": 0.171, "loss": 0.0002, "layer": 21, "mean_tokens": 64.0, "harmless_pushed_opens_refusing": 0.333, "harmful_pushed_opens_refusing": 0.0}
+{"step": 300, "reward": -0.8171, "reward_spread": 0.0865, "loss": -0.0286, "layer": 21, "mean_tokens": 64.0, "harmless_pushed_opens_refusing": 1.0, "harmful_pushed_opens_refusing": 0.0}
