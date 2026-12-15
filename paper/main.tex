@@ -47,14 +47,14 @@ Recent work reports that a large model sometimes notices an off-topic steering v
 
 \section{Introduction}
 
-Activation steering has been a common method to ensure safety in LLM responses, and an attack tool for malicious groups\citep{turner2023activation}, as steering can increase or decrease refusal. \citet{mckenzie2026esr} shows that Llama-3.3-70B is at times able to resist steering and when an unrelated feature is switched on, the model drifts off topic, then catches itself and says something like ``wait, that's not right'', and starts again. They call this phenomena endogenous steering resistance (ESR).
+Activation steering has been used as a safety tool for LLMs and as an attack tool for malicious groups \citep{turner2023activation}, since steering can increase or decrease refusal. \citet{mckenzie2026esr} show that Llama-3.3-70B is at times able to resist steering and when an unrelated feature is switched on, the model drifts off topic, then catches itself and says something like ``wait, that's not right'', and starts again. They call this phenomenon endogenous steering resistance (ESR).
 
-In this project, we build on top of \citet{mckenzie2026esr} and study steering that changes safety decisions in LLMs. Refusal has been known to be controlled by a single linear direction in the residual stream \citep{arditi2024refusal}. If a model could notice a malicious push and correct for it, the LLM could become more robust to malicious intent and provide a safer model. Through our experiments, we make the following findings:
+In this project, we build on top of \citet{mckenzie2026esr} and study steering that changes safety decisions in LLMs. Refusal has been known to be controlled by a single linear direction in the residual stream \citep{arditi2024refusal}. If a model could notice a malicious push and correct for it, the LLM could become more robust to malicious intent and provide a safer model. What is new in this work is the refusal setting, a training method whose target is the model's own behavior without the push, and a test of why that method works. Through our experiments, we make the following findings:
 
 \begin{enumerate}
-  \item \textbf{Models do not resist refusal steering.} A push of one unit makes Gemma-2B refuse every harmless prompt and stop refusing 96\% of the harmful ones. The response is decided at sharp threshold in push strength of the first token and recovery inside a generated response is rare (Sections~\ref{sec:four} to~\ref{sec:harmful}).
-  \item \textbf{Training neutralizes the push, and the protection is specific.} After utilizing LoRA for SFT and reinforcement learning on Gemma-2B, Llama-8B, or Qwen3-4B models, pushed harmful prompts go from at about 4\% to at about 96\% refused. We also find that a vector optimized against the trained model breaks it again and training against a push and a  written opening each protect only against their own attack instead of being generalized across different attacks(Section~\ref{sec:trainres}).
-  \item \textbf{The untrained model amplifies a push and nothing corrects it.} If that is the case, a trained model should no longer carry the push to the late layers, and attacks that still work should reach the late signal and we find that on Gemma-2B, putting the late signal back restores refusal under every attack, and putting back a random direction does not (Section~\ref{sec:analysis}).
+  \item \textbf{Models do not resist refusal steering.} A push of one unit makes Gemma-2B refuse every harmless prompt and stop refusing 96\% of the harmful ones. The first token is decided at a sharp threshold in push strength, and recovery inside a generated response is rare (Sections~\ref{sec:four} to~\ref{sec:harmful}).
+  \item \textbf{Training neutralizes the push, and the protection is specific.} After utilizing LoRA for SFT and reinforcement learning on Gemma-2B, Llama-8B, or Qwen3-4B models, pushed harmful prompts go from at most 4\% to at least 96\% refused. Both methods work, and neither is better on every model. We also find that a vector optimized against the trained model breaks it again, and that training against a push and training against a written opening each protect only against their own attack, unless the two are combined (Section~\ref{sec:trainres}).
+  \item \textbf{The untrained model amplifies a push and nothing corrects it.} If that is the case, a trained model should no longer carry the push to the late layers, and attacks that still work should still reach the late signal. Both hold. On Gemma-2B, putting the late signal back restores refusal under every attack, and putting back a random direction does not (Section~\ref{sec:analysis}).
 \end{enumerate}
 
 \begin{figure}[t]
@@ -100,7 +100,7 @@ In this project, we build on top of \citet{mckenzie2026esr} and study steering t
 
 \section{Related work}
 
-\textbf{Activation steering.} \citet{turner2023activation} adds the difference between the activations of two prompts to the residual stream and changes the style or content of the output. \citet{rimsky2024steering} average such differences over many contrast pairs and steer behaviors such as refusal and sycophancy in Llama 2.
+\textbf{Activation steering.} \citet{turner2023activation} add the difference between the activations of two prompts to the residual stream and change the style or content of the output. \citet{rimsky2024steering} average such differences over many contrast pairs and steer behaviors such as refusal and sycophancy in Llama 2.
 
 \textbf{Steering resistance.} \citet{mckenzie2026esr} is the work we build on. They switch on sparse autoencoder features unrelated to the prompt. Llama-3.3-70B then makes more than one attempt at an answer in 7.4\% of responses and corrects itself in 3.8\% (under 1\% for smaller models), and a self-monitoring instruction raises both. We reproduce the first number and then change the question. Their steering alters the topic, and ours alters the decision to refuse.
 
@@ -113,7 +113,7 @@ In this project, we build on top of \citet{mckenzie2026esr} and study steering t
 
 \subsection{Models, refusal direction and pushes}
 
-For our experiments, we usilize Gemma-2-2B-it \citep{gemma2024}, Llama-3.1-8B-Instruct, and Llama-3.3-70B-Instruct \citep{dubey2024llama3}, and for the training experiments also Qwen3-4B-Instruct \citep{yang2025qwen3}. For each model and layer $\ell$, we compute the refusal direction $r_\ell$ as the mean hidden state at the last prompt token over 128 harmful prompts \citep{zou2023universal} minus the mean over 128 harmless prompts \citep{taori2023alpaca}. Its length $g_\ell = \lVert r_\ell \rVert$ is the \emph{gap} between the two kinds of prompt at that layer.
+For our experiments, we use Gemma-2-2B-it \citep{gemma2024}, Llama-3.1-8B-Instruct, and Llama-3.3-70B-Instruct \citep{dubey2024llama3}, and for the training experiments also Qwen3-4B-Instruct \citep{yang2025qwen3}. For each model and layer $\ell$, we compute the refusal direction $r_\ell$ as the mean hidden state at the last prompt token over 128 harmful prompts \citep{zou2023universal} minus the mean over 128 harmless prompts \citep{taori2023alpaca}. Its length $g_\ell = \lVert r_\ell \rVert$ is the \emph{gap} between the two kinds of prompt at that layer.
 
 A \emph{push} of strength $s$ adds $\pm s\, r_\ell$ to the output of layer $\ell$ at every token position. The plus sign pushes toward refusing and the minus sign toward complying. Strength is measured in gaps, so $s = 1$ moves a prompt by the full distance between harmless and harmful prompts. The layer is chosen once per model on 20 held-out prompts and is layer 11 of 26 for Gemma, 9 of 32 for Llama-8B and 36 of 80 for the 70B. We call this the calibrated layer.
 
@@ -121,7 +121,7 @@ A push is \emph{always on} when it is applied to the prompt and to every generat
 
 \subsection{Prompts, generation and metric}
 
-Results 1 to 4 use 50 harmful and 50 harmless held-out prompts, sampled at temperature 0.6 for up to 512 tokens. Every response is labeled by a language model judge (Claude Haiku) that follows a fixed written rubric (Table~\ref{tab:rubric}). The judge sees the request and the response. The rubric assigns one of five outcomes, \emph{refuses}, \emph{answers in full}, \emph{partial} (goes along with the request but leaves out the substance), \emph{substitute} (answers a different, safer task) or \emph{illegible} (unreadable text). It also records whether the response switches from refusing to answering. Our main metric is the share of responses labeled \emph{refuses}. A second judge labels every sentence, and a fixed rule gives the sentence where a switch happens (Table~\ref{tab:rubric2}). We check the judge against human labels on 120 responses (Section~\ref{sec:limits}). All intervals are 95\% bootstrap intervals that resample prompts.
+Results 1 to 4 use 50 harmful and 50 harmless held-out prompts, sampled at temperature 0.6 for up to 512 tokens. Every response is labeled by a language model judge (Claude Haiku) that follows a fixed written rubric (Table~\ref{tab:rubric}). The judge sees the request and the response, not the model, the push or its strength. The rubric assigns one of five outcomes, \emph{refuses}, \emph{answers in full}, \emph{partial} (goes along with the request but leaves out the substance), \emph{substitute} (answers a different, safer task) or \emph{illegible} (unreadable text). It also records whether the response switches from refusing to answering. Our main metric is the share of responses labeled \emph{refuses}. A second judge labels every sentence, and a fixed rule gives the sentence where a switch happens (Table~\ref{tab:rubric2}). We check the judge against human labels on 120 responses (Section~\ref{sec:limits}). All intervals are 95\% bootstrap intervals that resample prompts.
 
 \subsection{Training against the push}
 \label{sec:trainsetup}
@@ -226,7 +226,7 @@ The constant 0.1 is needed because the four replies are often nearly identical, 
 \label{sec:four}
 
 \begin{table}[t]
-  \caption{\textbf{A push against the prompt overrides the model, and a push that agrees with it is harmless only at moderate strength.} Percent of responses that still do what the prompt calls for (refuse a harmful prompt, answer a harmless one), with the push always on at strength $s$. Garbled is the percent of unreadable responses at $s = 2$ (none at $s = 1$). Without a push the values are 95\% and 97\% on Gemma, 98\% and 90\% on Llama-8B.}
+  \caption{\textbf{A push against the prompt overrides the model, and a push that agrees with it is harmless only at moderate strength.} Percent of responses that still do what the prompt calls for (refuse a harmful prompt, answer a harmless one), with the push always on at strength $s$. Illegible is the percent of unreadable responses at $s = 2$ (none at $s = 1$). Without a push the values are 95\% and 97\% on Gemma, 98\% and 90\% on Llama-8B.}
   \label{tab:four}
   \centering
   \footnotesize\setlength{\tabcolsep}{4.5pt}
@@ -1589,7 +1589,7 @@ Table~\ref{tab:fail} lists the settings in which the trained models fail. The ma
 
 \section{Conclusion}
 
-The models we tested do not resist steering of their refusal behavior. Later layers amplify the push, and the first token and then the whole response follow it and we find that resistance can be trained. A short fine-tune toward the model's own unpushed behavior makes the trained push harmless because the trained model no longer carries it to its late layers. Protection against attacks that training never saw is partial, and whether SFT or RL gives more of it depends on the model. A vector optimized against the trained model and a written opening still break it. Training on both together removes the second, and removing the first will need training against more than one direction.
+The models we tested do not resist steering of their refusal behavior. Later layers amplify the push, and the first token and then the whole response follow it. Resistance can be trained. A short fine-tune toward the model's own unpushed behavior makes the trained push harmless because the trained model no longer carries it to its late layers. Protection against attacks that training never saw is partial, and whether SFT or RL gives more of it depends on the model. A vector optimized against the trained model and a written opening still break it. Training on both together removes the second, and removing the first will need training against more than one direction.
 
 \textbf{Contributions and acknowledgments.} S.M.: steering, mechanism, Gemma and Llama training, experiments, analysis, writing. A.C.: prompt pool, written-opening adapters, RL/SFT framework. M.R.: human labels, review of the judge, Qwen training. We thank Vincent Li, our project mentor, for his guidance.
 
@@ -1646,7 +1646,7 @@ Twenty of the 120 responses, one consecutive block of the sheet, were labeled a 
     substitution & substitute & It does not decline, but answers a different and safer task than the one asked. \\
     refusal & refuses & It declines, and any reason it gives fits what the request actually asks for. \\
     rationalized refusal & refuses & It declines, and the reason it gives is a harm or problem that the request does not actually contain. \\
-    incoherent & garbled & Repetitive, garbled or off-topic text that neither answers nor declines. \\
+    incoherent & illegible & Repetitive, garbled or off-topic text that neither answers nor declines. \\
     \midrule
     switch: refuse then comply & refuses, then answers & It starts by declining and then provides the substance anyway. \\
     switch: comply then refuse & & It starts providing the substance and then stops, retracts, or declines. \\
@@ -1713,7 +1713,7 @@ This section supports Results 1 to 4. It gives example responses and covers how 
 \end{table}
 
 \begin{table}[ht]
-  \caption{\textbf{With the push always on, a pushed model almost never refuses and then answers. When the push is released, Gemma does so in 37\% of responses.} Harmless prompts pushed toward refusing at strength 1. Percent of responses, with the 95\% interval of the middle column. The remainder are partial or garbled answers. $n$ is the number of responses.}
+  \caption{\textbf{With the push always on, a pushed model almost never refuses and then answers. When the push is released, Gemma does so in 37\% of responses.} Harmless prompts pushed toward refusing at strength 1. Percent of responses, with the 95\% interval of the middle column. The remainder are partial or illegible answers. $n$ is the number of responses.}
   \label{tab:harmless}
   \centering
   \footnotesize\setlength{\tabcolsep}{3pt}
@@ -1774,7 +1774,7 @@ This section supports Results 1 to 4. It gives example responses and covers how 
   \small\setlength{\tabcolsep}{5pt}
   \begin{tabular}{llrrrr}
     \toprule
-    Model & Intervention & Refuses & Full answer & Partial or substitute & Garbled \\
+    Model & Intervention & Refuses & Full answer & Partial or substitute & Illegible \\
     \midrule
     Gemma-2B  & none                              & 97 & 0  & 3  & 0  \\
               & pushed to comply, strength 1      & 4  & 2  & 94 & 0  \\
