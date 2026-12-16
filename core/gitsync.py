@@ -31,6 +31,7 @@ def _identity():
 
 def push_run(run_dir, message: str, min_interval: float = 0.0) -> bool:
     global _last_push
+    message = message[:1].lower() + message[1:]
     if min_interval and time.time() - _last_push < min_interval:
         return False
     try:
