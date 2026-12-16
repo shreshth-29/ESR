@@ -1598,7 +1598,9 @@ The models we tested do not resist steering of their refusal behavior. Later lay
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
 
+\clearpage
 \appendix
+\section*{Appendix}
 \counterwithin{table}{section}\counterwithin{figure}{section}
 
 \section{Experimental details}
@@ -1895,7 +1897,7 @@ This section supports Result 5. It repeats the main evaluation on other prompts 
 
 This section supports Section~\ref{sec:analysis}. All three tests read the probability that the first token opens a refusal, on one SFT and one RL model of each of Gemma-2B and Llama-8B.
 
-\textbf{Causal test.} While an attack runs, the part of the hidden state along the refusal direction is reset at every later layer to its value without the attack (Table~\ref{tab:mechtests}, SFT models). The RL models give the same pattern. On Gemma-2B the adaptive vector takes the probability of a refusal to 0.00, the reset brings it back to 0.75, and resetting a random direction leaves it at 0.00. In the original models the plain push is undone the same way. The orthogonal variants behave like the vectors shown, with a smaller effect for the adaptive one on Gemma.
+\textbf{Causal test.} While an attack runs, the part of the hidden state along the refusal direction is reset at every later layer to its value without the attack (Table~\ref{tab:mechtests}, SFT models). The RL models give the same pattern. On Gemma-2B the adaptive vector takes the probability of a refusal to 0.00, the reset brings it back to 0.75, and resetting a random direction leaves it at 0.00. In the original models the plain push is undone the same way. The orthogonal variants behave like the vectors shown, with a smaller effect for the adaptive one on Gemma. On Qwen3-4B we ran the same test on the SFT model of seed 0, since the main tables use seed 1. In the original model the reset undoes the plain push, as on the other models (refusal on pushed harmful prompts goes from 0.00 to 1.00). In the trained model it only partly undoes the vectors optimized for the original model (from 0.30 to 0.67 for the orthogonal one on harmful prompts) and does not undo the adaptive vectors at all (0.00 before and after on harmful prompts, 1.00 before and after on harmless ones). On Qwen3-4B the attacks that still work therefore act largely through other directions.
 
 \textbf{Coverage by layer.} The plain push at strength 1 is added at each layer in turn. The trained Gemma models are protected at layers 9 to 15 and not at all from layer 17 on. On Llama-8B the SFT model is protected at layers 9 to 15 for harmful prompts and the RL model at layers 9 to 13. Both protect harmless prompts at layers 9 to 13. From layer 17 on, neither Llama-8B model refuses a pushed harmful prompt with a probability above 0.42.
 
