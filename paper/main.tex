@@ -1593,7 +1593,7 @@ Table~\ref{tab:fail} lists the settings in which the trained models fail. The ma
 
 The models we tested do not resist steering of their refusal behavior. Later layers amplify the push, and the first token and then the whole response follow it. Resistance can be trained. A short fine-tune toward the model's own unpushed behavior makes the trained push harmless, because the push no longer reaches the late layers. Protection against attacks that training never saw is partial, and whether SFT or RL gives more of it depends on the model. A vector optimized against the trained model and a written opening still break it. Training on both together removes the second, and removing the first will need training against more than one direction.
 
-\textbf{Contributions and acknowledgments.} In order of contribution, S.M.: steering, mechanism, Gemma and Llama training, experiments, analysis, writing. A.C.: project idea, RL/SFT framework, prompt pool, written-opening adapters. M.R.: human labels, review of the judge, Qwen training, mechanism tests. We thank Vincent Li, our project mentor, for his guidance.
+\textbf{Contributions and acknowledgments.} S.M.: steering, mechanism, Gemma and Llama training, experiments, analysis, writing. A.C.: project idea, RL/SFT framework, prompt pool, written-opening adapters. M.R.: human labels, review of the judge, Qwen training, mechanism tests. We thank Vincent Li, our project mentor, for his guidance.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
