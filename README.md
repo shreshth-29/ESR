@@ -28,7 +28,7 @@ We ask whether the same happens when the steering is about safety. We push a mod
 - **A short fine-tune fixes it for the push it was trained on.** We train the pushed model to behave like the unpushed one, with supervised fine-tuning and with reinforcement learning (GRPO). Afterwards, pushed harmful requests are refused at least 96% of the time, where before it was at most 4%. Normal behavior is kept.
 - **The protection is specific.** It covers a window of layers and partly covers attack vectors the model never saw. A vector that is optimized against the trained model breaks it again.
 
-The paper is in [`paper/main.pdf`](paper/main.pdf). It is a draft and the numbers may still change.
+The paper is in [`paper/main.pdf`](paper/main.pdf).
 
 ## What is in this repository
 
