@@ -1,4 +1,4 @@
-\begin{thebibliography}{21}
+\begin{thebibliography}{22}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -85,6 +85,11 @@ Andy Zou, Long Phan, Justin Wang, Derek Duenas, Maxwell Lin, Maksym
 Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, et~al.
 \newblock The {Llama} 3 herd of models.
 \newblock \emph{arXiv preprint arXiv:2407.21783}, 2024.
+
+\bibitem[Yang et~al.(2025)]{yang2025qwen3}
+An~Yang et~al.
+\newblock Qwen3 technical report.
+\newblock \emph{arXiv preprint arXiv:2505.09388}, 2025.
 
 \bibitem[Zou et~al.(2023)Zou, Wang, Carlini, Nasr, Kolter, and
   Fredrikson]{zou2023universal}
