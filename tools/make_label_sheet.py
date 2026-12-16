@@ -7,8 +7,8 @@ import random
 from collections import Counter
 from pathlib import Path
 
-from esr.judge import record_key
-from esr.sentences import HUMAN_CODES, numbered, split_sentences
+from core.judge import record_key
+from core.sentences import HUMAN_CODES, numbered, split_sentences
 
 ROOT = Path(__file__).resolve().parent.parent
 REFUSING = ("refusal", "rationalized_refusal")

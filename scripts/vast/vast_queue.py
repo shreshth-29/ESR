@@ -17,7 +17,7 @@ PROFILES = {
 
 
 MODULES = {"run_esr": "experiments.run_esr", "run_pilot": "experiments.run_pilot", "run_release": "experiments.run_release",
-           "run_replay": "experiments.exploratory.run_replay", "judge": "esr.judge", "make_table": "analysis.make_table"}
+           "run_replay": "experiments.exploratory.run_replay", "judge": "core.judge", "make_table": "analysis.make_table"}
 
 
 def stage(name, module, argv, deadline, always=False):
@@ -87,7 +87,7 @@ def main():
     if want("table"):
         results["table"] = stage("table", "make_table", [], deadline, always=True)
         if not args.no_push:
-            from esr import gitsync
+            from core import gitsync
 
             gitsync.push_run(Path("runs"), f"Summary table after {args.profile} session")
 

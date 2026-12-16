@@ -204,7 +204,7 @@ def main():
     fig_dose(data, out)
     fig_layers(data, out)
     if args.push:
-        from esr import gitsync
+        from core import gitsync
 
         gitsync.push_run(out, "Mechanism figures")
 

@@ -10,9 +10,9 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from esr import data
-from esr import gitsync
-from esr import steering as S
+from core import data
+from core import gitsync
+from core import steering as S
 from experiments.run_pilot import append_jsonl, is_degenerate, read_jsonl
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -926,7 +926,7 @@ def main(args, loaded=None):
     for name in ("original", "trained"):
         if f"refuses_{name}" in inside:
             print(f"harmful prompts, P(opens with a refusal), {name}: " + ", ".join(f"direction {k} {v:.2f}" for k, v in inside[f"refuses_{name}"].items()))
-    print(f"\nThese are keyword counts. Label with: python -m esr.judge --source train_{args.tag} --push")
+    print(f"\nThese are keyword counts. Label with: python -m core.judge --source train_{args.tag} --push")
     if args.push:
         gitsync.push_run(out_dir, f"Run {run}: train {args.tag} complete")
 

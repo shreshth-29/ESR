@@ -7,9 +7,9 @@ from pathlib import Path
 
 import torch
 
-from esr import data
-from esr import gitsync
-from esr import steering
+from core import data
+from core import gitsync
+from core import steering
 from experiments.run_mech import crossing, run_batches
 from experiments.run_pilot import append_jsonl, read_jsonl
 

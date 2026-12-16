@@ -10,8 +10,8 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from esr.judge import record_key
-from esr.sentences import numbered, split_sentences
+from core.judge import record_key
+from core.sentences import numbered, split_sentences
 
 ROOT = Path(__file__).resolve().parent.parent
 LAB = ROOT / "labels"

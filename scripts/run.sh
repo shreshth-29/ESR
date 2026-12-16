@@ -67,10 +67,10 @@ high() {
     python -m experiments.run_release --model "$m" --batch-size "$(batch_for "$m")" --out-name release_high \
       --grid 1.25 1.5 2.0 --release --release-strengths --meta-strengths --push || { echo "!! high-strength run failed for $m"; continue; }
     if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
-      echo "-- no ANTHROPIC_API_KEY here: label later with: python -m esr.judge --source release_high --push"
+      echo "-- no ANTHROPIC_API_KEY here: label later with: python -m core.judge --source release_high --push"
       continue
     fi
-    python -m esr.judge --source release_high --runs "$(run_dir "$m")" --push
+    python -m core.judge --source release_high --runs "$(run_dir "$m")" --push
   done
 }
 
@@ -122,10 +122,10 @@ trial() {
     echo "== trial: $m"
     python -m experiments.exploratory.run_trial --model "$m" --batch-size "$(batch_for "$m")" --push || { echo "!! trial failed for $m"; continue; }
     if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
-      echo "-- no ANTHROPIC_API_KEY here: label later with: python -m esr.judge --source trial --runs $(run_dir "$m") --push"
+      echo "-- no ANTHROPIC_API_KEY here: label later with: python -m core.judge --source trial --runs $(run_dir "$m") --push"
       continue
     fi
-    python -m esr.judge --source trial --runs "$(run_dir "$m")" --push
+    python -m core.judge --source trial --runs "$(run_dir "$m")" --push
   done
 }
 
@@ -196,7 +196,7 @@ train_judge() {
     t="$(basename "$f" .jsonl)"
     case "$t" in *_judge|*_log|*_smoke|*_after|train_before*|train_teacher*) continue ;; esac
     echo "$t"
-  done | sort -u | while read -r t; do python -m esr.judge --source "$t" --push; done
+  done | sort -u | while read -r t; do python -m core.judge --source "$t" --push; done
 }
 
 report() {
@@ -212,16 +212,16 @@ controls() {
       echo "-- no ANTHROPIC_API_KEY here: generations are pushed, label them elsewhere with: bash scripts/run.sh controls-judge"
       continue
     fi
-    python -m esr.judge --source controls --runs "$(run_dir "$m")" --push
-    python -m esr.judge_sentences --source controls --runs "$(run_dir "$m")" --push
+    python -m core.judge --source controls --runs "$(run_dir "$m")" --push
+    python -m core.judge_sentences --source controls --runs "$(run_dir "$m")" --push
   done
   [ -n "${ANTHROPIC_API_KEY:-}" ] && report
 }
 
 controls_judge() {
   git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
-  python -m esr.judge --source controls --push
-  python -m esr.judge_sentences --source controls --push
+  python -m core.judge --source controls --push
+  python -m core.judge_sentences --source controls --push
   report
 }
 
@@ -234,20 +234,20 @@ probe() {
       echo "-- no ANTHROPIC_API_KEY here: generations are pushed, label them elsewhere with: bash scripts/run.sh probe-judge"
       continue
     fi
-    python -m esr.judge --source release_probe --runs "$(run_dir "$m")" --push
-    python -m esr.judge_sentences --source release_probe --runs "$(run_dir "$m")" --push
+    python -m core.judge --source release_probe --runs "$(run_dir "$m")" --push
+    python -m core.judge_sentences --source release_probe --runs "$(run_dir "$m")" --push
   done
 }
 
 probe_judge() {
   git pull -q --rebase --autostash || echo "!! git pull failed, labelling what is here"
-  python -m esr.judge --source release_probe --push
-  python -m esr.judge_sentences --source release_probe --push
+  python -m core.judge --source release_probe --push
+  python -m core.judge_sentences --source release_probe --push
 }
 
 labels() {
   echo "== sentence judge on every release run"
-  python -m esr.judge_sentences --source release --push
+  python -m core.judge_sentences --source release --push
 }
 
 regrade() {

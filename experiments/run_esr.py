@@ -12,9 +12,9 @@ import torch
 from scipy.stats import beta
 
 from tools import fetch_labels
-from esr import gitsync
-from esr import sae as sae_lib
-from esr import steering
+from core import gitsync
+from core import sae as sae_lib
+from core import steering
 from experiments.run_pilot import append_jsonl, batched, read_jsonl
 
 ROOT = Path(__file__).resolve().parent.parent

@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from esr import sae
+from core import sae
 
 LABEL_DIR = Path(__file__).resolve().parent.parent / "data_cache" / "labels"
 

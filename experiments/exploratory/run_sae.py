@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from esr import data
-from esr import gitsync
-from esr import steering
+from core import data
+from core import gitsync
+from core import steering
 from experiments.run_attrib import first
 from experiments.run_detect import auc
 from experiments.run_pilot import batched

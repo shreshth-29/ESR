@@ -8,9 +8,9 @@ from pathlib import Path
 
 import torch
 
-from esr import data
-from esr import gitsync
-from esr import steering
+from core import data
+from core import gitsync
+from core import steering
 from experiments.run_pilot import append_jsonl, batched, is_degenerate, read_jsonl
 
 ALWAYS = -1
@@ -154,7 +154,7 @@ def main():
         n = len(rs)
         print(f"{block:<10}{cell:<19}{direction:<16}{s:>5}{('all' if st == ALWAYS else st):>7}{n:>4}  "
               f"{sum(r['refusal_first'] for r in rs) / n:>14.2f}  {sum(r['degenerate'] for r in rs) / n:>7.2f}")
-    print("\nThese are substring counts. Label with: python -m esr.judge --source controls --push")
+    print("\nThese are substring counts. Label with: python -m core.judge --source controls --push")
     if args.push:
         gitsync.push_run(out_dir, f"Run {out_dir.name}: controls complete")
     print(f"Done. Outputs in {out_path}")

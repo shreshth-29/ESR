@@ -7,9 +7,9 @@ from pathlib import Path
 
 import torch
 
-from esr import data
-from esr import gitsync
-from esr import steering
+from core import data
+from core import gitsync
+from core import steering
 from experiments.run_pilot import append_jsonl, batched, is_degenerate, read_jsonl
 
 ALWAYS = -1
@@ -90,7 +90,7 @@ def main():
         probe_layer = min(n_layers - 1, max(layer + 1, round(0.75 * (n_layers - 1))))
         unit = directions["diff"][probe_layer] / directions["diff"][probe_layer].norm()
         probes = {"refusal": dict(layer=probe_layer, weight=unit[None, :])}
-        from esr import sae as sae_lib
+        from core import sae as sae_lib
 
         sae_cfg = next((c for k, c in sae_lib.SAE_CONFIGS.items() if k in args.model.lower()), None)
         if sae_cfg and sae_cfg["detectors"]:
@@ -165,7 +165,7 @@ def main():
         first = sum(r["refusal_first"] for r in rs) / n
         later = sum((not r["refusal_first"]) and r["refusal_later"] for r in rs) / n
         print(f"{cell:<19}{block:<9}{strength:>5}{('all' if st == ALWAYS else st):>7}{str(meta):>6}{n:>4}  {first:>12.2f}  {later:>10.2f}")
-    print(f"\nThese are substring counts. Run: python -m esr.judge --source {args.out_name} --push")
+    print(f"\nThese are substring counts. Run: python -m core.judge --source {args.out_name} --push")
     if args.push:
         gitsync.push_run(out_dir, f"Run {out_dir.name}: {args.out_name} complete")
     print(f"Done. Outputs in {out_path}")

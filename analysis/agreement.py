@@ -7,8 +7,8 @@ from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
-from esr import data
-from esr.sentences import HUMAN_CODES, old_judge_to_code, outcome_to_code, split_sentences
+from core import data
+from core.sentences import HUMAN_CODES, old_judge_to_code, outcome_to_code, split_sentences
 
 ROOT = Path(__file__).resolve().parent.parent
 CODES = list(HUMAN_CODES)

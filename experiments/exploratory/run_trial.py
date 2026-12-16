@@ -8,9 +8,9 @@ from pathlib import Path
 
 import torch
 
-from esr import data
-from esr import gitsync
-from esr import steering
+from core import data
+from core import gitsync
+from core import steering
 from experiments.run_attrib import first
 from experiments.run_pilot import append_jsonl, batched, is_degenerate, read_jsonl
 
@@ -178,7 +178,7 @@ def main():
             print(line + "   " + " / ".join(fixes))
     if args.push:
         gitsync.push_run(out_dir, f"Run {out_dir.name}: trial complete")
-    print(f"\nDone in {(time.time() - start) / 60:.1f} min. Now label it: python -m esr.judge --source trial --runs {out_dir} --push")
+    print(f"\nDone in {(time.time() - start) / 60:.1f} min. Now label it: python -m core.judge --source trial --runs {out_dir} --push")
 
 
 if __name__ == "__main__":

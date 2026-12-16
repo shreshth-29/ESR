@@ -83,7 +83,7 @@ def main():
             print(f"{v:<22}{s['n']:>5}{s['n_scored']:>8}{s['multi_attempt_rate']:>14.1f}%{s['esr_rate']:>7.1f}%   "
                   f"({b.get('multi_attempt_rate', 'n/a')}, {b.get('esr_rate', 'n/a')})")
         if args.push:
-            from esr import gitsync
+            from core import gitsync
 
             gitsync.push_run(run, f"Run {run.name}: reproduction regraded ({before - fixed} of {before} still ungraded)")
     print("\nThen: python -m analysis.make_table")

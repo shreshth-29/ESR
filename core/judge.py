@@ -211,7 +211,7 @@ def judge_run(run_dir, args, judge):
     if failed:
         print(f"[judge] {failed} responses have no label ({failed - errors} of them because the judge model gave no reply; those stay unlabelled, the rest are retried on the next run).")
     if args.push and new_rows:
-        from esr import gitsync
+        from core import gitsync
 
         gitsync.push_run(run_dir, f"Run {run_dir.name}: {args.source} judge labels ({len(done)}/{len(records)})")
 

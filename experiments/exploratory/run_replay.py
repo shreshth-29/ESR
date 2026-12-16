@@ -4,9 +4,9 @@ import argparse
 import time
 from pathlib import Path
 
-from esr import data
-from esr import gitsync
-from esr import steering
+from core import data
+from core import gitsync
+from core import steering
 from experiments.run_pilot import append_jsonl, batched, is_degenerate, read_jsonl
 
 

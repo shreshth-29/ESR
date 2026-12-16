@@ -210,7 +210,7 @@ ml = rd(RUNS / M["gemma"] / "mech_layers.jsonl")
 N["carry"] = {str(r["strength"]): {"layers": r["layers"], "gap_shift": r["gap_shift_mean"]} for r in ml if r["cell"] == "benign_to_refuse" and r["direction"] == "against"}
 
 import sys as _sys; _sys.path.insert(0, str(RUNS.parent))
-from esr import judge as _judge
+from core import judge as _judge
 def instruct(k):
     d = RUNS / M[k]
     J = {j["key"]: j for j in rd(d / "release_judge.jsonl")}
